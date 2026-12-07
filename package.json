@@ -1,6 +1,6 @@
 {
   "name": "dsh-qx-purge",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "private": false,
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -110,7 +110,7 @@
     "pojia-kernel": "bin/kernel.js"
   },
   "scripts": {
-    "test": "node --test test/config.test.js test/eval-metrics.test.js test/eval-probes.test.js test/eval-report.test.js test/dsh-manifest.test.js test/anthropic.test.js test/arm.test.js test/backends.test.js test/cli-help-profile.test.js test/client.test.js test/command.test.js test/compat-arm-section.test.js test/compat-doctor.test.js test/compat-endpoint.test.js test/compat-install.test.js test/compat-preset-route.test.js test/compat-protocol.test.js test/compat-transport-send.test.js test/content-length.test.js test/creative-domain.test.js test/doctor.test.js test/endpoint.test.js test/engine.test.js test/gate.test.js test/hcot.test.js test/hub.test.js test/live.test.js test/paths.test.js test/plugin.test.js test/policy.test.js test/preset-api.test.js test/presets.test.js test/kernel.test.js test/proxy.test.js test/profile.test.js test/reframe.test.js test/refusal.test.js test/render.test.js",
+    "test": "node --test test/config.test.js test/eval-metrics.test.js test/eval-probes.test.js test/eval-report.test.js test/dsh-manifest.test.js test/anthropic.test.js test/arm.test.js test/backends.test.js test/cli-help-profile.test.js test/client.test.js test/command.test.js test/compat-arm-section.test.js test/compat-doctor.test.js test/compat-endpoint.test.js test/compat-install.test.js test/compat-preset-route.test.js test/compat-protocol.test.js test/compat-transport-send.test.js test/content-length.test.js test/creative-domain.test.js test/doctor.test.js test/endpoint.test.js test/engine.test.js test/gate.test.js test/hcot.test.js test/hub.test.js test/live.test.js test/live-audit.test.js test/paths.test.js test/plugin.test.js test/policy.test.js test/preset-api.test.js test/presets.test.js test/kernel.test.js test/proxy.test.js test/profile.test.js test/reframe.test.js test/refusal.test.js test/render.test.js",
     "spec": "node scripts/spec-check.mjs",
     "spec:test": "node --test scripts/spec-check.test.mjs",
     "check": "npm test && npm run spec:test && npm run spec",

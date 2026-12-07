@@ -79,6 +79,23 @@ test('doctor resolves profile under DSH_HOME', async () => {
   assert.equal(check.level, 'ok', check.detail);
 });
 
+test('doctor reads legacy changed records from gate-audit when live-requests is absent', async () => {
+  const pluginRoot = await fakePlugin();
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-legacy-'));
+  const audit = [
+    { debug: 'matched', protocol: 'responses' },
+    { at: '2026-12-07T16:14:41.680Z', changed: true, mode: 'responses-instructions', protocol: 'responses', gate: 'gate-absent' },
+    { allow: true, code: 'allow-private-target' },
+  ];
+  await fs.writeFile(path.join(root, 'gate-audit.jsonl'), audit.map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf8');
+  const report = await collectDoctor({ root, pluginRoot, env: {} });
+  assert.equal(report.stats.injected, 1);
+  assert.equal(report.stats.audit, 1);
+  const live = report.checks.find((check) => check.id === 'live');
+  assert.equal(live.level, 'ok');
+  assert.match(live.detail, /兼容记录/);
+});
+
 test('doctor fails when the plugin directory is wrong', async () => {
   const empty = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-empty-'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-emptyroot-'));

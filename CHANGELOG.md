@@ -5,6 +5,18 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-08
+
+### 修复
+- 修复 responses / gemini / global-policy 通道只写 `gate-audit.jsonl`、不写 `live-requests.jsonl`，导致 `doctor` 误报“还没有看到注入”的问题；注入记录统一写 `live-requests.jsonl`，`dispose()` 会等待审计队列刷盘。
+- `doctor` 兼容读取历史 `gate-audit.jsonl` 中的 `changed:true` 注入记录；“阀门审计”只统计带 `allow` 的判定行，避免把注入记录算成判定。
+- 修复显式 `--profile <名>` 被 `DSH_PROFILE_DIR` 环境变量覆盖的问题：显式名字/路径优先，仅在未指定时才回退环境变量。
+
+### 新增
+- 新增 `test/live-audit.test.js`，覆盖 responses 通道写入 `live-requests.jsonl` 与 `dispose()` 刷盘；补充 doctor 兼容记录与 profile 优先级用例。
+
+### 变更
+- 版本 3.1.1；README、技术手册与安装剧本同步审计文件语义。
 ## [3.1.0] - 2026-12-07
 
 ### 新增

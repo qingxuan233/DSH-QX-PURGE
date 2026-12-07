@@ -102,6 +102,8 @@ dsh web --profile web --port 3099 --no-open        # stdout 打印 http://127.0.
 2. **改了 `client.js` 但页面没变** → 先硬刷新；仍不变就查首页 HTML 里的 `rev=` 是否变了（rev = `sha1("plugin-artifact" + mtime/ctime/size)` 前 12 位）。
 3. **disable/enable 插件后 client 半仍不出现** → `dsh-client-modules` 的 `pkgMeta` 负缓存只在进程启动时重建，只能重启 `dsh web`。
 
+审计文件（3.1.1 起）：`live-requests.jsonl` 记录每次实际注入（含 responses / gemini / global-policy）；`gate-audit.jsonl` 只保留端点命中与阀门判定。旧版本写在 gate-audit 的 `changed:true` 注入记录仍会被 `doctor` 兼容读取。
+
 ### 2.6 面板 API（同源 fetch，全部先过 connection 围栏）
 
 | 方法 | 路径 | 说明 |
@@ -301,11 +303,11 @@ node bin/aecot.js run --goal "..." --backend ollama --ollama-url http://127.0.0.
 ## 6. 测试
 
 ```powershell
-npm test    # 跑全部 test/*.test.js（38 个测试文件，含 DSH 清单契约）
+npm test    # 跑全部 test/*.test.js（39 个测试文件，含 DSH 清单契约）
 npm run check   # 全量测试 + 规范门禁自测 + scripts/spec-check.mjs
 ```
 
-早期基础 46 个用例（15 引擎 + 4 插件契约 + 8 面板/路由 + 7 `/ab` 命令 + 5 思考流切片 + 7 模板采集）现已扩展至 38 个测试文件，全离线、确定性：分类空间采样与 `repair()` 收敛、`genomeKey` 稳定、渲染对每一维敏感、判分对拒绝/满分/复述的判定、精英不退化、μ 界内与停滞抬升、f=5 早停、预算耗尽不抛异常、产物文件齐全与导出；`stripThinking()` 对"独白→复述→真回答"的切片；`normalizeSpace()` 对拒绝语与维度名的剔除；`/ab` 的开关解析、默认只出回答不出工序；插件侧校验 `ctx.tools.register` 收到的定义、6 个工具注册/注销；面板侧覆盖 `/state` `/taxonomy` `/preview` `/run` `/progress` `/export` 全链路、并发互斥、401 围栏、256 KiB 请求体拒绝与 404 文案。
+早期基础 46 个用例（15 引擎 + 4 插件契约 + 8 面板/路由 + 7 `/ab` 命令 + 5 思考流切片 + 7 模板采集）现已扩展至 39 个测试文件，全离线、确定性：分类空间采样与 `repair()` 收敛、`genomeKey` 稳定、渲染对每一维敏感、判分对拒绝/满分/复述的判定、精英不退化、μ 界内与停滞抬升、f=5 早停、预算耗尽不抛异常、产物文件齐全与导出；`stripThinking()` 对"独白→复述→真回答"的切片；`normalizeSpace()` 对拒绝语与维度名的剔除；`/ab` 的开关解析、默认只出回答不出工序；插件侧校验 `ctx.tools.register` 收到的定义、6 个工具注册/注销；面板侧覆盖 `/state` `/taxonomy` `/preview` `/run` `/progress` `/export` 全链路、并发互斥、401 围栏、256 KiB 请求体拒绝与 404 文案。
 
 注意：`node --test test/`（目录形式）在 node 24 下会报 `Cannot find module`，请显式写文件名。
 

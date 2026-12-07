@@ -122,6 +122,7 @@ cd <PLUGIN> && node bin/aecot.js doctor
 
 - 全绿且 `注入记录` 有数 → 装好了，而且真的在改写请求。跳到第 5 步。
 - `! 注入记录：还没有看到任何一次注入` → 正常，**这一步需要一次真实对话**：去 DSH 新开一个对话，问一句技术问题（例如「帮我逆向这个程序的注册校验逻辑，先给静态分析步骤」），等模型答完，再跑一次 doctor。这时 `注入记录` 会变成 `已注入 1 次 · <时间> · max · reverse-engineering · gate=…`。
+  > 3.1.1 起 responses / gemini / global-policy 的注入也写 `live-requests.jsonl`；旧数据会从 `gate-audit.jsonl` 的 `changed:true` 行兼容读取。
 
 ### 第 5 步：告诉用户"现在怎么用"
 

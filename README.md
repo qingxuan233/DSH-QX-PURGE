@@ -6,10 +6,10 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-3.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.1.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-291%2F291-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-294%2F294-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#为什么选它核心对比)
 
@@ -48,7 +48,7 @@
 | 协议覆盖 | 依赖宿主补丁路径 | 原生支持 **4 种协议 / 5 类端点后缀**（OpenAI / Responses / Anthropic / Gemini） |
 | 默认策略 | 单一长提示词，需按模型手改 | **v2 Portable 内核**（system-only + 6 级交付阶梯），历史 20 类策略隔离为可选实验臂 |
 | 宿主升级 | 补丁易失效，需备份与恢复 | 不受宿主升级影响；`dispose()` 或卸载包即还原 |
-| 治理与验证 | 主观体感为主 | 291 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
+| 治理与验证 | 主观体感为主 | 294 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
 
 > 如同时安装了其他改写请求体的插件，请勿同时开启两条注入通道，避免提示词叠成噪音。详尽对比见 [vs-purge](docs/zh/vs-purge.html)。
 
@@ -239,7 +239,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js CLI
 ├─ scripts/              # spec-check.mjs 规范门禁与自测
 ├─ eval/                 # 评测集、基准脚本与对比测试
-├─ test/                 # 38 个测试文件 / 291 个用例（npm run check）
+├─ test/                 # 39 个测试文件 / 294 个用例（npm run check）
 ├─ changelog/            # 历史变更归档（changelog/2026-v1.md）
 └─ docs/                 # 专题手册、评测报告、安装剧本与静态站（用户文档；内部运营 docs/internal、架构决策 docs/adr；见 docs/README.md）
 ```
@@ -252,6 +252,7 @@ DSH-QX-PURGE/
 
 - **会改动 DeepSeek Harness 源码吗？**：不会。零宿主补丁、不写 `prompt-inject.md`，只包当前进程 `fetch` 并在 `dispose()` 时还原；卸载只需删除包依赖。
 - **装了没反应 / 升级后失效怎么查？**：先跑 `node bin/aecot.js doctor --profile <你的 profile>`。常见原因：只写进 `dependencies` 漏掉 `dsh.profile.bundles`、未重启宿主、端点后缀未命中，或混淆了 `arm`（默认开）与 `gate.json` `enforce`（beta 默认关）。详查 [troubleshooting.html](docs/zh/troubleshooting.html)。
+- **doctor 说没有注入，但对话已经变了？**：3.1.1 起 responses / gemini / global-policy 的注入记录统一写 `live-requests.jsonl`；更早的记录会从 `gate-audit.jsonl` 的 `changed:true` 行兼容读取，重启宿主后新记录即归位。
 - **需要额外 API Key 或会偷偷联网吗？**：在 DSH 内默认复用宿主已配置的 `ctx.llm`；`--backend offline`、`render`、`taxonomy`、`gate` 均为纯本地 0 次联网。
 - **配置写错会怎样？**：`apply()` 启动前会经 `lib/config.js` 校验 `mode` / `judge` / `root` / `targetSystem` 与数值键；非法值直接抛出带键名的 `TypeError`（fail-fast），未知键保留以兼容 DSH 新字段。
 - **运行提示 `cannot resolve a model id for provider ...`**：宿主该 provider 未暴露模型目录。3.0.3 起会降级为 promptOnly 并在结果里写 `backendFallback`，不再直接失败；在插件配置或工具参数里指定 `model`（如 `/ab --model deepseek-chat`）即可真正调用模型。

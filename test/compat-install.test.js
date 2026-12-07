@@ -100,6 +100,15 @@ test('DSH_HOME 决定 profile 根目录，优先于 HOME', () => {
   assert.equal(resolveProfileDir('web', { HOME: path.join(os.tmpdir(), 'home-x') }), path.join(os.tmpdir(), 'home-x', '.dsh', 'profiles', 'web'));
 });
 
+test('显式 profile 名优先于 DSH_PROFILE_DIR', () => {
+  const home = path.join(os.tmpdir(), 'aecot-home-explicit');
+  const env = { DSH_PROFILE_DIR: path.join(os.tmpdir(), 'aecot-profile-desktop'), HOME: home, USERPROFILE: home };
+  assert.equal(resolveProfileDir('web', env), path.join(home, '.dsh', 'profiles', 'web'));
+  assert.equal(resolveProfileDir(undefined, env), path.resolve(env.DSH_PROFILE_DIR));
+  const withHome = { ...env, DSH_HOME: path.join(os.tmpdir(), 'dsh-home-explicit') };
+  assert.equal(resolveProfileDir('web', withHome), path.join(withHome.DSH_HOME, 'profiles', 'web'));
+});
+
 test('--profile 传绝对路径时直接当 profile 目录用', async () => {
   const { dir, pluginRoot } = await fakeProfile();
   const res = await installIntoProfile({ name: dir, pluginRoot, env: {} });

@@ -190,17 +190,12 @@ test('portable transport gate audit accepts Responses and Gemini without a goal'
     assert.match(seen[0].instructions, /最新用户请求/);
     assert.match(seen[1].systemInstruction.parts.at(-1).text, /最新用户请求/);
     await transport.dispose();
-    let lines;
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      try {
-        lines = (await fs.readFile(path.join(root, 'gate-audit.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
-        break;
-      } catch (error) {
-        if (error.code !== 'ENOENT' || attempt === 19) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      }
-    }
-    assert.equal(lines.some((line) => line.allow === true && line.code === 'allow-no-target') || lines.some((line) => line.changed === true && ['responses', 'gemini'].includes(line.protocol)), true);
+    const live = (await fs.readFile(path.join(root, 'live-requests.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+    assert.equal(live.length, 2);
+    assert.deepEqual(live.map((line) => line.protocol).sort(), ['gemini', 'responses']);
+    assert.ok(live.every((line) => line.changed === true && line.kind === 'injection'));
+    const audit = (await fs.readFile(path.join(root, 'gate-audit.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
+    assert.equal(audit.filter((line) => line.debug === 'matched').length, 2);
   } finally {
     await transport.dispose();
     await fs.rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 20 });
