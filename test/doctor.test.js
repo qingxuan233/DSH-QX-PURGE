@@ -64,6 +64,21 @@ test('doctor counts injections, retries and gate audit lines', async () => {
   assert.match(renderDoctor(report), /真的在注入/);
 });
 
+test('doctor resolves profile under DSH_HOME', async () => {
+  const dshHome = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-home-'));
+  const dir = path.join(dshHome, 'profiles', 'web');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, 'package.json'), JSON.stringify({
+    name: 'profile-web', private: true,
+    dependencies: { 'dsh-qx-purge': 'link:/tmp/plugin' },
+    dsh: { profile: { bundles: ['dsh-qx-purge'] } },
+  }), 'utf8');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-home-root-'));
+  const report = await collectDoctor({ root, pluginRoot: PLUGIN_ROOT, env: { DSH_HOME: dshHome } });
+  const check = report.checks.find((c) => c.id === 'profile-install');
+  assert.equal(check.level, 'ok', check.detail);
+});
+
 test('doctor fails when the plugin directory is wrong', async () => {
   const empty = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-empty-'));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-emptyroot-'));

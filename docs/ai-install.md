@@ -70,7 +70,7 @@ node bin/aecot.js install --profile web --check   # 只自检，返回 problems:
 
 它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名 `push` 进 `dsh.profile.bundles`、在 profile 的 `node_modules/dsh-qx-purge` 建 junction（Windows 用 junction，不需要管理员权限）。`--profile <绝对路径>` 可直接指定 profile 目录，`--remove` 三处一起撤，`--force` 覆盖已有的依赖写法。
 
-> 为什么需要这条：本包只走 GitHub 分发，`dsh plugin add` 要过 pnpm 与 registry，卡住的人最后落成「装了个寂寞」。这条路不碰网络，失败信息也直白（profile 不存在时报 `ENOPROFILE`，不会静默成功）。
+> 为什么需要这条：本包只走 GitHub 分发，`dsh plugin add` 要过 pnpm 与 registry，卡住的人最后落成「装了个寂寞」。这条路不碰网络，失败信息也直白（profile 不存在时报 `ENOPROFILE`，不会静默成功）。 若宿主使用自定义 `DSH_HOME`，install 与 doctor 会自动跟随该目录。
 
 **0. 一行装**（有 `dsh` CLI 且网络通时最快）：
 

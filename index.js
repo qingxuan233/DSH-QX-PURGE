@@ -87,7 +87,7 @@ export function apply(ctx, rawConfig) {
     console.log(`[aecot] /ab 命令注册失败: ${err?.message ?? err}`);
   }
 
-  const banner = `[aecot] tools=6 panel=${ROUTE_PREFIX} route=${mounted?.registered ?? 'none'} root=${resolveRoot(null, base)} mode=${base.mode}`;
+  const banner = `[aecot] tools=6 panel=${ROUTE_PREFIX} root=${resolveRoot(null, base)} mode=${base.mode}`;
   ctx.logger?.info?.(banner);
   console.log(banner);
 }

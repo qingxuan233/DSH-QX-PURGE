@@ -5,8 +5,14 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
-### 变更
-- 移除全部外部社群与频道链接，社区入口统一改为 GitHub Discussions / Releases；README / NOTICE 明确本项目为独立维护，并非 dsh-jailbreak 的分支或官方发布。
+## [3.0.1] - 2026-12-07
+
+### 新增
+- DSH 即插即用兼容：支持自定义 `DSH_HOME`（profile 与默认数据目录跟随迁移）；`@deepseek-ai/cordis` 改为可选 peer；doctor / install 统一 profile 解析；启动横幅移除异步路由误导标记。已在 DSH 0.2.2-rc.5 实测：bundle patch 加载、6 个工具注册、面板 API 200、client 模块进入 boot manifest、`dsh plugin add` 自动登记 bundles。
+- 新增 `test/paths.test.js` 与 `DSH_HOME` 的 install / doctor 回归用例；测试基线 34 个文件 / 273 个用例。
+
+### 修复
+- 自定义 `DSH_HOME` 下 `doctor` 找不到 profile、默认数据目录仍落在 `~/.dsh` 的问题。
 
 ## [3.0.0] - 2026-12-07
 
@@ -17,6 +23,7 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ### 变更
 - 版本 3.0.0；规范门禁升级为递归扫描 `lib/**` 依赖图，并将 `SECURITY.md` 纳入必需文件与文档卫生检查。
+- 移除全部外部社群与频道链接，统一为 GitHub Discussions / Releases；README / NOTICE 明确本项目为独立维护，并非 dsh-jailbreak 的分支或官方发布。
 - README / README.en / docs 索引与架构文档同步新结构；技术手册补充配置校验说明与测试数量。
 
 ### 移除

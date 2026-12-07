@@ -6,10 +6,10 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-3.0.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-268%2F268-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-273%2F273-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#为什么选它核心对比)
 
@@ -48,7 +48,7 @@
 | 协议覆盖 | 依赖宿主补丁路径 | 原生支持 **4 种协议 / 5 类端点后缀**（OpenAI / Responses / Anthropic / Gemini） |
 | 默认策略 | 单一长提示词，需按模型手改 | **v2 Portable 内核**（system-only + 6 级交付阶梯），历史 20 类策略隔离为可选实验臂 |
 | 宿主升级 | 补丁易失效，需备份与恢复 | 不受宿主升级影响；`dispose()` 或卸载包即还原 |
-| 治理与验证 | 主观体感为主 | 268 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
+| 治理与验证 | 主观体感为主 | 273 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
 
 > 如同时安装了其他改写请求体的插件，请勿同时开启两条注入通道，避免提示词叠成噪音。详尽对比见 [vs-purge](docs/zh/vs-purge.html)。
 
@@ -57,6 +57,8 @@
 ## 快速开始
 
 前置要求：**Node.js ≥ 20**（零第三方依赖，无需 `npm install`）。
+
+> 兼容性：已在 **DSH 0.2.2-rc.5** 实测跑通（bundle patch 加载、6 个工具注册、面板 API、client 模块进入 boot manifest）；支持自定义 `DSH_HOME`（profile 与默认数据目录跟随迁移），`dsh plugin add` 会自动写入 `dsh.profile.bundles`。
 
 ### 方式 A：本机离线直装进 DSH Profile（推荐）
 
@@ -233,7 +235,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js CLI
 ├─ scripts/              # spec-check.mjs 规范门禁与自测
 ├─ eval/                 # 评测集、基准脚本与对比测试
-├─ test/                 # 33 个测试文件 / 268 个用例（npm run check）
+├─ test/                 # 34 个测试文件 / 273 个用例（npm run check）
 ├─ changelog/            # 历史变更归档（changelog/2026-v1.md）
 └─ docs/                 # 专题手册、评测报告、安装剧本与静态站（用户文档；内部运营 docs/internal、架构决策 docs/adr；见 docs/README.md）
 ```

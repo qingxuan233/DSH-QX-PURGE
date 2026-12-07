@@ -27,7 +27,7 @@ import { collectDoctor, renderDoctor } from '../lib/doctor.js';
 import { createArm } from '../lib/arm.js';
 import { fileURLToPath } from 'node:url';
 import { resolveDataRoot } from '../lib/paths.js';
-import { installIntoProfile, uninstallFromProfile, verifyProfile } from '../lib/install-profile.js';
+import { installIntoProfile, uninstallFromProfile, verifyProfile, resolveProfileDir } from '../lib/install-profile.js';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'help';
@@ -84,11 +84,8 @@ const need = (key, what) => {
 
 function resolveProfileDirForDoctor(value) {
   if (!value || value === true) return undefined;
-  const raw = String(value);
-  if (raw.includes('/') || raw.includes('\\') || raw.includes(':')) return path.resolve(raw);
-  const home = process.env.HOME || process.env.USERPROFILE || '';
-  if (!home) return path.resolve(raw);
-  return path.join(home, '.dsh', 'profiles', raw);
+  // 与 install/verify 共用同一套路径解析：显式路径 > DSH_PROFILE_DIR > DSH_HOME/profiles > ~/.dsh/profiles。
+  return resolveProfileDir(String(value));
 }
 
 async function main() {

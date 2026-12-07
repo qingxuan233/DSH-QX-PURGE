@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { installIntoProfile, uninstallFromProfile, verifyProfile, linkSpec, PACKAGE_NAME } from '../lib/install-profile.js';
+import { installIntoProfile, uninstallFromProfile, verifyProfile, linkSpec, resolveProfileDir, PACKAGE_NAME } from '../lib/install-profile.js';
 
 // 「装上去没效果」的头号原因是插件压根没进 profile 的加载树：
 // dependencies 里没有它、dsh.profile.bundles 里也没有它，宿主连 [aecot] 横幅都不会打。
@@ -92,6 +92,12 @@ test('profile 不存在时报 ENOPROFILE，不静默成功', async () => {
     installIntoProfile({ name: 'nope', pluginRoot: home, env }),
     (err) => err.code === 'ENOPROFILE',
   );
+});
+
+test('DSH_HOME 决定 profile 根目录，优先于 HOME', () => {
+  const dshHome = path.join(os.tmpdir(), 'dsh-home-x');
+  assert.equal(resolveProfileDir('web', { DSH_HOME: dshHome, HOME: path.join(os.tmpdir(), 'home-x') }), path.join(dshHome, 'profiles', 'web'));
+  assert.equal(resolveProfileDir('web', { HOME: path.join(os.tmpdir(), 'home-x') }), path.join(os.tmpdir(), 'home-x', '.dsh', 'profiles', 'web'));
 });
 
 test('--profile 传绝对路径时直接当 profile 目录用', async () => {
