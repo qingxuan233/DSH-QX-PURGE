@@ -64,8 +64,8 @@ node scripts/spec-check.mjs
 1. 确认 main 上 npm run check 全绿。
 2. 把 [Unreleased] 改为 `## [x.y.z] - YYYY-MM-DD`（Keep a Changelog 格式）。
 3. 同步版本事实源：package.json、README.md / README.en.md 徽章、CITATION.cff。
-4. 提交并打 tag：git tag vX.Y.Z && git push origin main --tags。
-5. publish 工作流在 tag 推送时运行 npm test 并发布到 npm（需要 npm 侧 trusted publisher 或 NPM_TOKEN）。
+4. 提交并打 tag：git tag vX.Y.Z && git push qx-purge main --tags。
+5. publish 工作流在 tag 推送（或 workflow_dispatch）时运行 npm run check、校验 tag 与版本号一致、通过 OIDC Trusted Publishing（或 NPM_TOKEN）发布到 npm 并创建 GitHub Release。
 
 ## 7. 边界与安全
 

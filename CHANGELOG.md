@@ -13,6 +13,7 @@ Format: Keep a Changelog; versioning: SemVer.
 - 重构精简 README.md 与 README.en.md：解构首屏冗余段落，突出 v2 portable 内核、6 级阶梯与独立反代，归并历史实验臂说明，修正 npm 包名与路由/目录/测试数描述。
 - 全面清理剩余专题文档与静态页面（docs/ai-install.md、docs/tech-manual.md、docs/eval-report.md、docs/research-edition.md、docs/preset-bench.md、docs/launch-kit.md、docs/index.html、docs/zh/*.html）中的本机个人路径、过期包名与旧 `.aecot/` 数据目录描述，并更新 lib/protocol.js 注释与 eval/forgery-seed.mjs、eval/hard-targets.mjs 凭证路径解析。
 - 强化 scripts/spec-check.mjs 的 HYGIENE 门禁，自动拦截文档中回流的个人绝对路径、旧包名与旧数据目录。
+- 完善 GitHub Actions 发布流水线（.github/workflows/publish.yml）：升级至 Node 24（npm ≥ 11.5 原生 OIDC Trusted Publishing），移除冲突的空 _authToken 配置，增加 tag/version 一致性校验、npm run check 全量门禁与 GitHub Release 自动上传；ci.yml 补充 Node 24 矩阵。
 
 ### 移除
 - 清理 lib/judge.js 未使用的死导出 `looksLikeEcho()`。
