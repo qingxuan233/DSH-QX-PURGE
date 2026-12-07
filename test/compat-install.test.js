@@ -38,7 +38,7 @@ test('install 写 dependencies + bundles + 可解析链接，verify 通过', asy
   assert.ok(pkg.dsh.profile.bundles.includes(PACKAGE_NAME), 'bundles 里必须出现包名');
   assert.ok(pkg.dsh.profile.bundles.includes('@deepseek-ai/dsh-base'), '原有 bundle 不能被挤掉');
 
-  const real = await fs.realpath(path.join(dir, 'node_modules', '@xqpsec', 'dsh-jailbreak'));
+  const real = await fs.realpath(path.join(dir, 'node_modules', 'dsh-qx-purge'));
   assert.equal(path.resolve(real).toLowerCase(), path.resolve(pluginRoot).toLowerCase());
 
   const report = await verifyProfile({ name: 'web', pluginRoot, env });
@@ -82,7 +82,7 @@ test('uninstall 把三处一起撤掉', async () => {
   const pkg = JSON.parse(await fs.readFile(path.join(dir, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies[PACKAGE_NAME], undefined);
   assert.equal(pkg.dsh.profile.bundles.includes(PACKAGE_NAME), false);
-  await assert.rejects(fs.realpath(path.join(dir, 'node_modules', '@xqpsec', 'dsh-jailbreak')));
+  await assert.rejects(fs.realpath(path.join(dir, 'node_modules', 'dsh-qx-purge')));
 });
 
 test('profile 不存在时报 ENOPROFILE，不静默成功', async () => {

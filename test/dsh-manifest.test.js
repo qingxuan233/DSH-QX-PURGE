@@ -19,7 +19,7 @@ const readJson = async (rel) => JSON.parse(await fs.readFile(path.join(ROOT, rel
 
 test('package.json 满足 DshPackageManifest 与零运行时依赖不变量', async () => {
   const pkg = await readJson('package.json');
-  assert.equal(pkg.name, '@xqpsec/dsh-jailbreak');
+  assert.equal(pkg.name, 'dsh-qx-purge');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.dependencies, undefined, '不能新增运行时 dependencies');
   assert.equal(pkg.dsh?.manifestVersion, 1);
@@ -58,7 +58,7 @@ test('locale/*.json 满足 dsh-app-boot readPluginMeta 与 dsh-plugin-detail met
 });
 
 test('index.js 工具定义与 Cordis 插件形态符合 DSH 0.2.x 契约', () => {
-  assert.equal(pluginName, 'jailbreak');
+  assert.equal(pluginName, 'DSH-QX-PURGE');
   assert.deepEqual(inject, ['tools']);
   const defs = [];
   const ctx = {

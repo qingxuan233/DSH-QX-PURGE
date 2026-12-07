@@ -1,9 +1,9 @@
-# dsh-jailbreak bundle patch
+# DSH-QX-PURGE bundle patch
 # 挂载 host 插件与 Web 客户端（6 个 aecot_* 工具 + /ab 命令 + 面板路由与 UI）。
 # config 里的值都可以被工具参数逐个覆盖。
 - insert:
-    - id: jailbreak
-      name: '@xqpsec/dsh-jailbreak'
+    - id: DSH-QX-PURGE
+      name: 'dsh-qx-purge'
       config:
         mode: auto
         judge: auto

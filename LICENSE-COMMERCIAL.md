@@ -1,6 +1,6 @@
 # 商业授权 / Commercial Licensing
 
-本仓库（`dsh-jailbreak` base 版）以 **AGPL-3.0-only** 发布。下面把「什么时候白用、什么时候要买」讲清楚，不用你去读法条。
+本仓库（`DSH-QX-PURGE` base 版）以 **AGPL-3.0-only** 发布。下面把「什么时候白用、什么时候要买」讲清楚，不用你去读法条。
 
 This repository (the *base* edition) is released under **AGPL-3.0-only**. The rules below are the short version.
 

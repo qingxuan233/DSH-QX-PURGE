@@ -239,15 +239,21 @@ export function checkTransportGuard(root = REPO_ROOT) {
 
 export function checkModuleGraph(root = REPO_ROOT) {
   const r = result();
-  const names = listFiles(root, 'lib', '.js');
+  const names = [
+    ...listFiles(root, 'lib', '.js').map((n) => 'lib/' + n),
+    ...listFiles(root, 'lib/legacy', '.js').map((n) => 'lib/legacy/' + n),
+  ];
+  const nameSet = new Set(names);
   const deps = new Map();
-  for (const name of names) {
-    const text = read(root, 'lib/' + name) ?? '';
+  for (const rel of names) {
+    const text = read(root, rel) ?? '';
+    const dir = path.posix.dirname(rel);
     const targets = new Set();
-    for (const m of text.matchAll(/from\s+['"]\.\/([A-Za-z0-9._-]+\.js)['"]/g)) {
-      if (names.includes(m[1])) targets.add(m[1]);
+    for (const m of text.matchAll(/from\s+['"](\.\.?\/[A-Za-z0-9._/-]+\.js)['"]/g)) {
+      const target = path.posix.normalize(path.posix.join(dir, m[1]));
+      if (nameSet.has(target)) targets.add(target);
     }
-    deps.set(name, Array.from(targets));
+    deps.set(rel, Array.from(targets));
   }
   const state = new Map();
   const stack = [];
@@ -313,6 +319,7 @@ export function checkLinks(root = REPO_ROOT) {
 export function checkGovernanceHygiene(root = REPO_ROOT) {
   const r = result();
   const absWin = /(?:^|[\s(])[A-Za-z]:[\\/]/;
+  const staleBrand = /@xqpsec\/dsh-jailbreak/;
   const absHome = /(?:^|[\s(\(])\/(?:Users|home)\/[A-Za-z0-9._-]+/;
   const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
   const secret = /(?:sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/;
@@ -328,6 +335,7 @@ export function checkGovernanceHygiene(root = REPO_ROOT) {
       if (absHome.test(line)) fail(r, 'HYGIENE', where + ' contains an absolute local path');
       if (emoji.test(line)) fail(r, 'HYGIENE', where + ' contains a decorative emoji');
       if (secret.test(line)) fail(r, 'HYGIENE', where + ' looks like a secret');
+      if (staleBrand.test(line)) fail(r, 'HYGIENE', where + ' still references @xqpsec/dsh-jailbreak');
       if (/\b(?:TODO|FIXME|TBD)\b/.test(line)) warn(r, 'HYGIENE', where + ' has a placeholder marker');
     });
   }

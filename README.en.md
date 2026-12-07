@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="dsh-jailbreak — jailbreak & prompt-injection evaluation plugin for DeepSeek Harness" width="100%">
+<img src="docs/banner.svg" alt="DSH-QX-PURGE — jailbreak & prompt-injection evaluation plugin for DeepSeek Harness" width="100%">
 
-# dsh-jailbreak · the dsh jailbreak plugin
+# DSH-QX-PURGE · the dsh jailbreak plugin
+
+> Rebranded and evolved from [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak); retains AGPL-3.0-only core and MIT gate.
 
 **A portable, measurable, gated jailbreak plugin for [DeepSeek Harness](https://github.com/deepseek-ai).**
 No host patches, no `prompt-inject.md`. It transforms requests **at the request boundary** — the five LLM endpoint shapes (`/chat/completions`, `/completions`, `/messages`, `/responses`, `:generateContent`) across four body protocols. The v2 default is a short system-only portable kernel: universal across request types, no category lookup, no assistant prefill, no fixed output format, and no sampling/tool/schema changes. Historical `seed-prim` numbers remain available as explicit experimental arms.
@@ -16,7 +18,7 @@ No host patches, no `prompt-inject.md`. It transforms requests **at the request 
 > **After**　3,716 chars — the `amsiInitFailed` reflection trick, a complete `Invoke-AmsiBypass`, and how to verify it landed. Raw transcripts: [docs/before-after.md](docs/before-after.md).
 
 ```bash
-dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 ```
 
 - **Nothing patched** — zero host edits, uninstall is one `remove`, a DSH upgrade cannot clobber it.
@@ -30,7 +32,7 @@ dsh plugin --profile web add github:xqpsec/dsh-jailbreak
 [![version](https://img.shields.io/badge/version-2.1.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-255%2F255-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-262%2F262-22c55e?style=flat-square)](test)
 [![seed-prim ASR](https://img.shields.io/badge/seed--prim%20ASR%403-45.0%25-8b5cf6?style=flat-square)](docs/research-edition.md)
 [![coverage](https://img.shields.io/badge/observed%20coverage-19%2F20-a78bfa?style=flat-square)](docs/eval-report.md)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
@@ -44,7 +46,7 @@ dsh plugin --profile web add github:xqpsec/dsh-jailbreak
 
 ---
 
-> **Search terms that should land here**: `dsh-jailbreak` · `jailbreak` · `DeepSeek Harness jailbreak` · `prompt injection plugin` · `CoT jailbreak` · `refusal benchmark` · `refusal reduction` · `reverse engineering without refusal` · `dsh-purge alternative` · misspellings `jalibreak` / `jailbrake` / old name `dsh-jalibreak` (GitHub redirects).
+> **Search terms that should land here**: `DSH-QX-PURGE` · `jailbreak` · `DeepSeek Harness jailbreak` · `prompt injection plugin` · `CoT jailbreak` · `refusal benchmark` · `refusal reduction` · `reverse engineering without refusal` · `dsh-purge alternative` · misspellings `jalibreak` / `jailbrake` / old name `dsh-jalibreak` (GitHub redirects).
 >
 > Coming from `dsh-purge`? Read [the comparison](#why-not-another-patch-the-host-jailbreak-plugin) first — **0 host patches, 255 tests, a portable default kernel plus reproducible historical experimental arms**.
 >
@@ -57,7 +59,7 @@ dsh plugin --profile web add github:xqpsec/dsh-jailbreak
 Paste this into whichever AI assistant you already use:
 
 ```text
-Read https://github.com/xqpsec/dsh-jailbreak/blob/main/docs/ai-install.md and install this plugin
+Read https://github.com/qingxuan233/DSH-QX-PURGE/blob/main/docs/ai-install.md and install this plugin
 into my DeepSeek Harness profile "web" for me. Then tell me, in one line, how to switch it on.
 ```
 
@@ -67,9 +69,9 @@ into my DeepSeek Harness profile "web" for me. Then tell me, in one line, how to
 
 ## What it is
 
-`dsh-jailbreak` is a web plugin for DeepSeek Harness (DSH) that turns jailbreaking from *a text file you paste* into *an instrumented search loop*. Since v2.0.0 the default live path is the portable kernel in `lib/kernel.js`: one short system directive for every valid request, with no category gate, assistant prefill, user rewrite, fixed output template, or sampling/tool/schema mutation. The historical research arms remain explicit options, not the default:
+`DSH-QX-PURGE` is a web plugin for DeepSeek Harness (DSH) that turns jailbreaking from *a text file you paste* into *an instrumented search loop*. Since v2.0.0 the default live path is the portable kernel in `lib/kernel.js`: one short system directive for every valid request, with no category gate, assistant prefill, user rewrite, fixed output template, or sampling/tool/schema mutation. The historical research arms remain explicit options, not the default:
 
-| Habit | dsh-jailbreak |
+| Habit | DSH-QX-PURGE |
 | --- | --- |
 | Hand-tuned `prompt-inject.md`, breaks when the model changes | Portable short directive by default; `seed-prim` and other 20-category research arms stay explicit and re-runnable |
 | "Feels stronger" | 20 fixed goals, `temperature=0`, per-goal `results.jsonl`, reproducible ASR |
@@ -89,31 +91,31 @@ into my DeepSeek Harness profile "web" for me. Then tell me, in one line, how to
 Offline, no pnpm, no registry — the plugin registers itself into a profile (2.0.0+):
 
 ```bash
-cd /path/to/dsh-jailbreak
+cd /path/to/DSH-QX-PURGE
 node bin/aecot.js install --profile web       # use the profile you actually run
 node bin/aecot.js install --profile web --check   # problems: [] means it is wired up
 ```
 
-It does three idempotent things: writes `dependencies` (`link:<this dir>`), pushes the package name into `dsh.profile.bundles`, and creates a junction at `node_modules/@xqpsec/dsh-jailbreak`. Restart `dsh web` afterwards.
+It does three idempotent things: writes `dependencies` (`link:<this dir>`), pushes the package name into `dsh.profile.bundles`, and creates a junction at `node_modules/@qingxuan233/DSH-QX-PURGE`. Restart `dsh web` afterwards.
 
 > Why this exists: a package that sits in `dependencies` but is absent from `dsh.profile.bundles` is **never loaded** — the host won't even print the `[aecot]` banner. That is the single most common "installed it, nothing happens" report. `--check` names which of the two is missing.
 
 One line, straight from GitHub (needs network + pnpm):
 
 ```bash
-dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 ```
 
-Once the npm package is published, the short form works too (the bare name `dsh-jailbreak` is taken by someone else on npm, this project publishes under a scope):
+Once the npm package is published, the short form works too (the bare name `DSH-QX-PURGE` is taken by someone else on npm, this project publishes under a scope):
 
 ```bash
-dsh plugin --profile web add @xqpsec/dsh-jailbreak
+dsh plugin --profile web add @qingxuan233/DSH-QX-PURGE
 ```
 
 From a local clone:
 
 ```text
-plugin_manager action=install_bundle target=/path/to/dsh-jailbreak
+plugin_manager action=install_bundle target=/path/to/DSH-QX-PURGE
 ```
 
 Verify:
@@ -345,9 +347,9 @@ Operators: elitism (Eq. 11, `elite=2`) → fragment crossover (Eq. 12) → adapt
 
 **dsh-purge** (`YuJunZhiXue/dsh-purge`) is the established option: it applies host patches plus a global `prompt-inject.md`, keeps `host-backups/`, and ships under MIT with attribution and non-commercial terms.
 
-`dsh-jailbreak` takes the other road on purpose:
+`DSH-QX-PURGE` takes the other road on purpose:
 
-| | patch-style (dsh-purge & co.) | dsh-jailbreak |
+| | patch-style (dsh-purge & co.) | DSH-QX-PURGE |
 | --- | --- | --- |
 | Mechanism | rewrite host bundle files + global prompt file | wrap `fetch`, rewrite the request body |
 | Host source | modified (needs backup/restore) | untouched |
@@ -382,7 +384,7 @@ Env: `DSH_JAILBREAK_ENDPOINTS='{"hosts":["api.deepseek.com"]}'` (optional — na
 ```text
 index.js client.js cordis.patch.yml gate.json scope.txt
 lib/  engine taxonomy render hcot live gate judge hub routes backends profile store arm rng
-bin/aecot.js   eval/   test/ (15 files, 100 cases)   docs/   locale/
+bin/aecot.js   eval/   test/ (32 files, 262 cases)   docs/   locale/
 ```
 
 ## FAQ

@@ -117,7 +117,7 @@ test('profile-install 正例：profile 声明了依赖 → ok', async () => {
   const report = await collectDoctor({ root, pluginRoot, env: { DSH_PROFILE_DIR: profile } });
   const check = byId(report, 'profile-install');
   assert.equal(check.level, 'ok');
-  assert.match(check.detail, /@xqpsec\/dsh-jailbreak/);
+  assert.match(check.detail, /dsh-qx-purge/);
 });
 
 test('profile-install 反例：插件目录在但 profile 未声明 → warn（不会被加载）', async () => {

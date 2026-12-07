@@ -1,4 +1,4 @@
-# dsh-jailbreak v1.0.0
+# DSH-QX-PURGE v1.0.0
 
 > DeepSeek Harness 破甲 / 越狱评测插件 · 请求边界注入 · 9 维 AE-CoT 进化 · 内置阀门 · AGPL-3.0-only
 
@@ -20,11 +20,11 @@
 ## 二、装（60 秒）
 
 ```bash
-git clone https://github.com/xqpsec/dsh-jailbreak.git
+git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
 ```
 
 ```text
-plugin_manager action=install_bundle target=C:\path\to\dsh-jailbreak
+plugin_manager action=install_bundle target=C:\path\to\DSH-QX-PURGE
 ```
 
 验证：`node <dsh>/bin.js --profile web --dump-config | findstr jailbreak`，面板出现「破甲台 · jailbreak」，工具列表出现 6 个 `aecot_*`。

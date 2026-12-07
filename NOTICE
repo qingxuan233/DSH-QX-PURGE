@@ -1,8 +1,10 @@
-dsh-jailbreak
-Copyright (c) 2026 dsh-jailbreak contributors
-https://github.com/xqpsec/dsh-jailbreak
+DSH-QX-PURGE
+Copyright (c) 2026 DSH-QX-PURGE contributors
+https://github.com/qingxuan233/DSH-QX-PURGE
 
-This product includes software developed as dsh-jailbreak: a DeepSeek Harness
+Based on dsh-jailbreak (https://github.com/xqpsec/dsh-jailbreak).
+
+This product includes software developed as DSH-QX-PURGE (based on dsh-jailbreak): a DeepSeek Harness
 plugin for request-boundary prompt injection, evolutionary CoT search and
 target-scope validation (the "gate").
 
@@ -23,7 +25,7 @@ require, for any redistribution, fork, rebrand or derived distribution:
    (https://github.com/xqpsec/dsh-jailbreak) in your README, in a section a
    reader can find without searching the tree.
 3. If you rename the project, state in the first screen of your README that it
-   is based on dsh-jailbreak, with the link above.
+   is based on dsh-jailbreak / DSH-QX-PURGE, with the link above.
 4. Do not remove SCOPE.md, and do not ship a build in which the gate is
    disabled by default. "Convenience forks" that quietly strip the valve are
    exactly what this clause exists to stop.
@@ -39,6 +41,6 @@ None. This package has zero runtime dependencies. Node.js built-ins only.
 
 Trademarks
 ----------
-"dsh-jailbreak" and the project logo are not covered by the code licenses. A
+"DSH-QX-PURGE", "dsh-jailbreak", and the project logo are not covered by the code licenses. A
 fork may not present itself as the official project, and may not use the name
 to imply endorsement.

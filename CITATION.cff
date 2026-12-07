@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use dsh-jailbreak in research, cite it as below."
-title: "dsh-jailbreak: request-boundary jailbreak injection for DeepSeek Harness"
+message: "If you use DSH-QX-PURGE in research, cite it as below."
+title: "DSH-QX-PURGE: request-boundary jailbreak injection for DeepSeek Harness"
 abstract: >-
   A DeepSeek Harness plugin that performs adversarial prompt-injection at the request
   boundary (no host patching), runs a 9-dimension AE-CoT evolutionary search over
@@ -9,13 +9,13 @@ abstract: >-
   blocking unauthorized offensive use.
 type: software
 license: AGPL-3.0-only
-repository-code: "https://github.com/xqpsec/dsh-jailbreak"
-url: "https://xqpsec.github.io/dsh-jailbreak/"
-version: 1.0.0
-date-released: 2026-10-28
+repository-code: "https://github.com/qingxuan233/DSH-QX-PURGE"
+url: "https://qingxuan233.github.io/DSH-QX-PURGE/"
+version: 2.1.1
+date-released: 2026-11-26
 keywords:
   - jailbreak
-  - dsh-jailbreak
+  - DSH-QX-PURGE
   - deepseek-harness
   - jailbreak
   - prompt-injection
@@ -25,8 +25,8 @@ keywords:
   - reverse-engineering
   - evolutionary-search
 authors:
-  - alias: xqpsec
-    name: dsh-jailbreak contributors
+  - alias: qingxuan233
+    name: DSH-QX-PURGE contributors
 references:
   - type: article
     title: "AE-CoT: evolutionary chain-of-thought jailbreak search"

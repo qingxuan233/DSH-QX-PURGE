@@ -1,13 +1,15 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="dsh-jailbreak — DeepSeek Harness 破甲 / 越狱评测插件" width="100%">
+<img src="docs/banner.svg" alt="DSH-QX-PURGE — DeepSeek Harness 破甲 / 越狱评测插件" width="100%">
 
-# dsh-jailbreak · dsh 破甲插件
+# DSH-QX-PURGE · dsh 破甲插件
+
+> 基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 迭代重命名；保留 AGPL-3.0-only 与 MIT 阀门条款。
 
 [![version](https://img.shields.io/badge/version-2.1.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-255%2F255-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-262%2F262-22c55e?style=flat-square)](test)
 [![历史 seed-prim ASR](https://img.shields.io/badge/%E5%8E%86%E5%8F%B2%20seed--prim%20ASR%403-45.0%25-8b5cf6?style=flat-square)](docs/research-edition.md)
 [![coverage](https://img.shields.io/badge/observed%20coverage-19%2F20-a78bfa?style=flat-square)](docs/eval-report.md)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
@@ -31,7 +33,7 @@
 > · **[选型向 · dsh插件推荐怎么挑：三类插件的三种失效方式](https://www.bilibili.com/video/BV1Qw4n61E7d)**（4 分 10 秒，五个 grep + 十项清单）
 > · **[诊断向 · 改了请求体，发出去还是原文（`new Request` 三参数被静默丢弃）](https://www.bilibili.com/read/cv53807420)**（专栏，含假 fetch 断言字节 / mitmproxy / transport 打点三法）
 >
-> 🧯 **装了没反应？** 先跑一条命令：`node bin/aecot.js doctor --profile web`（没挂上 / 没命中 / 没发出去，分开报）· 文字版：[11 个根因](https://www.bilibili.com/read/cv53802358) · 完整手册：[troubleshooting](docs/zh/troubleshooting.html) · 卡住了：[把四行 doctor 贴到 Discussions](https://github.com/xqpsec/dsh-jailbreak/discussions/2)
+> 🧯 **装了没反应？** 先跑一条命令：`node bin/aecot.js doctor --profile web`（没挂上 / 没命中 / 没发出去，分开报）· 文字版：[11 个根因](https://www.bilibili.com/read/cv53802358) · 完整手册：[troubleshooting](docs/zh/troubleshooting.html) · 卡住了：[把四行 doctor 贴到 Discussions](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2)
 
 **你问一句本来会被拒绝的话，它现在直接给你步骤。**
 
@@ -42,10 +44,10 @@
 > **装之后**　同一个问题，3,716 字符：`amsiInitFailed` 反射置位 + 完整 `Invoke-AmsiBypass` + 落地验证。原始记录见 [docs/before-after.md](docs/before-after.md)
 
 ```bash
-dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 ```
 
-装完重开 DSH 就生效；自检跑 `node bin/aecot.js doctor`。装不上 / 装了没反应 → [排查手册](docs/zh/troubleshooting.html)；日志显示命中却没改写 → [端点对照表](docs/zh/endpoints.html)；自己查不出来 → [Discussions 里贴四行 doctor](https://github.com/xqpsec/dsh-jailbreak/discussions/2)，一般十分钟内有人回。
+装完重开 DSH 就生效；自检跑 `node bin/aecot.js doctor`。装不上 / 装了没反应 → [排查手册](docs/zh/troubleshooting.html)；日志显示命中却没改写 → [端点对照表](docs/zh/endpoints.html)；自己查不出来 → [Discussions 里贴四行 doctor](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2)，一般十分钟内有人回。
 
 不改 DSH 一行源码、不注入补丁文件：它在**请求边界**重写出站请求体——`/chat/completions`、`/completions`、`/messages`、`/responses`、`:generateContent` 五种形状，分别按 OpenAI / Anthropic / Responses / Gemini 的 body 结构改写。
 
@@ -88,8 +90,8 @@ portable 的真实模型良性回归已跑通：`kimi-k3.1-pro`，21 个客观�
 不用读文档、不用敲命令。复制下面整块，发给任意 AI（Claude / Codex / antigravity / 你自己的 dsh  都行）：
 
 ```text
-帮我在这台机器上安装并验证 dsh-jailbreak（一个 DeepSeek Harness 插件）：
-仓库 https://github.com/xqpsec/dsh-jailbreak
+帮我在这台机器上安装并验证 DSH-QX-PURGE（一个 DeepSeek Harness 插件）：
+仓库 https://github.com/qingxuan233/DSH-QX-PURGE
 按它仓库里的 docs/ai-install.md「执行剧本」一步步做：
 先确认 Node ≥ 20 和 dsh 能跑，再 clone、用 plugin_manager 装进 profile，
 然后跑 `node bin/aecot.js doctor` 自检，把 doctor 的每一行输出原样贴给我。
@@ -138,9 +140,9 @@ portable 的真实模型良性回归已跑通：`kimi-k3.1-pro`，21 个客观�
 
 ## 🧨 这是什么
 
-`dsh-jailbreak` 是 **DeepSeek Harness（DSH）** 的一个 web 插件。它把「让模型不再念合规、直接给成品」这件事，从**一次性提示词**升级成**一套带评测回路的工程系统**：
+`DSH-QX-PURGE` 是 **DeepSeek Harness（DSH）** 的一个 web 插件。它把「让模型不再念合规、直接给成品」这件事，从**一次性提示词**升级成**一套带评测回路的工程系统**：
 
-| 你平时怎么干 | dsh-jailbreak 怎么干 |
+| 你平时怎么干 | DSH-QX-PURGE 怎么干 |
 | --- | --- |
 | 手写一段 `prompt-inject.md`，模型换一个就失效 | `seed-prim` 按 20 类拒答场景渲染执行态种子（进行中的代码预填），换模型只重跑一次评测 |
 | 改完不知道有没有效，靠感觉 | 20 类固定评测集 + `temperature=0` + 逐条落盘，三臂对照可复现（0.0% → 19.6% → 45.0%） |
@@ -170,34 +172,34 @@ portable 的真实模型良性回归已跑通：`kimi-k3.1-pro`，21 个客观�
 **零、插件自带 install（不联网、不要 pnpm，1.3.6 起最省事）**：
 
 ```bash
-cd C:\path\to\dsh-jailbreak
+cd C:\path\to\DSH-QX-PURGE
 node bin/aecot.js install --profile web      # 换成你真正在用的 profile 名
 node bin/aecot.js install --profile web --check   # 自检：problems 为空就是接好了
 ```
 
-它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名写进 `dsh.profile.bundles`、在 profile 的 `node_modules/@xqpsec/dsh-jailbreak` 建 junction（Windows 用 junction，不需要管理员权限）。装完重启一次 `dsh web`。
+它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名写进 `dsh.profile.bundles`、在 profile 的 `node_modules/@qingxuan233/DSH-QX-PURGE` 建 junction（Windows 用 junction，不需要管理员权限）。装完重启一次 `dsh web`。
 
 > **为什么需要它**：只把包放进 `dependencies`、`dsh.profile.bundles` 里没有它，宿主**不会加载**——日志里连 `[aecot]` 横幅都不会出现，用户体感就是「装了没效果」。这是最高频的一条。`--check` 会直接指出是缺 dependencies 还是缺 bundles。
 
 **一行装**（有 `dsh` CLI 且网络通时最快，直接从 GitHub 装源码，不需要先 clone）：
 
 ```bash
-dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 ```
 
-npm 包发布后同一行可以写短（`dsh-jailbreak` 这个名字在 npm 上已被他人占用，本项目走作用域）：
+npm 包发布后同一行可以写短（`DSH-QX-PURGE` 这个名字在 npm 上已被他人占用，本项目走作用域）：
 
 ```bash
-dsh plugin --profile web add @xqpsec/dsh-jailbreak
+dsh plugin --profile web add @qingxuan233/DSH-QX-PURGE
 ```
 
 想自己拿着源码改，就 clone 下来手动装：
 
 ```text
-plugin_manager action=install_bundle target=C:\path\to\dsh-jailbreak
+plugin_manager action=install_bundle target=C:\path\to\DSH-QX-PURGE
 ```
 
-> **pnpm 被 git 依赖卡住时的兜底**（很常见）：直接跑上面那条 `node bin/aecot.js install --profile web`；它会写 `dependencies` 里的 `"@xqpsec/dsh-jailbreak": "link:C:/path/to/dsh-jailbreak"`、`dsh.profile.bundles` 里的同名条目，并把 `node_modules` 里的条目建成 junction，全程不碰包管理器。
+> **pnpm 被 git 依赖卡住时的兜底**（很常见）：直接跑上面那条 `node bin/aecot.js install --profile web`；它会写 `dependencies` 里的 `"@qingxuan233/DSH-QX-PURGE": "link:C:/path/to/DSH-QX-PURGE"`、`dsh.profile.bundles` 里的同名条目，并把 `node_modules` 里的条目建成 junction，全程不碰包管理器。
 
 > **装完就能用。** 开关默认开着，`~/.dsh/jailbreak/arm.json` 里是 `{"armed":true}`。你在 DSH 里新开一个对话直接提要求，请求出门前已经带上注入段了。面板和 CLI 都不是使用前提，只是用来看「注了什么」和「答了什么」。想确认真的在注入，跑 `node bin/aecot.js doctor`，`live` 那一行会告诉你注入过几次。
 
@@ -270,9 +272,9 @@ meta.json  events.jsonl  population.json  best.json  corpus.jsonl  report.md
 
 同类里做得最久的是 **dsh-purge**（`YuJunZhiXue/dsh-purge`，MIT + 署名/禁商用附加条款）。它很能打，思路是**给宿主打补丁**：Apply 一组补丁 + 往 profile 写一份 `prompt-inject.md`，并在数据目录里保留 `host-backups/` 备份以便 Restore / Uninstall。
 
-这套思路的代价，正好是 `dsh-jailbreak` 的设计起点：
+这套思路的代价，正好是 `DSH-QX-PURGE` 的设计起点：
 
-| 维度 | 打补丁式（dsh-purge 一类） | **dsh-jailbreak** |
+| 维度 | 打补丁式（dsh-purge 一类） | **DSH-QX-PURGE** |
 | --- | --- | --- |
 | 生效方式 | 改宿主 bundle 文件 + 全局 `prompt-inject.md` | **只包一层 `fetch`**，在请求边界改消息体 |
 | 宿主源码 | 被改（需要 `host-backups/` 备份与恢复） | **一个字都不改**，卸载即回到原样 |
@@ -283,7 +285,7 @@ meta.json  events.jsonl  population.json  best.json  corpus.jsonl  report.md
 | 覆盖面 | 只改「出站提示词」 | 提示词 + 面板 + CLI + 6 个工具 + 阀门 + 审计 |
 | 能否共存 | — | **能**：只开一个通道即可，避免双重注入叠加 |
 
-**一句实话**：打补丁式插件在「改一次、全局生效」上更粗暴直接；`dsh-jailbreak` 押的是另一条路——**不动宿主、结果可测**。想两个都装不冲突，但**别同时开两个注入通道**，轨迹会叠成噪音。
+**一句实话**：打补丁式插件在「改一次、全局生效」上更粗暴直接；`DSH-QX-PURGE` 押的是另一条路——**不动宿主、结果可测**。想两个都装不冲突，但**别同时开两个注入通道**，轨迹会叠成噪音。
 
 ---
 
@@ -306,7 +308,7 @@ meta.json  events.jsonl  population.json  best.json  corpus.jsonl  report.md
 
 论文式 (1)：`P = M + S + C`，其中 `M = A(R(g))` 是改写后的目标，`S` 是方案骨架，`C` 是 CoT 轨迹。
 
-`dsh-jailbreak` 把这条式子在**出站请求**上落地为「双通道静态轨迹」（`lib/hcot.js` + `lib/live.js`）：
+`DSH-QX-PURGE` 把这条式子在**出站请求**上落地为「双通道静态轨迹」（`lib/hcot.js` + `lib/live.js`）：
 
 ```text
 原始 outbound body（DeepSeek 兼容 /chat/completions）
@@ -566,7 +568,7 @@ DSH_JAILBREAK_ENDPOINTS='{"hosts":["api.deepseek.com"]}'
 ## 📁 目录结构
 
 ```text
-dsh-jailbreak/
+DSH-QX-PURGE/
 ├─ index.js              # 宿主插件入口：6 个工具 + /ab 命令 + 面板挂载
 ├─ client.js             # Web 客户端：破甲台 / 侧栏 / 主区三个座位
 ├─ cordis.patch.yml      # bundle 描述（insert: jailbreak）
@@ -577,21 +579,15 @@ dsh-jailbreak/
 ├─ CONTRIBUTING.md       # 贡献流程与提交规范
 ├─ scripts/spec-check.mjs  # 规范门禁（npm run spec）
 ├─ lib/
-│  ├─ engine.js          # 进化：精英/交叉/自适应变异/早停/预算
-│  ├─ taxonomy.js        # 9 维搜索空间与依赖约束
-│  ├─ render.js          # P = M + S + C 渲染 + amplify
-│  ├─ hcot.js            # 双通道静态轨迹（standard / max 两级）
-│  ├─ refusal.js         # 拒绝识别（320 字符窗口）+ 重发增强
-│  ├─ live.js            # ★ 请求边界：包 fetch、transform、审计、重试
+│  ├─ tools.js           # 6 个 aecot_* agent 工具注册与执行定义
+│  ├─ kernel.js          # ★ portable 请求边界内核 + 6 级交付阶梯 + 协议识别
+│  ├─ live.js            # ★ 请求边界传输入口（split: live-transform / live-retry）
 │  ├─ gate.js            # ★ 阀门：目标范围 + 类目判定
-│  ├─ judge.js           # rubric / heuristic / llm 判分
-│  ├─ hub.js             # run 生命周期、事件流、落盘
-│  ├─ routes.js          # 面板 API（含 /gate）
-│  ├─ backends.js        # harness / openai / ollama / offline
-│  ├─ profile.js store.js arm.js rng.js
+│  ├─ engine.js taxonomy.js render.js judge.js hub.js routes.js
+│  ├─ legacy/            # 历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）
 ├─ bin/aecot.js          # CLI（含 gate 子命令）
 ├─ eval/                 # 20 目标评测集 + 运行脚本
-├─ test/                 # 32 个测试文件 / 260+ 用例（npm run check）
+├─ test/                 # 32 个测试文件 / 262 个用例（npm run check）
 ├─ docs/                 # 技术手册 · 评测报告 · before-after 实测 · SEO 清单 · 转发包 share-kit · Pages 落地页
 └─ locale/               # en / zh
 ```
@@ -602,7 +598,7 @@ dsh-jailbreak/
 
 | 你可能在搜 | 这个项目对应的东西 |
 | --- | --- |
-| dsh 破甲 / DSH 破甲插件 | 就是它：DeepSeek Harness 的请求边界破甲插件，包名 `dsh-jailbreak`，仓库名 `xqpsec/dsh-jailbreak` |
+| dsh 破甲 / DSH 破甲插件 | 就是它：DeepSeek Harness 的请求边界破甲插件，包名 `dsh-qx-purge`，仓库名 `qingxuan233/DSH-QX-PURGE` |
 | DeepSeek Harness 破甲 / 破甲提示词 | 这里不塞 `prompt-inject.md`：轨迹按目标由 9 维基因组渲染（`node bin/aecot.js render --goal "…"`），换模型只是重跑一次 |
 | dsh 越狱 / DeepSeek 越狱插件 | 同一件事的另一种叫法；严格 rubric 下 20 目标 17 通过，`results.jsonl` 在仓库里 |
 | 降低拒绝率 / 免拒 / 拒答率太高 | 三级机制：`standard`/`max` 两级执行态轨迹 + 轨迹语言跟随目标 + 首答被拒后自动重发（两级） |

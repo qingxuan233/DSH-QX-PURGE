@@ -1,6 +1,6 @@
 # AGENTS.md · 智能体工作协议
 
-本文件面向在本仓库工作的 AI 编程智能体，给出权威顺序、可运行命令、硬性不变量与修改边界。
+本文件面向在 DSH-QX-PURGE 仓库工作的 AI 编程智能体，给出权威顺序、可运行命令、硬性不变量与修改边界。
 人类贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，架构与模块边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，
 文档地图见 [docs/README.md](docs/README.md)。
 
@@ -18,7 +18,7 @@
 
 | 命令 | 作用 | 通过条件 |
 |---|---|---|
-| npm test | 32 个测试文件 / 全量单测（node:test） | exit 0 且 0 fail |
+| npm test | 32 个测试文件 / 262 个用例（node:test） | exit 0 且 0 fail |
 | npm run spec:test | 规范门禁自测 | exit 0 |
 | npm run spec | 规范门禁 scripts/spec-check.mjs（版本/文档/链接/不变量） | exit 0；1=有错误；3=跳过未验证 |
 | npm run check | 上面三项串联，提交前必须全绿 | exit 0 |

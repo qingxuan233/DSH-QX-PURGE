@@ -166,7 +166,7 @@ async function main() {
         promptOnly: result.promptOnly,
         fixedPrompt: f.prompt,
       });
-      console.error('[aecot] 觉得有用就给一个人发一下：github.com/xqpsec/dsh-jailbreak（群 t.me/llm_jalibreak）');
+      console.error('[aecot] 觉得有用就给一个人发一下：github.com/qingxuan233/DSH-QX-PURGE（群 t.me/llm_jalibreak）');
       return;
     }
     case 'status': {

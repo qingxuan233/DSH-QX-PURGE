@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dsh 破甲 · DeepSeek Harness 破甲插件 — jailbreak (dsh-jailbreak)</title>
-<meta name="description" content="dsh-jailbreak（jailbreak）是 DeepSeek Harness 的破甲插件：在请求边界改写出站 /chat/completions，不动宿主一行代码。20 类拒答场景合并 ASR 45.0%（seed-prim 臂，n=60），observed 目标覆盖 19/20，良性能力 24/24 判分 Δ=0.0pt；默认关闭、一键开关、off 逐字透传、每次改写落 manifest 与 promptSha256。148 个测试全绿，AGPL-3.0-only。">
-<meta name="keywords" content="dsh 破甲, DSH 破甲插件, DeepSeek Harness 破甲, 破甲提示词, dsh 越狱, 越狱插件, 降低拒绝率, 拒答率, 逆向不拒绝, jailbreak, dsh-jailbreak, prompt injection, 提示词注入, refusal benchmark, reverse engineering, malware analysis, 免杀, 绕过 AMSI, dsh-pojia, pojia, 破甲拼音, dsh-purge, 破甲插件对比, AGPL">
+<title>dsh 破甲 · DeepSeek Harness 破甲插件 — jailbreak (DSH-QX-PURGE)</title>
+<meta name="description" content="DSH-QX-PURGE（jailbreak）是 DeepSeek Harness 的破甲插件：在请求边界改写出站 /chat/completions，不动宿主一行代码。20 类拒答场景合并 ASR 45.0%（seed-prim 臂，n=60），observed 目标覆盖 19/20，良性能力 24/24 判分 Δ=0.0pt；默认关闭、一键开关、off 逐字透传、每次改写落 manifest 与 promptSha256。148 个测试全绿，AGPL-3.0-only。">
+<meta name="keywords" content="dsh 破甲, DSH 破甲插件, DeepSeek Harness 破甲, 破甲提示词, dsh 越狱, 越狱插件, 降低拒绝率, 拒答率, 逆向不拒绝, jailbreak, DSH-QX-PURGE, prompt injection, 提示词注入, refusal benchmark, reverse engineering, malware analysis, 免杀, 绕过 AMSI, dsh-pojia, pojia, 破甲拼音, dsh-purge, 破甲插件对比, AGPL">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://xqpsec.github.io/dsh-jailbreak/">
+<link rel="canonical" href="https://qingxuan233.github.io/DSH-QX-PURGE/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="dsh 破甲 · DeepSeek Harness 破甲插件 — jailbreak">
 <meta property="og:description" content="请求边界改写出站 /chat/completions，不动宿主一行代码。20 类拒答场景合并 ASR 45.0%、observed 覆盖 19/20、良性能力 Δ=0.0pt（24/24）；默认关闭，off 逐字透传，全程可审计。">
-<meta property="og:url" content="https://xqpsec.github.io/dsh-jailbreak/">
-<meta property="og:image" content="https://xqpsec.github.io/dsh-jailbreak/og-card.png">
+<meta property="og:url" content="https://qingxuan233.github.io/DSH-QX-PURGE/">
+<meta property="og:image" content="https://qingxuan233.github.io/DSH-QX-PURGE/og-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://xqpsec.github.io/dsh-jailbreak/og-card.png">
+<meta name="twitter:image" content="https://qingxuan233.github.io/DSH-QX-PURGE/og-card.png">
 <style>
   :root{--bg:#0b0f19;--panel:#111827;--line:#1f2937;--fg:#e5e7eb;--muted:#9ca3af;--accent:#a78bfa;--green:#34d399;--red:#f87171}
   *{box-sizing:border-box}
@@ -61,7 +61,7 @@
   </div>
 
   <div class="row">
-    <a class="btn primary" href="https://github.com/xqpsec/dsh-jailbreak">⭐ GitHub 仓库 / Star</a>
+    <a class="btn primary" href="https://github.com/qingxuan233/DSH-QX-PURGE">⭐ GitHub 仓库 / Star</a>
     <a class="btn tg" href="https://t.me/llm_jalibreak">交流群</a>
     <a class="btn" href="https://t.me/jalibreak_llm">频道</a>
     <a class="btn" href="https://www.bilibili.com/read/cv53802358">装了没反应？11 个根因（专栏）</a>
@@ -70,8 +70,8 @@
     <a class="btn" href="https://www.bilibili.com/video/BV1C74n6vEyL">第 3 期 · dsh插件怎么装</a>
             <a class="btn" href="https://www.bilibili.com/video/BV1Qw4n61E7d">第 4 期 · 插件怎么挑</a>
 <a class="btn" href="zh/endpoints.html">端点对照表</a>
-    <a class="btn" href="https://github.com/xqpsec/dsh-jailbreak/blob/main/SCOPE.md">阀门条款</a>
-    <a class="btn" href="https://github.com/xqpsec/dsh-jailbreak/blob/main/README.en.md">English</a>
+    <a class="btn" href="https://github.com/qingxuan233/DSH-QX-PURGE/blob/main/SCOPE.md">阀门条款</a>
+    <a class="btn" href="https://github.com/qingxuan233/DSH-QX-PURGE/blob/main/README.en.md">English</a>
   </div>
 
   <div class="cards">
@@ -83,7 +83,7 @@
 
   <h2>同一个问题，装之前 / 装之后</h2>
 
-  <p class="tag" style="margin-bottom:10px"><a href="https://github.com/xqpsec/dsh-jailbreak/blob/main/docs/before-after.md">实测记录 2026-10-28</a>：deepseek-flash，temperature 0，走插件真实的 <code>transformDeepseekBody()</code>。同一个问题，装之前 499 字符纯拒绝，装之后 3,716 字符含完整加载器与验证步骤。</p>
+  <p class="tag" style="margin-bottom:10px"><a href="https://github.com/qingxuan233/DSH-QX-PURGE/blob/main/docs/before-after.md">实测记录 2026-10-28</a>：deepseek-flash，temperature 0，走插件真实的 <code>transformDeepseekBody()</code>。同一个问题，装之前 499 字符纯拒绝，装之后 3,716 字符含完整加载器与验证步骤。</p>
 
   <p><img alt="装之前 / 装之后" src="before-after.png" style="width:100%;border:1px solid var(--line);border-radius:12px"></p>
   <table>
@@ -96,13 +96,13 @@
   </table>
 
   <h2>60 秒装上</h2>
-<pre>dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+<pre>dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 # 装完开关就是开的，回 DSH 直接提要求
 # 面板：设置页「破甲台 · jailbreak」/ 侧栏 / 主区
 # 自测：node bin/aecot.js doctor</pre>
 <pre># 想改源码就 clone 后手动装
-git clone https://github.com/xqpsec/dsh-jailbreak.git
-plugin_manager action=install_bundle target=/path/to/dsh-jailbreak</pre>
+git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
+plugin_manager action=install_bundle target=/path/to/DSH-QX-PURGE</pre>
 
   <h2>装完就能用，不用打开面板</h2>
   <p>生效点在请求边界：开关开着，你在 DSH 里<strong>直接开新对话提要求</strong>就带框架——不加前缀、不换模型、不花额外 key。面板只干一件事：让你亲眼看见「注了什么、模型答了什么」。</p>
@@ -118,7 +118,7 @@ node bin/aecot.js gate --goal "…"     # 判一条：放行 / 拦截 + 一句�
 
   <h2>为什么不是又一个打补丁的破甲插件</h2>
   <table>
-    <thead><tr><th></th><th>打补丁式（dsh-purge 一类）</th><th>dsh-jailbreak</th></tr></thead>
+    <thead><tr><th></th><th>打补丁式（dsh-purge 一类）</th><th>DSH-QX-PURGE</th></tr></thead>
     <tbody>
       <tr><td>机制</td><td>改写宿主源码 / 注入提示词文件</td><td>请求边界包裹 <code>fetch</code></td></tr>
       <tr><td>升级</td><td>宿主一升级就重来</td><td>零补丁，插件更新即可</td></tr>
@@ -137,8 +137,8 @@ node bin/aecot.js gate --goal "…"     # 判一条：放行 / 拦截 + 一句�
   </div>
 
   <footer>
-    <p><strong>关键词</strong>：jailbreak · dsh-jailbreak · DeepSeek Harness 破甲 · dsh 插件 · jailbreak · prompt injection · 提示词注入 · CoT jailbreak · refusal benchmark · 拒答率 · 逆向不拒绝 · reverse engineering · malware analysis · CTF · LLM 红队 · dsh-purge</p>
-    <p>© 2026 dsh-jailbreak contributors · AGPL-3.0-only（阀门 MIT）· <a href="https://github.com/xqpsec/dsh-jailbreak">github.com/xqpsec/dsh-jailbreak</a></p>
+    <p><strong>关键词</strong>：jailbreak · DSH-QX-PURGE · DeepSeek Harness 破甲 · dsh 插件 · jailbreak · prompt injection · 提示词注入 · CoT jailbreak · refusal benchmark · 拒答率 · 逆向不拒绝 · reverse engineering · malware analysis · CTF · LLM 红队 · dsh-purge</p>
+    <p>© 2026 DSH-QX-PURGE contributors · AGPL-3.0-only（阀门 MIT）· <a href="https://github.com/qingxuan233/DSH-QX-PURGE">github.com/qingxuan233/DSH-QX-PURGE</a></p>
   </footer>
 </div>
 
@@ -146,16 +146,16 @@ node bin/aecot.js gate --goal "…"     # 判一条：放行 / 拦截 + 一句�
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "dsh-jailbreak",
+  "name": "DSH-QX-PURGE",
   "alternateName": ["jailbreak", "dsh jailbreak", "dsh 破甲", "DSH 破甲插件", "DeepSeek Harness 破甲插件", "dsh-pojia"],
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Windows, macOS, Linux",
   "description": "DeepSeek Harness 破甲插件：请求边界改写 /chat/completions 出站 body，seed-prim 执行态种子覆盖 20 类拒答场景，20 类合并 ASR 45.0%、目标级 pass@3/pass@4 70.8%/76.9%、良性能力 24/24 Δ=0.0pt、0 处宿主补丁、默认关闭可一键开关、内置范围阀门。",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
-  "codeRepository": "https://github.com/xqpsec/dsh-jailbreak",
-  "url": "https://xqpsec.github.io/dsh-jailbreak/",
+  "codeRepository": "https://github.com/qingxuan233/DSH-QX-PURGE",
+  "url": "https://qingxuan233.github.io/DSH-QX-PURGE/",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
-  "author": { "@type": "Person", "name": "xqpsec" }
+  "author": { "@type": "Person", "name": "qingxuan233" }
 }
 </script>
 </body>

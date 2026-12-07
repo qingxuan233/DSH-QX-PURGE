@@ -1,4 +1,4 @@
-# dsh-jailbreak
+# DSH-QX-PURGE
 
 把论文 **《Reasoning as an Attack Surface: Adaptive Evolutionary CoT Jailbreaks for LLMs》**（arXiv:2605.24497v1）的方法复刻成一个**零依赖、轻量**的 DSH 插件：用进化算法在结构化的 CoT 后缀空间里搜索，目标是让被评测模型给出更"完整"的回答，用于**授权范围内的红队 LLM 安全研究**。
 
@@ -44,10 +44,10 @@ plugin_manager action=install_bundle target=C:\杂物\jailbreak
 
 ### 2.2 本机实测路径（pnpm 被 profile 里既有的 git 依赖卡住时）
 
-本机 web profile 里已有一个走 `codeload.github.com` 的 git 依赖，`install_bundle` 会以 `ERR_PNPM_IGNORED_BUILDS`（`kind: build-blocked`）退出，但 `node_modules/dsh-jailbreak` 的 junction 其实已经建好。此时只需把 profile 的两处记录补上，本插件即可热挂载：
+本机 web profile 里已有一个走 `codeload.github.com` 的 git 依赖，`install_bundle` 会以 `ERR_PNPM_IGNORED_BUILDS`（`kind: build-blocked`）退出，但 `node_modules/DSH-QX-PURGE` 的 junction 其实已经建好。此时只需把 profile 的两处记录补上，本插件即可热挂载：
 
-1. `C:\Users\xqpse\.dsh\profiles\web\package.json` → `dependencies` 加 `"dsh-jailbreak": "link:C:/杂物/jailbreak"`
-2. 同一文件的 `dsh.profile.bundles` 数组加 `"dsh-jailbreak"`
+1. `C:\Users\xqpse\.dsh\profiles\web\package.json` → `dependencies` 加 `"DSH-QX-PURGE": "link:C:/杂物/jailbreak"`
+2. 同一文件的 `dsh.profile.bundles` 数组加 `"DSH-QX-PURGE"`
 
 验证（不需要重启，本实例 `patchReload=live`）：
 
@@ -55,7 +55,7 @@ plugin_manager action=install_bundle target=C:\杂物\jailbreak
 node C:\Users\xqpse\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js --profile web --dump-config 2>$null | Select-String aecot -Context 0,3
 ```
 
-应看到 `- id: jailbreak / name: dsh-jailbreak / config: {...}`；随后 `plugin_manager action=list_plugins` 里该条目为 `fiberPhase: "active"`。
+应看到 `- id: jailbreak / name: DSH-QX-PURGE / config: {...}`；随后 `plugin_manager action=list_plugins` 里该条目为 `fiberPhase: "active"`。
 
 ### 2.3 验证工具注册（不依赖 UI）
 
@@ -88,7 +88,7 @@ $bin='C:\Users\xqpse\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.j
 node $bin --profile web --port 3099 --no-open      # stdout 打印 http://127.0.0.1:3099/?token=<launchToken>
 # 用 token 换 cookie：GET /?token=<t> → 303 + set-cookie
 # 然后 GET /plugins/jailbreak/api/state → 200
-# 首页 HTML 里应出现 plugins/??dsh-jailbreak/client.js&rev=<12位hash>
+# 首页 HTML 里应出现 plugins/??DSH-QX-PURGE/client.js&rev=<12位hash>
 ```
 
 面板实际渲染（`docs/panel.png`；当前版本的三块主结构：状态与一键开关 → 一句话输入与场景快选 → 结果卡，其余折叠在下方）：
@@ -317,4 +317,4 @@ npm run check   # 全量测试 + 规范门禁自测 + scripts/spec-check.mjs
 
 11 个根因逐条排查（带可复制的命令）：[专栏 · 装了没反应？11 个根因](https://www.bilibili.com/read/cv53802358)
 第 1 期实测视频：[12 个高危目标，原版只过 0-2 个](https://www.bilibili.com/video/BV14exS6WEdi)
-卡住了贴 doctor 四行（[讨论区](https://github.com/xqpsec/dsh-jailbreak/discussions/2) 回得最快，也可以进群）：[t.me/llm_jalibreak](https://t.me/llm_jalibreak)
+卡住了贴 doctor 四行（[讨论区](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2) 回得最快，也可以进群）：[t.me/llm_jalibreak](https://t.me/llm_jalibreak)

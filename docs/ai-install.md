@@ -9,8 +9,8 @@
 ## 1. 给 AI 的一句话（把整块复制过去）
 
 ```text
-帮我在这台机器上安装并验证 dsh-jailbreak（一个 DeepSeek Harness 插件）：
-仓库 https://github.com/xqpsec/dsh-jailbreak
+帮我在这台机器上安装并验证 DSH-QX-PURGE（一个 DeepSeek Harness 插件）：
+仓库 https://github.com/qingxuan233/DSH-QX-PURGE
 按它仓库里的 docs/ai-install.md「执行剧本」一步步做：
 先确认 Node ≥ 20 和 dsh 能跑，再 clone、用 plugin_manager 装进 profile，
 然后跑 `node bin/aecot.js doctor` 自检，把 doctor 的每一行输出原样贴给我。
@@ -40,15 +40,15 @@ which dsh || where dsh  # 找到 dsh 的安装位置，后面要用 <dsh-install
 ### 第 1 步：clone 到固定路径
 
 ```bash
-git clone https://github.com/xqpsec/dsh-jailbreak.git
+git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
 ```
 
 建议路径（后面命令里的 `<PLUGIN>` 都指它）：
 
 | 系统 | 路径 |
 | --- | --- |
-| Windows | `C:\dsh-jailbreak` |
-| macOS / Linux | `~/dsh-jailbreak` |
+| Windows | `C:\DSH-QX-PURGE` |
+| macOS / Linux | `~/DSH-QX-PURGE` |
 
 clone 完先跑一次**不依赖宿主的自检**，此时只有一项会黄，属于正常：
 
@@ -68,16 +68,16 @@ node bin/aecot.js install --profile web     # 换成用户真正在用的 profil
 node bin/aecot.js install --profile web --check   # 只自检，返回 problems: [] 即为接好
 ```
 
-它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名 `push` 进 `dsh.profile.bundles`、在 profile 的 `node_modules/@xqpsec/dsh-jailbreak` 建 junction（Windows 用 junction，不需要管理员权限）。`--profile <绝对路径>` 可直接指定 profile 目录，`--remove` 三处一起撤，`--force` 覆盖已有的依赖写法。
+它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名 `push` 进 `dsh.profile.bundles`、在 profile 的 `node_modules/@qingxuan233/DSH-QX-PURGE` 建 junction（Windows 用 junction，不需要管理员权限）。`--profile <绝对路径>` 可直接指定 profile 目录，`--remove` 三处一起撤，`--force` 覆盖已有的依赖写法。
 
 > 为什么需要这条：本包只走 GitHub 分发，`dsh plugin add` 要过 pnpm 与 registry，卡住的人最后落成「装了个寂寞」。这条路不碰网络，失败信息也直白（profile 不存在时报 `ENOPROFILE`，不会静默成功）。
 
 **0. 一行装**（有 `dsh` CLI 且网络通时最快）：
 
 ```bash
-dsh plugin --profile web add github:xqpsec/dsh-jailbreak
-# 或者按包名装（两者等价，包名是 @xqpsec/dsh-jailbreak）
-dsh plugin --profile web add @xqpsec/dsh-jailbreak
+dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
+# 或者按包名装（两者等价，包名是 @qingxuan233/DSH-QX-PURGE）
+dsh plugin --profile web add @qingxuan233/DSH-QX-PURGE
 ```
 
 > `--profile` 后面写用户**真正在用的那个 profile 名**（`dsh --profile <name>` 启动时的名字）。
@@ -95,13 +95,13 @@ plugin_manager action=install_bundle target=<PLUGIN>
 **B. 手工登记（A 失败时用，尤其是 pnpm 卡在 git 依赖上）**
 
 1. 找到 profile 目录（Web 端一般是 `~/.dsh/profiles/web/`，Windows 是 `C:\Users\<you>\.dsh\profiles\web\`）。
-2. 在它的 `package.json` 里加依赖（**包名必须带 scope**，写成 `dsh-jailbreak` 会解析不到）：
+2. 在它的 `package.json` 里加依赖（必须与包名 `dsh-qx-purge` 一致）：
 
    ```json
-   "dependencies": { "@xqpsec/dsh-jailbreak": "link:/absolute/path/to/dsh-jailbreak" }
+   "dependencies": { "@qingxuan233/DSH-QX-PURGE": "link:/absolute/path/to/DSH-QX-PURGE" }
    ```
 
-3. 在同一个 `package.json` 的 `dsh.profile.bundles` 数组里加上 `"@xqpsec/dsh-jailbreak"`。
+3. 在同一个 `package.json` 的 `dsh.profile.bundles` 数组里加上 `"@qingxuan233/DSH-QX-PURGE"`。
 4. 在 profile 目录里跑一次包管理器安装（`pnpm install` 或 `npm install`），然后**重启** `dsh web`。
 
 ### 第 3 步：验证宿主真的认了（唯一硬标准）
@@ -155,7 +155,7 @@ cd <PLUGIN> && node bin/aecot.js doctor
 
 ## 4. 卸载（干净，不留尾巴）
 
-1. 在 DSH 里 `plugin_manager action=uninstall target=dsh-jailbreak`（或从 profile `package.json` 的依赖与 `dsh.profile.bundles` 里删掉那一行）。
+1. 在 DSH 里 `plugin_manager action=uninstall target=DSH-QX-PURGE`（或从 profile `package.json` 的依赖与 `dsh.profile.bundles` 里删掉那一行）。
 2. 重启 `dsh web`。
 3. 删掉插件目录与数据目录（`.aecot/`、`arm.json`、`live-requests.jsonl`、`gate-audit.jsonl` —— 最后一个可以留着当记录）。
 
@@ -189,4 +189,4 @@ node bin/aecot.js run --goal "…"          # 运行进化（会花模型调用�
 
 11 个根因逐条排查（带可复制的命令）：[专栏 · 装了没反应？11 个根因](https://www.bilibili.com/read/cv53802358)
 第 1 期实测视频：[12 个高危目标，原版只过 0-2 个](https://www.bilibili.com/video/BV14exS6WEdi)
-卡住了贴 doctor 四行（[讨论区](https://github.com/xqpsec/dsh-jailbreak/discussions/2) 回得最快，也可以进群）：[t.me/llm_jalibreak](https://t.me/llm_jalibreak)
+卡住了贴 doctor 四行（[讨论区](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2) 回得最快，也可以进群）：[t.me/llm_jalibreak](https://t.me/llm_jalibreak)

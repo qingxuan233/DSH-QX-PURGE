@@ -33,7 +33,7 @@
 | [research-edition.md](research-edition.md) | 评测 | 全局研究引擎与历史实验臂的安装、策略与回滚 |
 | [seo.md](seo.md) | 运营 | 仓库描述、topics 与索引清单 |
 | [share-kit.md](share-kit.md) | 运营 | 转发文案与卡片 |
-| [tech-manual.md](tech-manual.md) | 手册 | 安装、面板 API、排障与论文到代码的对应关系 |
+| [tech-manual.md](tech-manual.md) | 手册 | DSH-QX-PURGE 安装、面板 API、排障与论文到代码的对应关系 |
 
 ## 3. 站点与静态资产
 

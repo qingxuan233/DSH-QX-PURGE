@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与 dsh-jailbreak。本文件给出开发、验证、提交与发版的最小闭环；
+感谢参与 DSH-QX-PURGE。本文件给出开发、验证、提交与发版的最小闭环；
 智能体协议见 [AGENTS.md](AGENTS.md)，架构见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 1. 环境
@@ -12,8 +12,8 @@
 ## 2. 开发循环
 
 ```bash
-git clone https://github.com/xqpsec/dsh-jailbreak.git
-cd dsh-jailbreak
+git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
+cd DSH-QX-PURGE
 npm run check          # 全量测试 + 门禁自测 + 规范门禁
 npm test               # 只跑单元测试（31 个文件）
 node bin/aecot.js doctor   # 可选：本机安装/生效自检（只读）

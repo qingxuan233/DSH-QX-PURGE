@@ -6,13 +6,13 @@
 <title>fetch 改了 body 却没生效：new Request 的第三个参数被静默丢弃</title>
 <meta name="description" content="日志写 changed:true、抓包还是原文？new Request(url, request, {body}) 三参数写法无效：构造器只吃两个参数，第三参数被丢弃，request 当 init 时 body 只读。附复现、修法与断言字节的回归写法。">
 <meta name="keywords" content="new Request 第三个参数, fetch 修改 body 不生效, Request 构造器 参数, request body 只读, Node.js fetch duplex, 代理 fetch 改写请求体, changed true 但没改, dsh 插件 请求体">
-<link rel="canonical" href="https://xqpsec.github.io/dsh-jailbreak/zh/transport.html">
+<link rel="canonical" href="https://qingxuan233.github.io/DSH-QX-PURGE/zh/transport.html">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:title" content="fetch 改了 body 却没生效：new Request 的第三个参数被静默丢弃">
 <meta property="og:description" content="返回值看不出来，只有断言 fetch 实际收到的字节才会红。附两参数 rebuild 的正确写法与四协议回归断言。">
-<meta property="og:url" content="https://xqpsec.github.io/dsh-jailbreak/zh/transport.html">
-<meta property="og:image" content="https://xqpsec.github.io/dsh-jailbreak/og-card.png">
+<meta property="og:url" content="https://qingxuan233.github.io/DSH-QX-PURGE/zh/transport.html">
+<meta property="og:image" content="https://qingxuan233.github.io/DSH-QX-PURGE/og-card.png">
 <style>:root{--bg:#0b0f19;--panel:#111827;--line:#1f2937;--fg:#e5e7eb;--muted:#9ca3af;--accent:#a78bfa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
@@ -35,10 +35,10 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--accent);b
 </head>
 <body>
 <div class="wrap">
-<nav><a href="../">首页</a> · <a href="install.html">安装</a> · <a href="endpoints.html">端点对照</a> · <a href="troubleshooting.html">排查手册</a> · <a href="https://github.com/xqpsec/dsh-jailbreak">GitHub</a></nav>
+<nav><a href="../">首页</a> · <a href="install.html">安装</a> · <a href="endpoints.html">端点对照</a> · <a href="troubleshooting.html">排查手册</a> · <a href="https://github.com/qingxuan233/DSH-QX-PURGE">GitHub</a></nav>
 <div class="cta" style="margin:32px 0;padding:18px 20px;border:1px solid #1f2937;border-radius:12px;background:#0f1522">
 <p style="margin:0 0 8px"><strong>跳着看：</strong><a href="https://www.bilibili.com/video/BV1ZW4E6XE9z">第 2 期实测（4 分 16 秒，11 条根因）</a> · <a href="https://www.bilibili.com/read/cv53802358">专栏文字版</a></p>
-<p style="margin:0">卡住了把 <code>doctor</code> 四行贴上来：<a href="https://github.com/xqpsec/dsh-jailbreak/discussions/2">讨论区</a></p>
+<p style="margin:0">卡住了把 <code>doctor</code> 四行贴上来：<a href="https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2">讨论区</a></p>
 </div>
 
 <h1>fetch 改了 body，发出去还是原文</h1>
@@ -119,7 +119,7 @@ assert.ok(!text.includes('content-length: 41'), '不能带旧的 content-length'
 </ol>
 
 <footer>
-<p>源码与更新：<a href="https://github.com/xqpsec/dsh-jailbreak">github.com/xqpsec/dsh-jailbreak</a> · 回归用例：<code>test/compat-transport-send.test.js</code></p>
+<p>源码与更新：<a href="https://github.com/qingxuan233/DSH-QX-PURGE">github.com/qingxuan233/DSH-QX-PURGE</a> · 回归用例：<code>test/compat-transport-send.test.js</code></p>
 <p>第 2 期实测：<a href="https://www.bilibili.com/video/BV1ZW4E6XE9z">BV1ZW4E6XE9z</a> · 问问题：<a href="https://t.me/llm_jalibreak">t.me/llm_jalibreak</a></p>
 </footer>
 </div>

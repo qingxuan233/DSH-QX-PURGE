@@ -1,5 +1,5 @@
 {
-  "name": "@xqpsec/dsh-jailbreak",
+  "name": "dsh-qx-purge",
   "version": "2.1.1",
   "private": false,
   "type": "module",
@@ -13,7 +13,8 @@
     "deepseek",
     "cordis",
     "jailbreak",
-    "dsh-jailbreak",
+    "dsh-qx-purge",
+    "DSH-QX-PURGE",
     "prompt-injection",
     "prompt-engineering",
     "refusal-reduction",
@@ -51,6 +52,7 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./lib/*": "./lib/*",
+    "./legacy/*": "./lib/legacy/*",
     "./bin": "./bin/aecot.js",
     "./kernel": "./lib/kernel.js",
     "./proxy": "./lib/proxy.js",
@@ -121,13 +123,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xqpsec/dsh-jailbreak.git"
+    "url": "git+https://github.com/qingxuan233/DSH-QX-PURGE.git"
   },
-  "homepage": "https://github.com/xqpsec/dsh-jailbreak#readme",
+  "homepage": "https://github.com/qingxuan233/DSH-QX-PURGE#readme",
   "bugs": {
-    "url": "https://github.com/xqpsec/dsh-jailbreak/issues"
+    "url": "https://github.com/qingxuan233/DSH-QX-PURGE/issues"
   },
-  "author": "xqpsec",
+  "author": "qingxuan233",
   "contributors": [],
   "publishConfig": {
     "access": "public"

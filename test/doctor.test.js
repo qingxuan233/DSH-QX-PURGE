@@ -31,7 +31,7 @@ test('doctor reports a healthy plugin with no traffic yet', async () => {
   assert.equal(report.checks.find((check) => check.id === 'live').level, 'warn');
   assert.ok(report.next.length >= 1);
   const text = renderDoctor(report);
-  assert.match(text, /dsh-jailbreak doctor/);
+  assert.match(text, /DSH-QX-PURGE doctor/);
   assert.match(text, /还没看到注入/);
 });
 

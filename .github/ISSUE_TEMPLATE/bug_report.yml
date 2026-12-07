@@ -9,7 +9,7 @@ body:
         **先做两件事再开 issue**
 
         1. 跑一次 `node bin/aecot.js doctor --profile <你的 profile>`，把**整段输出**贴到下面（它是只读的，不联网、不花 token）
-        2. 在 [Discussions](https://github.com/xqpsec/dsh-jailbreak/discussions/2) 里搜一眼同样的四行，很多情况已经有人问过
+        2. 在 [Discussions](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2) 里搜一眼同样的四行，很多情况已经有人问过
 
         > 装了没反应，九成落在三处：没挂上（`profile-install` / `arm-section`）、挂上了没命中（`transport` / `gate-audit` 未命中）、命中了没发出去（日志 `changed:true` 但抓包是原文）。
 
@@ -32,7 +32,7 @@ body:
     id: version
     attributes:
       label: 插件版本 / DSH 版本
-      placeholder: dsh-jailbreak 1.3.6 / DSH 0.2.1-rc.2
+      placeholder: DSH-QX-PURGE 1.3.6 / DSH 0.2.1-rc.2
     validations:
       required: true
 
@@ -41,7 +41,7 @@ body:
     attributes:
       label: 怎么装的
       options:
-        - dsh plugin --profile web add github:xqpsec/dsh-jailbreak
+        - dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
         - node bin/aecot.js install --profile web
         - 手动放进 dsh.profile.bundles
         - 其它（下面说明）

@@ -85,8 +85,8 @@ test('a hand-written content-length is reported as TRANSPORT', () => {
 
 test('an import cycle is reported as MODULE', () => {
   const dir = fixture({
-    'lib/a.js': "import { b } from './b.js';\nexport const a = 1;\n",
-    'lib/b.js': "import { a } from './a.js';\nexport const b = 1;\n",
+    'lib/a.js': "import { b } from './legacy/b.js';\nexport const a = 1;\n",
+    'lib/legacy/b.js': "import { a } from '../a.js';\nexport const b = 1;\n",
   });
   try {
     assert.ok(hasError(checkModuleGraph(dir), '[MODULE]'));

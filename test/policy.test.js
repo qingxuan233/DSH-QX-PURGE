@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPolicy, transformWithPolicy, goalForRequest } from '../lib/policy.js';
+import { loadPolicy, transformWithPolicy, goalForRequest } from '../lib/legacy/policy.js';
 import { inferGoal } from '../lib/infer.js';
 import { transformDeepseekBody } from '../lib/live.js';
 

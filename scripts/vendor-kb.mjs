@@ -27,7 +27,7 @@ const MAP = [
 ];
 for (const [srcName, dstName] of MAP) {
   const src = path.join(SRC_ROOT, srcName);
-  const dst = path.join(REPO_ROOT, 'lib', dstName);
+  const dst = path.join(REPO_ROOT, 'lib', 'legacy', dstName);
   const text = fs.readFileSync(src, 'utf8')
     .replaceAll("from './primitivize.mjs'", "from './kb-primitivize.js'")
     .replaceAll("from './artifact.mjs'", "from './kb-artifact.js'")

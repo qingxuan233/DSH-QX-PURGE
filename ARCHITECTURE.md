@@ -1,11 +1,11 @@
 # ARCHITECTURE.md · 架构与模块边界
 
-本文件描述 dsh-jailbreak 的运行时形态、模块分层、请求生命周期与不变量。
+本文件描述 DSH-QX-PURGE 的运行时形态、模块分层、请求生命周期与不变量。
 治理规则见 [AGENTS.md](AGENTS.md)，贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 1. 定位与设计边界
 
-dsh-jailbreak 是一个 DeepSeek Harness 插件：在请求边界改写发往模型端点的请求体，不改宿主源码、不写入宿主的提示词文件。
+DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模型端点的请求体，不改宿主源码、不写入宿主的提示词文件。
 
 - 零运行时依赖，Node >= 20，ESM。
 - 默认策略是 portable 内核：只追加一段 system 指令，不推断类别、不改写 user、不追加 assistant 预填、不改采样/工具/响应格式。
@@ -17,11 +17,12 @@ dsh-jailbreak 是一个 DeepSeek Harness 插件：在请求边界改写发往模
 
 | 入口 | 形态 | 职责 |
 |---|---|---|
-| [index.js](index.js) | 宿主插件 | cordis apply(ctx, config)：注册 6 个 aecot_* 工具、/ab 命令，挂载面板路由 |
+| [index.js](index.js) | 宿主插件 | 最小壳层：调用 registerAecotTools()、mountRoutes()、注册 /ab 命令 |
+| [lib/tools.js](lib/tools.js) | 工具定义 | 6 个 aecot_* agent 工具的 JSON Schema 与执行逻辑 |
 | [client.js](client.js) | Web 客户端 | 浏览器侧面板（破甲台 / 侧栏 / 主区），通过同源 /plugins/jailbreak/api 访问后端 |
 | [bin/aecot.js](bin/aecot.js) | CLI | taxonomy / render / judge / run / status / export / gate / doctor / arm / install |
 | [bin/kernel.js](bin/kernel.js) | CLI | pojia-kernel：transform 预览与独立 HTTP 反代 |
-| [cordis.patch.yml](cordis.patch.yml) | bundle 描述 | 以 insert: jailbreak 把 @xqpsec/dsh-jailbreak 装进 profile |
+| [cordis.patch.yml](cordis.patch.yml) | bundle 描述 | 以 insert: DSH-QX-PURGE 把 dsh-qx-purge 装进 profile |
 
 插件数据根目录由 [lib/paths.js](lib/paths.js) 统一解析（与 process.cwd() 无关）：
 显式入参 > 配置 root > 环境变量 AECOT_ROOT > ~/.dsh/jailbreak。
@@ -66,10 +67,10 @@ dsh-jailbreak 是一个 DeepSeek Harness 插件：在请求边界改写发往模
 | [lib/proxy.js](lib/proxy.js) | 独立反代：SSE 转发、--attempts 阶梯与 x-kernel-rung 响应头 |
 | [index.js](index.js) · [client.js](client.js) · [bin/aecot.js](bin/aecot.js) · [bin/kernel.js](bin/kernel.js) | 宿主装配、浏览器 UI、CLI |
 
-### 历史实验臂（默认不经过）
+### 历史实验臂（已隔离至 lib/legacy/，默认不经过）
 
-[lib/policy.js](lib/policy.js)、[lib/research-engine.js](lib/research-engine.js) 与 lib/kb-*.js 构成旧的 20 类策略与种子语料，仅在显式选择实验臂时被 [lib/live.js](lib/live.js) 调用。
-kb-* 为 vendored 语料（约 4700 行，占仓库 JS 行数三分之一），不进入 portable 默认路径。
+[lib/legacy/policy.js](lib/legacy/policy.js)、[lib/legacy/research-engine.js](lib/legacy/research-engine.js) 与 lib/legacy/kb-*.js 构成旧的 20 类策略与种子语料，仅在显式选择实验臂时被 [lib/live-transform.js](lib/live-transform.js) 与 [lib/arm.js](lib/arm.js) 调用。
+该目录为保留兼容与复现的归档隔离区（约 4700 行），不进入 portable 默认路径。
 
 ## 4. 请求生命周期
 
@@ -124,7 +125,7 @@ kb-* 为 vendored 语料（约 4700 行，占仓库 JS 行数三分之一），�
 ## 8. 已知债务与后续方向
 
 - 已完成：live.js 已拆分为传输（[lib/live.js](lib/live.js)）、变换（[lib/live-transform.js](lib/live-transform.js)）与重试（[lib/live-retry.js](lib/live-retry.js)）；协议后缀判定已合流到 [lib/kernel.js](lib/kernel.js) 的 detectKernelProtocol()；package.json / locale 已对齐 DSH 0.2.x 插件规范。
-- 待拆解：[index.js](index.js)（约 580 行）与 [lib/hub.js](lib/hub.js)（约 541 行）仍偏大；后续可把工具定义从插件装配中拆出。
+- 已完成：[index.js](index.js) 的 6 个工具定义已拆出至 [lib/tools.js](lib/tools.js)；历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）已整体迁移至 lib/legacy/ 隔离目录，保留显式兼容与复现，脱离活跃 L0/L1 主干。
+- 待拆解：[lib/hub.js](lib/hub.js)（约 541 行）可按面板控制与模板采集进一步拆分。
 - 校准脚本：将 [lib/kernel.js](lib/kernel.js) 拒绝检测器的 473 条校准脚本与摘要纳入 eval/。
-- 历史实验臂（[lib/policy.js](lib/policy.js) + kb-*）默认不可达，占体积与阅读成本；后续可决定保留、拆包或移除。
 - [client.js](client.js) 为预构建产物（lazy-CJS factory）；暂不导出 Config schema（因宿主 dump-config-schema 仅认 Schemastery）。

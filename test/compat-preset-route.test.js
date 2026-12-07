@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeGate, DEFAULT_GATE } from '../lib/gate.js';
-import { loadPolicy, DEFAULT_POLICY } from '../lib/policy.js';
+import { loadPolicy, DEFAULT_POLICY } from '../lib/legacy/policy.js';
 import { loadPreset, resolvePresetFor, listPresets, DEFAULT_PRESET } from '../lib/presets.js';
 import { createArm } from '../lib/arm.js';
 import { attachLiveTransport } from '../lib/live.js';

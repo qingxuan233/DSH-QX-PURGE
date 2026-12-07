@@ -45,7 +45,7 @@ async function runTool(registered, toolName, args) {
 
 test('plugin: exports a cordis host plugin shape', () => {
   assert.equal(typeof apply, 'function');
-  assert.equal(name, 'jailbreak');
+  assert.equal(name, 'DSH-QX-PURGE');
   assert.deepEqual(inject, ['tools']);
 });
 

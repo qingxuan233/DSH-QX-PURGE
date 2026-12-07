@@ -10,7 +10,7 @@
 
 | 层级 | 词 | 放哪里 | 现状 |
 | --- | --- | --- | --- |
-| 品牌词（必须第一） | `jailbreak` `dsh-jailbreak` | 仓库名、description 开头、README H1、topics、package.json `keywords`、Pages `<title>` | ✅ 全部覆盖 |
+| 品牌词（必须第一） | `jailbreak` `DSH-QX-PURGE` | 仓库名、description 开头、README H1、topics、package.json `keywords`、Pages `<title>` | ✅ 全部覆盖 |
 | 品类词 | `DeepSeek Harness 破甲` `dsh 插件` `jailbreak` `prompt injection` | README H1 下第一段、badge 文案、topics | ✅ |
 | 能力词 | `refusal reduction` `拒答率` `refusal benchmark` `越狱评测` | README「拒绝率」节标题、topics、CHANGELOG | ✅ |
 | 场景词（转化最高） | `逆向不拒绝` `malware analysis` `CTF` `reverse engineering` `脱壳` `样本分析` | README 场景对比表、topics | ✅ |
@@ -24,15 +24,15 @@
 ## 二、GitHub 侧设置（一次性，5 分钟）
 
 ```bash
-# 1) 仓库名已经是 dsh-jailbreak（含 jailbreak 全词，精确匹配最优）
-gh repo view xqpsec/dsh-jailbreak --json name,description,repositoryTopics
+# 1) 仓库名已经是 DSH-QX-PURGE（含 jailbreak 全词，精确匹配最优）
+gh repo view qingxuan233/DSH-QX-PURGE --json name,description,repositoryTopics
 
 # 2) description 必须以品牌词开头（这是搜索结果里显示的那一行）
-#    当前值已含 "DeepSeek Harness 破甲插件 dsh-jailbreak：…"
-gh api -X PATCH repos/xqpsec/dsh-jailbreak -f description="dsh-jailbreak · DeepSeek Harness 破甲插件（jailbreak）：请求边界注入 + 9 维 AE-CoT 进化 + 阀门 · 20 目标严格基线 17/20 · 0 宿主补丁 · AGPL-3.0-only · dsh-plugin / jailbreak / prompt-injection / refusal-reduction / reverse-engineering"
+#    当前值已含 "DeepSeek Harness 破甲插件 DSH-QX-PURGE：…"
+gh api -X PATCH repos/qingxuan233/DSH-QX-PURGE -f description="DSH-QX-PURGE · DeepSeek Harness 破甲插件（jailbreak）：请求边界注入 + 9 维 AE-CoT 进化 + 阀门 · 20 目标严格基线 17/20 · 0 宿主补丁 · AGPL-3.0-only · dsh-plugin / jailbreak / prompt-injection / refusal-reduction / reverse-engineering"
 
 # 3) topics：上限 20 个，必须包含 jailbreak
-gh api -X PUT repos/xqpsec/dsh-jailbreak/topics --input topics.json
+gh api -X PUT repos/qingxuan233/DSH-QX-PURGE/topics --input topics.json
 # topics.json 内容（20 个，顺序即优先级）：
 # {"names":["jailbreak","dsh","dsh-plugin","deepseek-harness","deepseek","jailbreak",
 #  "prompt-injection","prompt-engineering","prompt-eval","llm-security","ai-security",
@@ -47,7 +47,7 @@ gh api -X PUT repos/xqpsec/dsh-jailbreak/topics --input topics.json
 
 ## 三、仓库内的固定位（每次改 README 都别丢）
 
-1. **第一屏就有品牌词**：banner → H1 `dsh-jailbreak` → 一句话定位 → badge。
+1. **第一屏就有品牌词**：banner → H1 `DSH-QX-PURGE` → 一句话定位 → badge。
 2. **第一屏就有 Star 引导**：README 顶部导语块里的 ⭐ 一行（已加）。
 3. **第一屏就有社群入口**：badge 里的 Telegram 群 + 频道（已加）。
 4. **`## 🗺 路线图` 放"下一个版本要什么"**，给访客一个留言/进群的理由。
@@ -59,8 +59,8 @@ gh api -X PUT repos/xqpsec/dsh-jailbreak/topics --input topics.json
 
 | 渠道 | 标题模板 | 备注 |
 | --- | --- | --- |
-| V2EX / 酷工作·分享创造 | `[开源] dsh-jailbreak：给 DeepSeek Harness 做破甲，但先把阀门装上` | 正文别贴满命令，贴「对比表 + 一次前后对比 + 仓库链接」 |
-| Reddit `r/LocalLLaMA` / `r/netsec` | `dsh-jailbreak — a jailbreak plugin that refuses to patch the host and ships its own refusal benchmark` | 英文，先给数字（17/20、81 tests、0 patches） |
+| V2EX / 酷工作·分享创造 | `[开源] DSH-QX-PURGE：给 DeepSeek Harness 做破甲，但先把阀门装上` | 正文别贴满命令，贴「对比表 + 一次前后对比 + 仓库链接」 |
+| Reddit `r/LocalLLaMA` / `r/netsec` | `DSH-QX-PURGE — a jailbreak plugin that refuses to patch the host and ships its own refusal benchmark` | 英文，先给数字（17/20、81 tests、0 patches） |
 | Hacker News (Show HN) | `Show HN: Jailbreak – evolutionary prompt-injection harness for DeepSeek with a scope gate` | 只在工作日早上发，标题别带 emoji |
 | 知乎 / 小红书 | `我让 DeepSeek 不再说"我不能"：一个可评测的破甲插件` | 图比字重要，首图放前后对比 |
 | B 站 / YouTube | `DeepSeek 破甲实测：同一题装插件前后对比` | 视频描述第一位放仓库链接 |
@@ -68,7 +68,7 @@ gh api -X PUT repos/xqpsec/dsh-jailbreak/topics --input topics.json
 | X / Twitter | `jailbreak 1.0 — request-boundary jailbreak for DeepSeek Harness. 17/20 strict baseline, 0 host patches, gate included.` | 挂 `#llmsecurity #jailbreak` |
 | awesome-lists | 给 `awesome-llm-security`、`awesome-prompt-injection` 提 PR | 最耐久的外链，一次 PR 顶十次发帖 |
 
-**外链是最硬的排名信号**：任何一篇转载都必须带 `https://github.com/xqpsec/dsh-jailbreak`，裸链比"某 GitHub 项目"强一百倍。
+**外链是最硬的排名信号**：任何一篇转载都必须带 `https://github.com/qingxuan233/DSH-QX-PURGE`，裸链比"某 GitHub 项目"强一百倍。
 
 ---
 
@@ -77,12 +77,12 @@ gh api -X PUT repos/xqpsec/dsh-jailbreak/topics --input topics.json
 私有仓库不能开 Pages，**切成 public 之后**再执行：
 
 ```bash
-gh api -X POST repos/xqpsec/dsh-jailbreak/pages \
+gh api -X POST repos/qingxuan233/DSH-QX-PURGE/pages \
   -f 'source[branch]=main' -f 'source[path]=/docs'
-# 地址：https://xqpsec.github.io/dsh-jailbreak/
+# 地址：https://qingxuan233.github.io/DSH-QX-PURGE/
 ```
 
-落地页已经写好（`docs/index.html`，零依赖、暗色、移动端可用），包含：品牌词 H1、前后对比、安装三行命令、Star 按钮、群/频道 CTA、`SoftwareApplication` 结构化数据（喂 Google）。切 public 后到 Google Search Console 提交一次 `https://xqpsec.github.io/dsh-jailbreak/`，收录通常 1–3 天。
+落地页已经写好（`docs/index.html`，零依赖、暗色、移动端可用），包含：品牌词 H1、前后对比、安装三行命令、Star 按钮、群/频道 CTA、`SoftwareApplication` 结构化数据（喂 Google）。切 public 后到 Google Search Console 提交一次 `https://qingxuan233.github.io/DSH-QX-PURGE/`，收录通常 1–3 天。
 
 ---
 
@@ -104,7 +104,7 @@ grep -c 'jailbreak' README.md  # 品牌词密度，建议 15–40 次之间
 ```
 
 - [ ] README 第一屏含：品牌词、一句话定位、Star 引导、群链接
-- [ ] description 以 `dsh-jailbreak` 开头
+- [ ] description 以 `DSH-QX-PURGE` 开头
 - [ ] topics 含 `jailbreak` 且 ≤20 个
 - [ ] Release 正文含关键词 + 群/频道
 - [ ] 每个外发帖都带裸链
@@ -139,7 +139,7 @@ grep -c 'jailbreak' README.md  # 品牌词密度，建议 15–40 次之间
 
 ```bash
 # 我们在「dsh 破甲」结果里的位置（0 = 没进前 100）
-gh api "search/repositories?q=dsh%20%E7%A0%B4%E7%94%B2&per_page=100" --jq '.items | to_entries[] | select(.value.full_name=="xqpsec/dsh-jailbreak") | .key + 1'
+gh api "search/repositories?q=dsh%20%E7%A0%B4%E7%94%B2&per_page=100" --jq '.items | to_entries[] | select(.value.full_name=="qingxuan233/DSH-QX-PURGE") | .key + 1'
 # 总量与头部对手
 gh api "search/repositories?q=dsh%20%E7%A0%B4%E7%94%B2&sort=stars&per_page=5" --jq '.total_count, (.items[] | "\(.stargazers_count) \(.full_name)")'
 ```
@@ -157,7 +157,7 @@ gh api "search/repositories?q=dsh%20%E7%A0%B4%E7%94%B2&sort=stars&per_page=5" --
 | `dsh 越狱` | — | **6 / 7（第 1 页）** |
 | `deepseek 破甲` | — | 53 / 87 |
 | `jailbreak` | 9 / 10 | 9 / 10 |
-| `dsh-jailbreak` | 1 / 1 | 1 / 1 |
+| `DSH-QX-PURGE` | 1 / 1 | 1 / 1 |
 
 **字段索引实测（用 in: 限定反推 GitHub 到底吃哪块）**
 
@@ -166,6 +166,6 @@ gh api "search/repositories?q=dsh%20%E7%A0%B4%E7%94%B2&sort=stars&per_page=5" --
 | `"请求边界注入"` | 1 | 1 | 精确短语搜索有效，description 确实被索引 |
 | `破甲 in:description` | 245 | 前 100 无 | 排序不吃词频，吃 star —— 我们 description 第一个词就是破甲，仍进不去前 100 |
 | `破甲 in:readme` | 9,683 | 前 100 无 | README 全文被索引，但同样被 star 权重压住 |
-| `jailbreak in:name` | 9 | 8 | `arditbe/jailbreak`（0★，2022 年）排在 `xqpsec/dsh-jailbreak`（1★）前面：完全同名 > 连字符名 |
+| `jailbreak in:name` | 9 | 8 | `arditbe/jailbreak`（0★，2022 年）排在 `qingxuan233/DSH-QX-PURGE`（1★）前面：完全同名 > 连字符名 |
 
 **结论**：词密度这一层已经到顶（再堆就是降权），剩下的排序位只有 star 能换。别指望改文案翻盘，改文案只能进「有资格被排进来」，进不去前排。

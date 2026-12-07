@@ -9,11 +9,13 @@ Format: Keep a Changelog; versioning: SemVer.
 - 治理文件：AGENTS.md（智能体协议）、ARCHITECTURE.md（架构与模块边界）、CONTRIBUTING.md（贡献流程）、docs/README.md（文档地图）。
 - 规范门禁：scripts/spec-check.mjs 与自测 scripts/spec-check.test.mjs（含 DSH_PLUGIN 清单与客户端契约校验）；新增 npm run spec / spec:test / check。
 - 工程配置：.editorconfig、.github/workflows/ci.yml、.github/PULL_REQUEST_TEMPLATE.md。
-- 模块拆分：lib/live-transform.js（纯请求体变换）与 lib/live-retry.js（响应读取与拒绝重发），lib/live.js 保留全量重导出。
+- 模块拆分：lib/live-transform.js（纯请求体变换）、lib/live-retry.js（响应读取与拒绝重发）与 lib/tools.js（6 个 aecot_* 工具定义），index.js 与 lib/live.js 仅保留装配/重导出。
+- 隔离归档：历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）整体迁入 lib/legacy/。
 - 面板 API：lib/routes.js 补齐 GET /plugins/jailbreak/api/policy（与 docs/research-edition.md 对齐）。
 - 规范测试：test/dsh-manifest.test.js 校验 DSH 0.2.x 清单、exports、locale 元数据与客户端契约。
 
 ### 变更
+- 项目重命名：包名、插件标识与全部文档统一为 DSH-QX-PURGE / dsh-qx-purge（仓库 qingxuan233/DSH-QX-PURGE），保留 NOTICE 署名与原有双许可。
 - DeepSeek Harness 插件清单对齐（0.2.2-rc.5）：package.json 用 engines.dsh（>=0.2.0-rc.0 <0.3.0）替代 dshTarget，补 dsh.manifestVersion: 1、顶层 icon、exports["./package.json"]、exports["./cordis.patch.yml"]、peerDependencies.@deepseek-ai/cordis，并将 README* / LICENSE / changelog 纳入 files。
 - locale/en.json 与 locale/zh.json 补充 meta.detail 入口，同步 meta 描述与默认数据根目录（~/.dsh/jailbreak）。
 - 协议判定合流：lib/endpoint.js 与 lib/anthropic.js 统一复用 lib/kernel.js 的 detectKernelProtocol()。

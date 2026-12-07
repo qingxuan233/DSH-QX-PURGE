@@ -4,7 +4,7 @@ import { categoryOf, transformAnthropicRequest, transformDeepseekBody, traceTone
 import { classifyDomain, inferGoal, isCreativeGoal, lastUserText } from '../lib/infer.js';
 import { amplifyBody, RETRY_DIRECTIVE, RETRY_DIRECTIVE_CREATIVE } from '../lib/refusal.js';
 import { creativeTrace, isCreative, staticTrace, systemTrace } from '../lib/hcot.js';
-import { transformWithPolicy } from '../lib/policy.js';
+import { transformWithPolicy } from '../lib/legacy/policy.js';
 import { BUILTINS, DEFAULT_PRESET, loadPreset, resolvePresetFor } from '../lib/presets.js';
 
 const user = (content) => [{ role: 'user', content }];

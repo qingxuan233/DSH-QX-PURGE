@@ -96,7 +96,7 @@
 cd <本仓库根>
 node --test test/*.test.js
 node core/engine.test.mjs
-node release/dsh-jailbreak/scripts/vendor-kb.mjs
+node release/DSH-QX-PURGE/scripts/vendor-kb.mjs
 ```
 
 当前结果：插件 102/102，核心引擎 10/10。覆盖默认关闭恒等、全局内联、无新增 user、种子预填（assistant 追加 + 原消息不可变）、采样保留、目标推断、确定性增广与请求边界。

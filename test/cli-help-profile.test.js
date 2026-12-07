@@ -42,8 +42,8 @@ async function makeProfile({ withPlugin }) {
     dsh: { profile: { bundles: [] } },
   };
   if (withPlugin) {
-    pkg.dependencies['@xqpsec/dsh-jailbreak'] = 'link:' + path.join(import.meta.dirname, '..');
-    pkg.dsh.profile.bundles.push('@xqpsec/dsh-jailbreak');
+    pkg.dependencies['dsh-qx-purge'] = 'link:' + path.join(import.meta.dirname, '..');
+    pkg.dsh.profile.bundles.push('dsh-qx-purge');
   }
   const file = path.join(dir, 'package.json');
   await fs.writeFile(file, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
@@ -62,7 +62,7 @@ test('install --help 只打印用法，不碰 profile（1.3.6 会真的安装）
   assert.match(r.stdout, /install {2}\[--profile web\]/);
 
   const parsed = JSON.parse(after);
-  assert.equal(parsed.dependencies['@xqpsec/dsh-jailbreak'], undefined);
+  assert.equal(parsed.dependencies['dsh-qx-purge'], undefined);
   assert.deepEqual(parsed.dsh.profile.bundles, []);
 });
 

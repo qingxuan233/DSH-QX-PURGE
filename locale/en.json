@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "dsh-jailbreak · AE-CoT & Portable Kernel",
+    "title": "DSH-QX-PURGE · AE-CoT & Portable Kernel",
     "description": "Zero-dependency request-boundary prompt injection plugin for DeepSeek Harness: system-only portable kernel with 6-rung escalation ladder, 4 wire protocols, optional scope gate, and AE-CoT evaluation lab.",
     "detail": "README.en.md"
   },

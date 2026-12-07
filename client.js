@@ -1,5 +1,5 @@
 /**
- * dsh-jailbreak —— Client 半边（DSH Web GUI 里的图形操作面板）
+ * DSH-QX-PURGE —— Client 半边（DSH Web GUI 里的图形操作面板）
  *
  * 形态遵循宿主 client 半的公开契约：
  *   - window.__ModuleLoader__.load({ id: '<包名>', factory(require) })：id 必须等于包名
@@ -15,7 +15,7 @@
  *   main               主区页面本体（key 与侧栏 id 对应）
  */
 window.__ModuleLoader__.load({
-  id: '@xqpsec/dsh-jailbreak',
+  id: 'dsh-qx-purge',
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
@@ -589,7 +589,7 @@ window.__ModuleLoader__.load({
       const tight = seat === 'settings.section';
 
       const head = h('div', { className: 'jb-head' },
-        h('span', { className: 'jb-name' }, 'jailbreak'),
+        h('span', { className: 'jb-name' }, 'DSH-QX-PURGE'),
         h('span', { className: 'jb-state' }, armArmed ? '注入中' : '已关闭'),
         h('span', { className: 'jb-spacer' }),
         h('button', {
@@ -802,7 +802,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const LABEL = '破甲台 · jailbreak';
+    const LABEL = '破甲台 · DSH-QX-PURGE';
 
     return {
       inject: ['slots'],
