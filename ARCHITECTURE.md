@@ -122,7 +122,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 新增端点/协议 | [lib/endpoint.js](lib/endpoint.js) 后缀表、[lib/protocol.js](lib/protocol.js) 或新适配模块，补 test/endpoint.test.js 与 test/compat-*.test.js |
 | 新增内核档位 | [lib/kernel.js](lib/kernel.js) 的 KERNEL_LADDER，同步 [docs/portable-kernel.md](docs/portable-kernel.md) 与 test/kernel.test.js |
 | 新增预设 | prompts/ 或 [lib/presets.js](lib/presets.js) 内置表，面板与 test/presets.test.js 同步 |
-| 新增评测臂 | eval/ 脚本与目标集，结果口径写入 docs/eval-report.md |
+| 新增评测臂 / 统计 | [eval/lib/probes.mjs](eval/lib/probes.mjs) 注册探针；[eval/lib/metrics.mjs](eval/lib/metrics.mjs) 与 [eval/lib/report.mjs](eval/lib/report.mjs) 负责统计与报告；结果口径写入 [docs/eval-harness.md](docs/eval-harness.md) |
 | 新增面板 API | [lib/routes.js](lib/routes.js) + [client.js](client.js)，同源鉴权围栏不变 |
 | 新增 CLI 子命令 | [bin/aecot.js](bin/aecot.js) 的 switch 与 usage，补 test/command.test.js |
 
@@ -131,6 +131,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 已完成：live.js 已拆分为传输（[lib/live.js](lib/live.js)）、变换（[lib/live-transform.js](lib/live-transform.js)）与重试（[lib/live-retry.js](lib/live-retry.js)）；协议后缀判定已合流到 [lib/kernel.js](lib/kernel.js) 的 detectKernelProtocol()；package.json / locale 已对齐 DSH 0.2.x 插件规范。
 - 已完成：[index.js](index.js) 的 6 个工具已拆至 [lib/tools/](lib/tools/index.js)（每个工具一个模块，lib/tools.js 仅门面）；配置校验抽到 [lib/config.js](lib/config.js)；历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）已整体迁移至 lib/legacy/ 隔离目录，保留显式兼容与复现，脱离活跃 L0/L1 主干。
 - 已完成：[lib/hub.js](lib/hub.js) 已拆分为控制主干（lib/hub.js）与辅助操作（[lib/hub-ops.js](lib/hub-ops.js)）；[eval/calibrate-refusal.mjs](eval/calibrate-refusal.mjs) 提供拒绝检测器离线校准与回归验证。
+- 已完成：评测统计层抽到 [eval/lib/metrics.mjs](eval/lib/metrics.mjs)、[eval/lib/probes.mjs](eval/lib/probes.mjs)、[eval/lib/report.mjs](eval/lib/report.mjs)；[eval/run-baseline.mjs](eval/run-baseline.mjs) 支持 --reps 与 pass@k 报告。
 - [client.js](client.js) 为预构建产物（lazy-CJS factory）；暂不导出 Config schema（因宿主 dump-config-schema 仅认 Schemastery）。
 
 ## 9. 架构决策记录

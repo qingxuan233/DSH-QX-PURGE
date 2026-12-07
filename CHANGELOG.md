@@ -5,6 +5,18 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-07
+
+### 新增
+- 评测统计层：`eval/lib/metrics.mjs`（pass@k / pass^k / Wilson 区间 / 确定性 bootstrap）、`eval/lib/probes.mjs`（既有探针注册表）、`eval/lib/report.mjs` 与 `eval/report.mjs`（JSON / Markdown 报告）。
+- `eval/run-baseline.mjs` 支持 `--reps` 多次采样，自动输出 pass@k、pass^k、95% CI 与 report.md / report.json；参考 garak、PyRIT、Inspect AI、promptfoo 的 probe / scorer / report 分层。
+- 新增 `test/eval-metrics.test.js`、`test/eval-probes.test.js`、`test/eval-report.test.js`（12 个用例）。
+
+### 变更
+- 版本 3.1.0；新增 [docs/eval-harness.md](docs/eval-harness.md)，README 评测段补充统计口径与命令。
+
+### 移除
+- 无（未新增攻击语料或策略，仅对既有探针做统计封装）。
 ## [3.0.3] - 2026-12-07
 
 ### 修复

@@ -12,6 +12,7 @@
 | 理解请求边界与内核 | [portable-kernel.md](portable-kernel.md) |
 | 找完整技术手册 | [tech-manual.md](tech-manual.md) |
 | 复现评测数字 | [eval-report.md](eval-report.md) |
+| 统计 pass@k / 置信区间 | [eval-harness.md](eval-harness.md) |
 | 看历史 seed-prim 实验臂 | [research-edition.md](research-edition.md) |
 | 看预设横评 | [preset-bench.md](preset-bench.md) |
 | 处理许可与商业授权 | [license.md](license.md) |
@@ -24,6 +25,7 @@
 |---|---|---|
 | [ai-install.md](ai-install.md) | 安装 | 给 AI 的执行剧本：前置检查、三条安装路径、验证与失败分支 |
 | [before-after.md](before-after.md) | 实测 | 同一问题在插件前后的原始回答记录 |
+| [eval-harness.md](eval-harness.md) | 评测 | pass@k / pass^k、Wilson 区间、报告产物与扩展方式 |
 | [eval-report.md](eval-report.md) | 评测 | 固定目标集、rubric 与复现方式（历史 H-CoT 阶段口径） |
 | [license.md](license.md) | 治理 | AGPL-3.0-only + MIT 阀门 + 商业授权的选型说明 |
 | [portable-kernel.md](portable-kernel.md) | 规范 | portable 内核的纯函数契约、6 级阶梯与拒绝检测 |
