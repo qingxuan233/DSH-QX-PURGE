@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-07
+
 ### 新增
 - 拆分 [lib/hub-ops.js](lib/hub-ops.js)：把思维模板采集、单条判分、后端探针与路由筛选从 [lib/hub.js](lib/hub.js) 剥离，控制主干瘦身至 ~380 行。
 - 新增 [eval/calibrate-refusal.mjs](eval/calibrate-refusal.mjs)：为 `detectRefusal()` 提供零依赖离线校准与回归验证脚本。
@@ -17,6 +19,10 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ### 移除
 - 清理 lib/judge.js 未使用的死导出 `looksLikeEcho()`。
+
+### 验证
+
+`npm run check`（262 单测 + 12 门禁自测 + 14 项规范门禁）exit 0；`node eval/calibrate-refusal.mjs --strict` exit 0。
 
 ## [2.2.0] - 2026-12-07
 
