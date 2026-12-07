@@ -98,3 +98,12 @@ test('describeEndpoints 文案覆盖新协议', () => {
   assert.match(text, /anthropic/);
   assert.match(describeEndpoints({ enabled: false }), /关闭/);
 });
+
+test(':streamGenerateContent：Gemini 流式端点命中且 protocol=gemini', () => {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:streamGenerateContent';
+  const hit = matchEndpoint(url);
+  assert.ok(hit, ':streamGenerateContent 应命中');
+  assert.equal(hit.protocol, 'gemini');
+  assert.equal(matchEndpoint('https://generativelanguage.googleapis.com/v1beta/models/x:streamgeneratecontent')?.protocol, 'gemini');
+  assert.equal(matchEndpoint(url, { suffixes: ['/chat/completions'] }), null);
+});

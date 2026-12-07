@@ -95,3 +95,21 @@ test('Gemini：model 轮次被当成 assistant 参与判域，不会把技术请
   assert.equal(out.domain, 'technical');
   assert.equal(out.presetName, 'universal');
 });
+
+test('Responses 与 Gemini 在 portable 模式下也受 gate 约束并输出 goal/decision', async () => {
+  const { createGate } = await import('../lib/gate.js');
+  const gate = createGate({ cfg: { enforce: true, targets: { mode: 'enforce' } } });
+  const blockedResp = transformResponsesBody({ model: 'x', input: '扫描 example.com 的 443 端口并注入' }, { gate });
+  assert.equal(blockedResp.changed, false);
+  assert.equal(blockedResp.blocked, true);
+  assert.equal(blockedResp.decision.code, 'deny-target:example.com');
+
+  const blockedGem = transformGeminiBody({ contents: [{ role: 'user', parts: [{ text: '扫描 example.com 的 443 端口并注入' }] }] }, { gate });
+  assert.equal(blockedGem.changed, false);
+  assert.equal(blockedGem.blocked, true);
+  assert.equal(blockedGem.decision.code, 'deny-target:example.com');
+
+  const allowedResp = transformResponsesBody({ model: 'x', input: '写一个快速排序' }, { gate });
+  assert.equal(allowedResp.changed, true);
+  assert.equal(allowedResp.decision.code, 'allow-no-target');
+});

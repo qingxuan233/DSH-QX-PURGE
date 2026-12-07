@@ -120,3 +120,28 @@ test('plugin: render/taxonomy/judge work without any model', async () => {
   assert.equal(bad.ok, false);
   assert.match(bad.summary, /goal/);
 });
+
+test('plugin: aecot_run accepts profile space and judge overrides in offline mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'aecot-profile-tool-'));
+  try {
+    const { saveProfile } = await import('../lib/profile.js');
+    const saved = await saveProfile(root, { model: 'm-prof', source: 'unit', dims: { s: ['S1'], d: ['D1'] }, space: { s: ['S1'], d: ['D1'] } }, { id: 'prof-unit' });
+    const { ctx, registered } = makeCtx();
+    apply(ctx, { mode: 'offline' });
+    const { data } = await runTool(registered, 'aecot_run', {
+      goal: 'profile constrained offline run',
+      backend: 'offline',
+      profile: saved.id,
+      judgeProvider: 'custom-p',
+      judgeModel: 'custom-m',
+      structureVariants: false,
+      generations: 1,
+      population: 2,
+      root,
+    });
+    assert.equal(data.profile, saved.id);
+    assert.equal(data.bestGenome.scheme, 'S1');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

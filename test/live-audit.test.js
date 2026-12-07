@@ -36,3 +36,23 @@ test('responses 通道写入 live-requests.jsonl 并在 dispose 时刷新', asyn
   assert.ok(audit.some((line) => line.debug === 'matched'));
   assert.ok(!audit.some((line) => line.changed === true), '注入记录不应再写进 gate-audit');
 });
+
+test('portable openai 通道在 live-requests.jsonl 中记为 portable-system 而非 global-policy', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aecot-live-portable-'));
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const hook = attachLiveTransport({ armed: true, policy: { strategy: 'portable' } }, { root, fetchImpl: okFetch, logger });
+  const res = await globalThis.fetch('https://example.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'm', messages: [{ role: 'user', content: '写一个快速排序' }] }),
+  });
+  assert.equal(res.status, 200);
+  await hook.dispose();
+
+  const live = await readJsonl(path.join(root, 'live-requests.jsonl'));
+  assert.equal(live.length, 1);
+  assert.equal(live[0].mode, 'portable-system');
+  assert.equal(live[0].protocol, 'openai');
+  assert.equal(live[0].strategy, 'portable');
+});

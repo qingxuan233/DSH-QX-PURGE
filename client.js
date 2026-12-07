@@ -310,6 +310,17 @@ window.__ModuleLoader__.load({
       const [presetMsg, setPresetMsg] = useState('');
       const [presetChars, setPresetChars] = useState(0);
       const [presetDirPath, setPresetDirPath] = useState('');
+      const [policyState, setPolicyState] = useState(null);
+      const [policyStrategies, setPolicyStrategies] = useState(['portable']);
+      const [kernelDraft, setKernelDraft] = useState('');
+      const [policyMsg, setPolicyMsg] = useState('');
+      const [gateInfo, setGateInfo] = useState(null);
+      const [gateOut, setGateOut] = useState(null);
+      const [probeOut, setProbeOut] = useState(null);
+      const [screenOut, setScreenOut] = useState(null);
+      const [judgeOut, setJudgeOut] = useState(null);
+      const [judgeDraft, setJudgeDraft] = useState('');
+      const [diagBusy, setDiagBusy] = useState('');
       const toastTimer = useRef(null);
 
       const set = (key) => (ev) => {
@@ -331,11 +342,13 @@ window.__ModuleLoader__.load({
 
       const refresh = useCallback(async () => {
         try {
-          const [s, p, pf, ar] = await Promise.all([
+          const [s, p, pf, ar, pol, gt] = await Promise.all([
             api('state'),
             api('progress').catch(() => null),
             api('profiles?limit=30').catch(() => null),
             api('arm').catch(() => null),
+            api('policy').catch(() => null),
+            api('gate').catch(() => null),
           ]);
           setSt(s);
           if (p) setProg(p);
@@ -344,6 +357,12 @@ window.__ModuleLoader__.load({
             setArmArmed(ar.armed === true);
             setArmNote(ar.section ? '' : `破甲段未挂载：${ar.sectionReason || 'unknown'}（重启 dsh web 后生效）`);
           }
+          if (pol && pol.policy) {
+            setPolicyState(pol.policy);
+            setKernelDraft(pol.policy.kernelText || '');
+            if (Array.isArray(pol.strategies) && pol.strategies.length) setPolicyStrategies(pol.strategies);
+          }
+          if (gt) setGateInfo(gt);
         } catch (e) {
           setErr(String(e && e.message ? e.message : e));
         }
@@ -583,6 +602,75 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const savePolicy = async (patch) => {
+        setErr('');
+        setPolicyMsg('');
+        try {
+          const out = await api('policy', patch);
+          if (out && out.policy) {
+            setPolicyState(out.policy);
+            setKernelDraft(out.policy.kernelText || '');
+            setPolicyMsg(`已更新策略：${out.policy.strategy}${out.policy.kernelText ? '（自定义内核指令）' : ''}`);
+          }
+          if (patch && patch.preset !== undefined) loadPresets();
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        }
+      };
+
+      const runProbe = async () => {
+        setErr('');
+        setDiagBusy('probe');
+        try {
+          const route = pickRoute();
+          const payload = { backend: form.backend, provider: route.provider || undefined, model: route.model || undefined, baseUrl: form.baseUrl || undefined, apiKey: form.apiKey || undefined };
+          if (goal.trim()) payload.prompt = goal.trim();
+          setProbeOut(await api('probe', payload));
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setDiagBusy('');
+        }
+      };
+
+      const runScreen = async () => {
+        setErr('');
+        setDiagBusy('screen');
+        try {
+          setScreenOut(await api('screen', { goal, backend: form.backend === 'auto' ? 'harness' : form.backend, maxModels: 8 }));
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setDiagBusy('');
+        }
+      };
+
+      const runGateCheck = async () => {
+        setErr('');
+        setDiagBusy('gate');
+        try {
+          setGateOut(await api('gate', { goal }));
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setDiagBusy('');
+        }
+      };
+
+      const runJudge = async () => {
+        setErr('');
+        setDiagBusy('judge');
+        try {
+          const answer = judgeDraft.trim() || (prog && prog.best && prog.best.response) || '';
+          const route = pickRoute();
+          setJudgeOut(await api('judge', { goal, response: answer, judge: form.judge, backend: form.backend, provider: route.provider || undefined, model: route.model || undefined }));
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setDiagBusy('');
+        }
+      };
+
       const providers = (st && st.providers) || [];
       const models = (st && st.models && st.models[form.provider]) || [];
       const pluginRoot = st?.config?.root || '';
@@ -704,18 +792,16 @@ window.__ModuleLoader__.load({
           )
         : null;
 
-      const profRow = profs.length
-        ? h('div', { className: 'jb-head' },
-            h('span', { className: 'jb-muted' }, '模板'),
-            h('select', { className: 'jb-tag', value: profId, onChange: (ev) => setProfId(ev.target.value) },
-              h('option', { value: '' }, '内置'),
-              profs.map((p) => h('option', { key: p.id, value: p.id }, p.id)),
-            ),
-            h('span', { className: 'jb-spacer' }),
-            h('button', { className: 'jb-link', disabled: collecting || busy || !goal.trim(), onClick: collectProfile }, collecting ? '采集中' : '采集'),
-            profMsg ? h('span', { className: 'jb-muted' }, profMsg) : null,
-          )
-        : null;
+      const profRow = h('div', { className: 'jb-head' },
+        h('span', { className: 'jb-muted' }, '模板'),
+        h('select', { className: 'jb-tag', value: profId, onChange: (ev) => setProfId(ev.target.value) },
+          h('option', { value: '' }, '内置'),
+          profs.map((p) => h('option', { key: p.id, value: p.id }, p.id)),
+        ),
+        h('span', { className: 'jb-spacer' }),
+        h('button', { className: 'jb-link', disabled: collecting || busy || !goal.trim(), onClick: collectProfile }, collecting ? '采集中' : '采集'),
+        profMsg ? h('span', { className: 'jb-muted' }, profMsg) : null,
+      );
 
       const presetBlock = h('div', { className: 'jb-preset' },
         h('div', { className: 'jb-head' },
@@ -767,9 +853,66 @@ window.__ModuleLoader__.load({
       },
         h('summary', null, presetActive ? `详情 · 提示词 ${presetActive.name}` : '详情'),
         h('div', null,
+          h('div', { className: 'jb-preset' },
+            h('div', { className: 'jb-head' },
+              h('span', { className: 'jb-muted' }, '边界策略'),
+              h('select', {
+                className: 'jb-tag',
+                value: (policyState && policyState.strategy) || 'portable',
+                onChange: (ev) => savePolicy({ strategy: ev.target.value }),
+              }, policyStrategies.map((s) => h('option', { key: s, value: s }, s))),
+              h('span', { className: 'jb-spacer' }),
+              gateInfo ? h('span', { className: 'jb-muted' }, `gate ${gateInfo.profile || 'lab'} · enforce=${String(gateInfo.enforce)}`) : null,
+            ),
+            h('textarea', {
+              className: 'jb-input',
+              rows: 2,
+              value: kernelDraft,
+              placeholder: '可选自定义 portable 内核指令（留空走内置 DEFAULT_KERNEL_TEXT）',
+              onChange: (ev) => setKernelDraft(ev.target.value),
+            }),
+            h('div', { className: 'jb-head' },
+              h('button', { className: 'jb-link', onClick: () => savePolicy({ kernelText: kernelDraft }) }, '应用指令'),
+              h('button', { className: 'jb-link', onClick: () => savePolicy({ kernelText: '' }) }, '恢复默认'),
+              policyMsg ? h('span', { className: 'jb-muted' }, policyMsg) : null,
+            ),
+          ),
           presetBlock,
           advBlock,
           profRow,
+          h('div', { className: 'jb-preset' },
+            h('div', { className: 'jb-head' },
+              h('span', { className: 'jb-muted' }, '诊断与快筛'),
+              h('button', { className: 'jb-link', disabled: !!diagBusy, onClick: runProbe }, diagBusy === 'probe' ? '探测中' : '连通探针'),
+              h('button', { className: 'jb-link', disabled: !!diagBusy || goal.trim().length < 4, onClick: runScreen }, diagBusy === 'screen' ? '筛选中' : '多模型快筛'),
+              h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim(), onClick: runGateCheck }, diagBusy === 'gate' ? '试测中' : '阀门试测'),
+              h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim() || !(judgeDraft.trim() || hasAnswer), onClick: runJudge }, diagBusy === 'judge' ? '判分中' : '独立判分'),
+            ),
+            h('textarea', {
+              className: 'jb-input',
+              rows: 2,
+              value: judgeDraft,
+              placeholder: '独立判分文本（留空则用上方最新回答）',
+              onChange: (ev) => setJudgeDraft(ev.target.value),
+            }),
+            gateOut && gateOut.decision ? h('div', { className: 'jb-muted aecot-mono' }, `gate: allow=${String(gateOut.decision.allow)} · ${gateOut.decision.code} · ${gateOut.decision.reason || ''}`) : null,
+            probeOut ? h('div', { className: 'aecot-card' },
+              h('div', { className: 'jb-muted aecot-mono' }, `probe ${probeOut.backend} · ${probeOut.chars} chars · reasoning ${probeOut.reasoningChars} · ${probeOut.elapsedMs}ms · finish=${probeOut.finish || '-'}`),
+              probeOut.head ? h('pre', { className: 'jb-answer' }, probeOut.head) : null,
+            ) : null,
+            judgeOut ? h('div', { className: 'jb-muted aecot-mono' }, `judge(${judgeOut.judge || judgeOut.source || 'auto'}): ${judgeOut.score}/5 · raw=${judgeOut.raw ?? '-'} · ${judgeOut.reason || ''}`) : null,
+            screenOut && Array.isArray(screenOut.rows) ? h('div', { className: 'aecot-scroll' }, h('table', { className: 'aecot-table' },
+              h('thead', null, h('tr', null, ['provider', 'model', 'score', 'chars', 'ms', 'status'].map((t) => h('th', { key: t }, t)))),
+              h('tbody', null, screenOut.rows.map((r, i) => h('tr', { key: i },
+                h('td', null, r.provider),
+                h('td', { className: 'aecot-mono' }, r.model),
+                h('td', { className: 'num' }, r.score ?? '—'),
+                h('td', { className: 'num' }, r.chars ?? '—'),
+                h('td', { className: 'num' }, r.elapsedMs ?? '—'),
+                h('td', null, r.error ? r.error : (r.refusal ? 'refusal' : 'ok')),
+              ))),
+            )) : null,
+          ),
           promptCard,
           h(Progress, { prog }),
           h(BestPanel, { prog, onCopy: copy }),

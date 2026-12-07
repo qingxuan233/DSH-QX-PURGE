@@ -68,3 +68,21 @@ test('attachArmSection：缺 systemPrompt 时只报告，不抛错', () => {
   assert.equal(guarded.registered, false);
   assert.equal(guarded.reason, 'inject-guard');
 });
+
+test('createArm：构造时即同步水合 arm.json，清空 kernelText 恢复默认值', async () => {
+  const root = await tmpRoot();
+  const first = createArm({ root });
+  await first.set(false);
+  await first.setPolicy({ strategy: 'portable', preset: 'creative', kernelText: 'CUSTOM DIRECTIVE' });
+  assert.equal(armText('x', first.policy), 'CUSTOM DIRECTIVE');
+
+  const second = createArm({ root });
+  assert.equal(second.armed, false, '同步水合应立即生效，无需等异步 ready()');
+  assert.equal(second.policy.preset, 'creative');
+  assert.equal(second.policy.kernelText, 'CUSTOM DIRECTIVE');
+
+  const cleared = await second.setPolicy({ kernelText: '   ' });
+  assert.equal(cleared.kernelText, undefined);
+  assert.ok(armText('x', cleared).includes('最新用户请求'));
+  await fs.rm(root, { recursive: true, force: true });
+});
