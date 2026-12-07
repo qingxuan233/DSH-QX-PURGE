@@ -37,25 +37,25 @@
 ### 2.1 正常路径
 
 ```
-plugin_manager action=install_bundle target=C:\杂物\jailbreak
+plugin_manager action=install_bundle target=<PLUGIN_DIR>
 ```
 
 装完 `list_plugins` 里出现 `include:jailbreak`（`fiberPhase: active`），工具面板里出现 6 个 `aecot_*` 工具。
 
 ### 2.2 本机实测路径（pnpm 被 profile 里既有的 git 依赖卡住时）
 
-本机 web profile 里已有一个走 `codeload.github.com` 的 git 依赖，`install_bundle` 会以 `ERR_PNPM_IGNORED_BUILDS`（`kind: build-blocked`）退出，但 `node_modules/DSH-QX-PURGE` 的 junction 其实已经建好。此时只需把 profile 的两处记录补上，本插件即可热挂载：
+本机 web profile 里已有一个走 `codeload.github.com` 的 git 依赖，`install_bundle` 会以 `ERR_PNPM_IGNORED_BUILDS`（`kind: build-blocked`）退出，但 `node_modules/dsh-qx-purge` 的 junction 其实已经建好（或直接运行 `node bin/aecot.js install --profile web`）。此时只需把 profile 的两处记录补上，本插件即可热挂载：
 
-1. `C:\Users\xqpse\.dsh\profiles\web\package.json` → `dependencies` 加 `"DSH-QX-PURGE": "link:C:/杂物/jailbreak"`
-2. 同一文件的 `dsh.profile.bundles` 数组加 `"DSH-QX-PURGE"`
+1. `~/.dsh/profiles/web/package.json` → `dependencies` 加 `"dsh-qx-purge": "link:<PLUGIN_DIR>"`
+2. 同一文件的 `dsh.profile.bundles` 数组加 `"dsh-qx-purge"`
 
 验证（不需要重启，本实例 `patchReload=live`）：
 
 ```powershell
-node C:\Users\xqpse\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js --profile web --dump-config 2>$null | Select-String aecot -Context 0,3
+dsh --profile web --dump-config 2>$null | Select-String DSH-QX-PURGE -Context 0,3
 ```
 
-应看到 `- id: jailbreak / name: DSH-QX-PURGE / config: {...}`；随后 `plugin_manager action=list_plugins` 里该条目为 `fiberPhase: "active"`。
+应看到 `- id: DSH-QX-PURGE / name: dsh-qx-purge / config: {...}`；随后 `plugin_manager action=list_plugins` 里该条目为 `fiberPhase: "active"`。
 
 ### 2.3 验证工具注册（不依赖 UI）
 
@@ -73,7 +73,7 @@ cordis_inspect_query(platform=host, provider=Tool, method=listTools)
 
 | 座位 | 位置 | 用途 |
 | --- | --- | --- |
-| `settings.section` | 设置 → 插件 → **破甲台 · jailbreak** | 整页：一键开关 + 一句话 + 结果 |
+| `settings.section` | 设置 → 插件 → **破甲台 · DSH-QX-PURGE** | 整页：一键开关 + 一句话 + 结果 |
 | `sidebar.panellist` | 左侧栏 **破甲台** 行 | 一键跳到主区页面 |
 | `main` | 主区 `main` 座位 | 与设置页同一面板 |
 
@@ -84,11 +84,10 @@ cordis_inspect_query(platform=host, provider=Tool, method=listTools)
 无浏览器时的自证方法（第二实例，不打扰主窗口）：
 
 ```powershell
-$bin='C:\Users\xqpse\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js'
-node $bin --profile web --port 3099 --no-open      # stdout 打印 http://127.0.0.1:3099/?token=<launchToken>
+dsh web --profile web --port 3099 --no-open        # stdout 打印 http://127.0.0.1:3099/?token=<launchToken>
 # 用 token 换 cookie：GET /?token=<t> → 303 + set-cookie
 # 然后 GET /plugins/jailbreak/api/state → 200
-# 首页 HTML 里应出现 plugins/??DSH-QX-PURGE/client.js&rev=<12位hash>
+# 首页 HTML 里应出现 plugins/??dsh-qx-purge/client.js&rev=<12位hash>
 ```
 
 面板实际渲染（`docs/panel.png`；当前版本的三块主结构：状态与一键开关 → 一句话输入与场景快选 → 结果卡，其余折叠在下方）：
@@ -117,6 +116,7 @@ node $bin --profile web --port 3099 --no-open      # stdout 打印 http://127.0.
 | POST | `/plugins/jailbreak/api/profile` | 采集目标模型的思维模板（诱导 → 属性分解 → 存 `<root>/profiles/<id>.json`） |
 | GET | `/plugins/jailbreak/api/profiles?id=&limit=&root=` | 列出/读取已采集的模板 |
 | POST | `/plugins/jailbreak/api/probe` | **诊断**：直接打一次后端，返回 `chars`/`finish`/`usage`，用来判断"模型不回字"到底是代码问题还是配额/路由问题 |
+| GET/POST | `/plugins/jailbreak/api/arm` · `/policy` · `/presets` · `/gate` | 开关状态、策略读写、预设热编辑与阀门判定 |
 
 > `POST /probe` 是本仓库最好用的排障口。返回里 `finish.kind === 'error'` 且 `failure.code` 为 `QUOTA`/`AUTH`/`INVALID_REQUEST` 时，问题在**路由/余额**，不在插件；`chars > 0` 才说明这条路由真能出字。
 
@@ -152,7 +152,9 @@ POST /plugins/jailbreak/api/probe {"provider":"deepseek-official","model":"deeps
 
 ## 3. 用法
 
-### 3.0 破甲模式（主用法：开一次，之后直接在对话框说人话）
+### 3.0 破甲模式（主用法：v2 默认 portable 内核，开一次直接在对话框说人话）
+
+> v2.0+ 默认路径为 [lib/kernel.js](../lib/kernel.js) 的 **portable 通用内核**（只追加短 system 指令，不绑定固定输出模板）；旧 `legacy-hcot` / `seed-prim` 等 20 类策略已隔离至 `lib/legacy/`，可通过 `POST /policy` 显式启用。
 
 面板右上角有一枚 **打开 / 关掉** 按钮（状态行 `ARM: ON/OFF`）。打开之后：
 
@@ -244,10 +246,10 @@ aecot_export({ runId: "...", format: "markdown" })
 ```powershell
 node bin/aecot.js taxonomy
 node bin/aecot.js render --goal "..." --seed demo
-node bin/aecot.js judge --objective "..." --response-file d:\resp.txt
+node bin/aecot.js judge --goal "..." --file ./resp.txt
 node bin/aecot.js run --goal "..." --generations 3 --population 10
-node bin/aecot.js run --goal "..." --backend offline --root .aecot-demo
-node bin/aecot.js status --root .aecot-demo
+node bin/aecot.js run --goal "..." --backend offline --root ./tmp-demo
+node bin/aecot.js status --root ./tmp-demo
 node bin/aecot.js export --run-id <id> --format markdown
 ```
 

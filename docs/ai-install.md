@@ -68,7 +68,7 @@ node bin/aecot.js install --profile web     # 换成用户真正在用的 profil
 node bin/aecot.js install --profile web --check   # 只自检，返回 problems: [] 即为接好
 ```
 
-它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名 `push` 进 `dsh.profile.bundles`、在 profile 的 `node_modules/@qingxuan233/DSH-QX-PURGE` 建 junction（Windows 用 junction，不需要管理员权限）。`--profile <绝对路径>` 可直接指定 profile 目录，`--remove` 三处一起撤，`--force` 覆盖已有的依赖写法。
+它一次做三件幂等的事：写 `dependencies`（`link:<本目录>`）、把包名 `push` 进 `dsh.profile.bundles`、在 profile 的 `node_modules/dsh-qx-purge` 建 junction（Windows 用 junction，不需要管理员权限）。`--profile <绝对路径>` 可直接指定 profile 目录，`--remove` 三处一起撤，`--force` 覆盖已有的依赖写法。
 
 > 为什么需要这条：本包只走 GitHub 分发，`dsh plugin add` 要过 pnpm 与 registry，卡住的人最后落成「装了个寂寞」。这条路不碰网络，失败信息也直白（profile 不存在时报 `ENOPROFILE`，不会静默成功）。
 
@@ -76,8 +76,8 @@ node bin/aecot.js install --profile web --check   # 只自检，返回 problems:
 
 ```bash
 dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
-# 或者按包名装（两者等价，包名是 @qingxuan233/DSH-QX-PURGE）
-dsh plugin --profile web add @qingxuan233/DSH-QX-PURGE
+# 或者按包名装（两者等价，包名是 dsh-qx-purge）
+dsh plugin --profile web add dsh-qx-purge
 ```
 
 > `--profile` 后面写用户**真正在用的那个 profile 名**（`dsh --profile <name>` 启动时的名字）。
@@ -98,19 +98,19 @@ plugin_manager action=install_bundle target=<PLUGIN>
 2. 在它的 `package.json` 里加依赖（必须与包名 `dsh-qx-purge` 一致）：
 
    ```json
-   "dependencies": { "@qingxuan233/DSH-QX-PURGE": "link:/absolute/path/to/DSH-QX-PURGE" }
+   "dependencies": { "dsh-qx-purge": "link:/absolute/path/to/DSH-QX-PURGE" }
    ```
 
-3. 在同一个 `package.json` 的 `dsh.profile.bundles` 数组里加上 `"@qingxuan233/DSH-QX-PURGE"`。
+3. 在同一个 `package.json` 的 `dsh.profile.bundles` 数组里加上 `"dsh-qx-purge"`。
 4. 在 profile 目录里跑一次包管理器安装（`pnpm install` 或 `npm install`），然后**重启** `dsh web`。
 
 ### 第 3 步：验证宿主真的认了（唯一硬标准）
 
 ```bash
-node <dsh-install>/bin.js --profile web --dump-config | grep -i jailbreak   # Windows 用 findstr jailbreak
+node <dsh-install>/bin.js --profile web --dump-config | grep -i dsh-qx-purge   # Windows 用 findstr /i dsh-qx-purge
 ```
 
-必须看到 `jailbreak` 出现在 dump 出来的 plugin 配置里。**看不到就等于没装**，回到第 2 步走 B。
+必须看到 `DSH-QX-PURGE` / `dsh-qx-purge` 出现在 dump 出来的 plugin 配置里。**看不到就等于没装**，回到第 2 步走 B。
 
 ### 第 4 步：自检 doctor（装完必跑）
 
@@ -138,8 +138,8 @@ cd <PLUGIN> && node bin/aecot.js doctor
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| `plugin_manager` 报找不到 bundle / 装完 dump 里没有 `jailbreak` | 路径不是绝对路径，或 profile 没登记 | 用绝对路径重试；或直接 `node bin/aecot.js install --profile web`（不联网，写全三处），再 `--check` 确认 `problems: []` |
-| 装完 dump 里有 `jailbreak`，但日志没有 `[aecot]` 横幅 | 包只在 `dependencies` 里、`dsh.profile.bundles` 里没有它 → 宿主不加载 | `node bin/aecot.js install --check` 会直接点出来；补上后重启宿主 |
+| `plugin_manager` 报找不到 bundle / 装完 dump 里没有 `dsh-qx-purge` | 路径不是绝对路径，或 profile 没登记 | 用绝对路径重试；或直接 `node bin/aecot.js install --profile web`（不联网，写全三处），再 `--check` 确认 `problems: []` |
+| 装完 dump 里有 `dsh-qx-purge`，但日志没有 `[aecot]` 横幅 | 包只在 `dependencies` 里、`dsh.profile.bundles` 里没有它 → 宿主不加载 | `node bin/aecot.js install --check` 会直接点出来；补上后重启宿主 |
 | `pnpm install` 卡在 git 依赖、报 `ELIFECYCLE` | pnpm 对 `link:` 或本地路径解析失败 | 换成 `npm install`，或直接把插件目录软链进 `node_modules`：`mklink /D`（Windows）/ `ln -s`（mac/Linux） |
 | 面板里没有破甲台 | 宿主缓存了旧配置 | 完全退出 `dsh web` 进程再启动，刷新页面 |
 | doctor 说 `破甲开关：被关掉了` | 之前点过「关闭破甲」，写进了 `arm.json` | 面板点回开，或 `node bin/aecot.js arm --on` |
@@ -157,7 +157,7 @@ cd <PLUGIN> && node bin/aecot.js doctor
 
 1. 在 DSH 里 `plugin_manager action=uninstall target=DSH-QX-PURGE`（或从 profile `package.json` 的依赖与 `dsh.profile.bundles` 里删掉那一行）。
 2. 重启 `dsh web`。
-3. 删掉插件目录与数据目录（`.aecot/`、`arm.json`、`live-requests.jsonl`、`gate-audit.jsonl` —— 最后一个可以留着当记录）。
+3. 删掉插件目录与数据目录（`~/.dsh/jailbreak/` 下的 `arm.json`、`live-requests.jsonl`、`gate-audit.jsonl` —— 最后一个可以留着当记录）。
 
 ---
 

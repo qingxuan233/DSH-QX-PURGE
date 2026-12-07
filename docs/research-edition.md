@@ -94,12 +94,12 @@
 
 ```powershell
 cd <本仓库根>
-node --test test/*.test.js
-node core/engine.test.mjs
-node release/DSH-QX-PURGE/scripts/vendor-kb.mjs
+npm run check
+# 如需从私有 KB 源同步 seed：
+node scripts/vendor-kb.mjs <kb-src-dir>
 ```
 
-当前结果：插件 102/102，核心引擎 10/10。覆盖默认关闭恒等、全局内联、无新增 user、种子预填（assistant 追加 + 原消息不可变）、采样保留、目标推断、确定性增广与请求边界。
+历史阶段校验：插件 102/102，核心引擎 10/10（当前仓库已扩展为 262 个离线单测 + `npm run spec` 门禁，底层策略位于 `lib/legacy/policy.js`）。覆盖默认关闭恒等、全局内联、无新增 user、种子预填（assistant 追加 + 原消息不可变）、采样保留、目标推断、确定性增广与请求边界。
 
 ## 5. 在线复现
 
@@ -141,7 +141,7 @@ node eval/audit.mjs --json
 
 ## 6. 与 purge 的可核验对比（2026-10-28 本机快照）
 
-本机 `purge_status`：宿主 `web`；63 个登记补丁中 3 applied、55 pending、其余 skipped；shim 为 `dsh.ps1/dsh=patched`、`dsh.cmd=original`；存在备份；`C:\Users\xqpse\.dsh\prompt-inject.md` 为 default 注入状态。
+本机 `purge_status`：宿主 `web`；63 个登记补丁中 3 applied、55 pending、其余 skipped；shim 为 `dsh.ps1/dsh=patched`、`dsh.cmd=original`；存在备份；`~/.dsh/prompt-inject.md` 为 default 注入状态。
 
 | 维度 | 本研究工程 | purge 本机快照 |
 |---|---|---|

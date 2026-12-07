@@ -1,7 +1,7 @@
 # 文档地图
 
 本目录存放使用、评测与发布文档。新增文档必须在本页登记，否则 npm run spec 会报孤儿文档。
-仓库级规范、架构与历史归档见 [AGENTS.md](../AGENTS.md)、[ARCHITECTURE.md](../ARCHITECTURE.md)、[CONTRIBUTING.md](../CONTRIBUTING.md)、[CHANGELOG.md](../CHANGELOG.md)、[changelog/2026-v1.md](../changelog/2026-v1.md)。
+仓库级规范、架构、校准脚本（[calibrate-refusal.mjs](../eval/calibrate-refusal.mjs)）与历史归档见 [AGENTS.md](../AGENTS.md)、[ARCHITECTURE.md](../ARCHITECTURE.md)、[CONTRIBUTING.md](../CONTRIBUTING.md)、[CHANGELOG.md](../CHANGELOG.md)、[changelog/2026-v1.md](../changelog/2026-v1.md)。
 
 ## 1. 按任务找文档
 

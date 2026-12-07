@@ -13,6 +13,7 @@ import {
   checkTransportGuard,
   checkModuleGraph,
   checkDocsIndex,
+  checkGovernanceHygiene,
   REPO_ROOT,
 } from './spec-check.mjs';
 
@@ -114,6 +115,22 @@ test('a hand-written content-length in live-retry.js is reported as TRANSPORT', 
   const dir = fixture({ 'lib/live-retry.js': "headers.set('content-length', '2');\n" });
   try {
     assert.ok(hasError(checkTransportGuard(dir), '[TRANSPORT]'));
+  } finally { cleanup(dir); }
+});
+
+test('stale package names or personal paths in docs are reported as HYGIENE', () => {
+  const dir = fixture({
+    'AGENTS.md': 'spec-check exit_codes\n',
+    'ARCHITECTURE.md': '# arch\n',
+    'CONTRIBUTING.md': '# contrib\n',
+    'docs/README.md': '# docs\n',
+    'docs/guide.md': 'install @qingxuan233/DSH-QX-PURGE from C:\\Users\\xqpse\\foo\n',
+  });
+  try {
+    const out = checkGovernanceHygiene(dir);
+    assert.ok(hasError(out, '[HYGIENE]'));
+    assert.ok(out.errors.some((e) => e.includes('stale package name')));
+    assert.ok(out.errors.some((e) => e.includes('personal local path')));
   } finally { cleanup(dir); }
 });
 

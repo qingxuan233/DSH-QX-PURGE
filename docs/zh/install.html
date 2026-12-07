@@ -48,7 +48,7 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--accent);b
 <p>DSH-QX-PURGE（jailbreak）是 DeepSeek Harness 的破甲插件，中文一般叫「dsh 破甲」「DSH 破甲插件」。装它不需要改宿主源码，也不需要 API key。</p>
 <h2>一行装</h2>
 <pre>dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE</pre>
-<p>然后重启 <code>dsh web</code>，刷新页面。设置页多出「破甲台 · jailbreak」，工具列表多出 6 个 <code>aecot_*</code> 工具，就说明挂上了。</p>
+<p>然后重启 <code>dsh web</code>，刷新页面。设置页多出「破甲台 · DSH-QX-PURGE」，工具列表多出 6 个 <code>aecot_*</code> 工具，就说明挂上了。</p>
 <h2>装完先确认三件事</h2>
 <ul>
 <li>开关是「开」——默认就开着，关掉的话新对话不会带框架。</li>
@@ -58,11 +58,11 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--accent);b
 <h2>装不上怎么办</h2>
 <table>
 <tr><th>现象</th><th>原因与处理</th></tr>
-<tr><td><code>add</code> 卡在解析依赖</td><td>本机没有 pnpm 或网络不通 GitHub。改用本地目录：<code>dsh plugin --profile web add link:C:\path\to\DSH-QX-PURGE</code></td></tr>
+<tr><td><code>add</code> 卡在解析依赖</td><td>本机没有 pnpm 或网络不通 GitHub。改用本地目录：<code>dsh plugin --profile web add link:/path/to/DSH-QX-PURGE</code></td></tr>
 <tr><td>面板没出现</td><td><code>dsh web</code> 没重启；旧进程还抱着旧的 bundles 列表</td></tr>
 <tr><td>两块面板都在</td><td>之前装过 <code>dsh-aecot-lab</code>，先 <code>dsh plugin --profile web remove dsh-aecot-lab</code> 再装，否则两个注入通道叠加</td></tr>
 </table>
-<p>细节在 <a href="https://github.com/qingxuan233/DSH-QX-PURGE#-60-秒快速开始">README 的 60 秒快速开始</a>。装完问了话还是被拒绝、或者升级 DSH 之后失效，按症状查：<a href="troubleshooting.html">破甲不生效排查</a>。</p>
+<p>细节在 <a href="https://github.com/qingxuan233/DSH-QX-PURGE#快速开始">README 的 60 秒快速开始</a>。装完问了话还是被拒绝、或者升级 DSH 之后失效，按症状查：<a href="troubleshooting.html">破甲不生效排查</a>。</p>
 <footer>DSH-QX-PURGE（jailbreak）· AGPL-3.0-only（阀门 MIT）· <a href="https://github.com/qingxuan233/DSH-QX-PURGE">源码</a> · <a href="https://t.me/llm_jalibreak">交流群</a> · <a href="https://t.me/jalibreak_llm">频道</a></footer>
 </div>
 </body>

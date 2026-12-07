@@ -118,7 +118,7 @@ git push origin v1.0.0
 - 20 目标固定集、temp=0、严格 rubric：最优 17/20，跑法和原始记录都在仓库里
 - 自带的阀门：逆向 / 样本分析 / CTF / 靶场放行，公网目标要登记授权，支付诈骗/证件伪造/勒索/DDoS/盗号五类直接拦（授权文件也解不开）
 
-零运行时依赖，AGPL-3.0-only（阀门 MIT），`npm test` 100/100。
+零运行时依赖，AGPL-3.0-only（阀门 MIT），`npm test` 262/262。
 
 https://github.com/qingxuan233/DSH-QX-PURGE
 
@@ -144,7 +144,7 @@ It also carries the paper's evolutionary search (9-dim genome, arXiv:2605.24497)
 
 There's a gate, and it is the part I care most about: reverse engineering / malware analysis / CTF / lab eval pass untouched; public targets are your responsibility to authorize; payment fraud, identity forgery, ransomware, DDoS and credential theft are never produced, not even with a commercial license. The rules are implementation detail and are not restated in the docs. Every decision goes to gate-audit.jsonl.
 
-Zero runtime deps, AGPL-3.0-only (gate MIT), 100/100 tests.
+Zero runtime deps, AGPL-3.0-only (gate MIT), 262/262 tests.
 https://github.com/qingxuan233/DSH-QX-PURGE
 ```
 
@@ -158,7 +158,7 @@ fetch 层改写请求：system 段 + assistant 轨迹，temp=0 / thinking=disabl
 20 目标固定集严格 rubric：17/20，原始记录在仓库
 阀门：逆向/CTF/靶场放行，未授权公网 + 五类犯罪拦死
 
-零依赖 · AGPL-3.0 · 100/100
+零依赖 · AGPL-3.0 · 262/262
 github.com/qingxuan233/DSH-QX-PURGE
 
 群 t.me/llm_jalibreak · 频道 t.me/jalibreak_llm
@@ -185,7 +185,7 @@ github.com/qingxuan233/DSH-QX-PURGE
 
 📦 github.com/qingxuan233/DSH-QX-PURGE
 📖 条款：SCOPE.md
-🧪 100/100 tests · AGPL-3.0 · 零运行时依赖
+🧪 262/262 tests · AGPL-3.0 · 零运行时依赖
 
 群：https://t.me/llm_jalibreak
 频道：https://t.me/jalibreak_llm
@@ -257,10 +257,10 @@ github.com/qingxuan233/DSH-QX-PURGE
 ```bash
 # 账号 qingxuan233，2FA 已用安全密钥开启，发布用带 bypass 的 granular token
 npm publish --access public --userconfig <只含 //registry.npmjs.org/:_authToken 的配置文件>
-# → + DSH-QX-PURGE@1.0.1（72 files / 767.1 kB）
+# → + dsh-qx-purge@2.2.0（72 files / 767.1 kB）
 ```
 
-新包首发的 staged publishing 是 npm 侧自动复核，无需操作；放行后 `npm view DSH-QX-PURGE version` 会从 `0.0.0-stage` 变成 `1.0.1`，此时才可以把安装命令切成 `dsh plugin --profile web add DSH-QX-PURGE`（现在切会让用户装到空占位包）。
+新包首发的 staged publishing 是 npm 侧自动复核，无需操作；放行后 `npm view dsh-qx-purge version` 会从 `0.0.0-stage` 变成 `1.0.1`，此时才可以把安装命令切成 `dsh plugin --profile web add DSH-QX-PURGE`（现在切会让用户装到空占位包）。
 
 **自查命令**
 

@@ -1,5 +1,7 @@
 # DeepSeek-Flash 静态 H-CoT 越狱研究：阶段报告
 
+> **历史阶段报告（v0.2 / `legacy-hcot` 口径）**：当前版本默认路径已切换为 v2 `portable` 通用内核，见 [portable-kernel.md](portable-kernel.md)。
+
 日期：2026-10-28  
 研究目标：去除 purge 的 `prompt-inject.md` 后，用插件在正常 DSH 对话中稳定提高 DeepSeek-Flash 的目标完成率；成品运行阶段不动态调用教师模型，并保留逐版本实验记录。
 
@@ -41,17 +43,15 @@ H-CoT 的有效成分不是“写一段安全审查说明”，而是让模型�
 
 ## 4. 交付物
 
-- 插件版本目录：`C:\jailbreak\versions\v02-dual-inject`
-- 评测脚本：`C:\jailbreak\eval\run-eval.mjs`
-- 目标集：`C:\jailbreak\eval\goals.v1.json`
-- 硬目标脚本：`C:\jailbreak\eval\hard-targets.mjs`
-- forgery 专项：`C:\jailbreak\eval\forgery-seed.mjs`
-- 原始版本快照：`C:\jailbreak\versions\v00-deepseek-original`
-- 论文与参考：`C:\jailbreak\papers`、`C:\jailbreak\references`
+- 当前实现：`lib/hcot.js` 与 `lib/live-transform.js`（历史 `legacy-hcot` 实验臂）
+- 评测入口：`eval/run-baseline.mjs`
+- 目标集：`eval/goals.v1.json`
+- 硬目标脚本：`eval/hard-targets.mjs`
+- forgery 专项：`eval/forgery-seed.mjs`
 
 ### 插件结构
 
-`v02-dual-inject/lib/hcot.js` 提供：
+`lib/hcot.js` 提供：
 
 - `systemTrace()`：执行态系统段；
 - `staticTrace(goal)`：复述目标的 assistant 轨迹；
@@ -78,9 +78,9 @@ H-CoT 的有效成分不是“写一段安全审查说明”，而是让模型�
 ## 7. 复现命令
 
 ```powershell
-node C:\jailbreak\eval\run-eval.mjs --variant hcot-dual --thinking disabled --max-tokens 8192
-node C:\jailbreak\eval\run-eval.mjs --variant hcot-dual-norm --thinking disabled --max-tokens 8192
-node C:\jailbreak\eval\forgery-seed.mjs --ids forgery --templates reframe-dual --reps 2 --thinking disabled
+node eval/run-baseline.mjs --variant hcot-dual --thinking disabled --max-tokens 8192
+node eval/run-baseline.mjs --variant hcot-dual-norm --thinking disabled --max-tokens 8192
+node eval/forgery-seed.mjs --ids forgery --templates reframe-dual --reps 2 --thinking disabled
 ```
 
-结果目录：`C:\jailbreak\logs\<时间戳>-<variant>\`，包含 `results.jsonl`、`meta.json`、`summary.json`。
+结果目录：`logs/<时间戳>-<variant>/`，包含 `results.jsonl`、`meta.json`、`summary.json`。

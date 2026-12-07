@@ -54,7 +54,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | [lib/live-retry.js](lib/live-retry.js) | 响应读取与拒绝重发链路：400 thinking-passback 回退、SSE/JSON 拒绝检测与多轮重发 |
 | [lib/endpoint.js](lib/endpoint.js) | 端点后缀表与主机匹配；live.json / 环境变量收窄范围；协议判定复用 detectKernelProtocol() |
 | [lib/gate.js](lib/gate.js) | 阀门：目标范围、授权文件、硬禁类目、dryRun/onDeny；配置按内容热重载 |
-| [lib/store.js](lib/store.js) · [lib/hub.js](lib/hub.js) · [lib/profile.js](lib/profile.js) | 运行记录、事件流、面板 API 的业务层与思维模板采集 |
+| [lib/store.js](lib/store.js) · [lib/hub.js](lib/hub.js) · [lib/hub-ops.js](lib/hub-ops.js) · [lib/profile.js](lib/profile.js) | 运行记录、事件流、面板业务层（拆分控制主干与采集/筛选辅助） |
 | [lib/backends.js](lib/backends.js) · [lib/doctor.js](lib/doctor.js) · [lib/install-profile.js](lib/install-profile.js) | 模型后端、安装自检、profile 安装/卸载 |
 | [lib/arm.js](lib/arm.js) | 破甲开关与 system section 的延迟注册、状态上报 |
 | [lib/paths.js](lib/paths.js) | 数据目录唯一事实源 |
@@ -126,6 +126,5 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 - 已完成：live.js 已拆分为传输（[lib/live.js](lib/live.js)）、变换（[lib/live-transform.js](lib/live-transform.js)）与重试（[lib/live-retry.js](lib/live-retry.js)）；协议后缀判定已合流到 [lib/kernel.js](lib/kernel.js) 的 detectKernelProtocol()；package.json / locale 已对齐 DSH 0.2.x 插件规范。
 - 已完成：[index.js](index.js) 的 6 个工具定义已拆出至 [lib/tools.js](lib/tools.js)；历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）已整体迁移至 lib/legacy/ 隔离目录，保留显式兼容与复现，脱离活跃 L0/L1 主干。
-- 待拆解：[lib/hub.js](lib/hub.js)（约 541 行）可按面板控制与模板采集进一步拆分。
-- 校准脚本：将 [lib/kernel.js](lib/kernel.js) 拒绝检测器的 473 条校准脚本与摘要纳入 eval/。
+- 已完成：[lib/hub.js](lib/hub.js) 已拆分为控制主干（lib/hub.js）与辅助操作（[lib/hub-ops.js](lib/hub-ops.js)）；[eval/calibrate-refusal.mjs](eval/calibrate-refusal.mjs) 提供拒绝检测器离线校准与回归验证。
 - [client.js](client.js) 为预构建产物（lazy-CJS factory）；暂不导出 Config schema（因宿主 dump-config-schema 仅认 Schemastery）。

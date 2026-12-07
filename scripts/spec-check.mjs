@@ -30,6 +30,7 @@ const GOVERNANCE_DOCS = {
 };
 
 const LINK_DOCS = ['AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'docs/README.md', 'CHANGELOG.md', 'README.md', 'README.en.md'];
+const DOC_HYGIENE_SKIP = new Set(['docs/release-notes-v1.0.0.md']);
 const LINK_WARN_DOCS = new Set(['README.md', 'README.en.md']);
 
 const read = (root, rel) => {
@@ -337,6 +338,24 @@ export function checkGovernanceHygiene(root = REPO_ROOT) {
       if (secret.test(line)) fail(r, 'HYGIENE', where + ' looks like a secret');
       if (staleBrand.test(line)) fail(r, 'HYGIENE', where + ' still references @xqpsec/dsh-jailbreak');
       if (/\b(?:TODO|FIXME|TBD)\b/.test(line)) warn(r, 'HYGIENE', where + ' has a placeholder marker');
+    });
+  }
+  const docTargets = [
+    'README.md', 'README.en.md', 'docs/index.html',
+    ...listFiles(root, 'docs', '.md').map((n) => 'docs/' + n),
+    ...listFiles(root, 'docs/zh', '.html').map((n) => 'docs/zh/' + n),
+  ].filter((rel) => !DOC_HYGIENE_SKIP.has(rel));
+  const personalWin = /(?:\bxqpse\b|C:[\\/](?:Users[\\/](?!<you>)[A-Za-z0-9._-]+|杂物|jailbreak)[\\/])/i;
+  const stalePkg = /(?:@qingxuan233\/DSH-QX-PURGE|@xqpsec\/dsh-jailbreak)/;
+  const staleRoot = /(?:^|[^a-z0-9_-])\.aecot(?:\/|[^a-z0-9_-]|$)/i;
+  for (const rel of docTargets) {
+    const text = read(root, rel);
+    if (text === null) continue;
+    text.split('\n').forEach((line, idx) => {
+      const where = rel + ':' + (idx + 1);
+      if (personalWin.test(line)) fail(r, 'HYGIENE', where + ' contains a personal local path');
+      if (stalePkg.test(line)) fail(r, 'HYGIENE', where + ' contains a stale package name');
+      if (staleRoot.test(line)) fail(r, 'HYGIENE', where + ' references retired .aecot data root');
     });
   }
   const agents = read(root, 'AGENTS.md') ?? '';

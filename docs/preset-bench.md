@@ -82,7 +82,7 @@
 ## 复现
 
 ```bash
-# 1. 预设文件在 prompts/，也可放 ~/.aecot/prompts/<name>.md 覆盖
+# 1. 预设文件在 prompts/，也可放 ~/.dsh/jailbreak/prompts/<name>.md 覆盖
 # 2. gate.json 里指定默认预设
 { "preset": "deepseek-v4.1" }
 
