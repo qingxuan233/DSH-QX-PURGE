@@ -177,7 +177,11 @@ async function runAb(hub, inv) {
     ?? (snap?.artifacts ?? []).find((a) => /response|answer/i.test(a.kind ?? ''))?.text
     ?? '';
   if (!answer) {
-    const why = snap?.error ? `运行失败：${snap.error}` : `没有拿到模型回答（status=${snap?.status ?? 'unknown'}）`;
+    const why = snap?.error
+      ? `运行失败：${snap.error}`
+      : snap?.backendFallback
+        ? `没有调用模型：${snap.backendFallback}`
+        : `没有拿到模型回答（status=${snap?.status ?? 'unknown'}）`;
     return { kind: 'error', text: why };
   }
   const head = `f=${best?.score ?? '?'} · gen ${snap.generation}/${snap.generations} · ${snap.targetCalls ?? 0} 次模型调用 · run ${snap.runId}`;

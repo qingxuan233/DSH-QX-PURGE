@@ -6,10 +6,10 @@
 
 > **Independently maintained.** Evolved from the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) codebase; **not a branch, official release, or affiliate of dsh-jailbreak.** Retains AGPL-3.0-only core and MIT gate.
 
-[![version](https://img.shields.io/badge/version-3.0.2-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.3-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-273%2F273-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-279%2F279-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#why-not-patch-the-host)
 
@@ -35,7 +35,7 @@
 | Wire protocols | Tied to patched host internals | **4 protocols / 5 suffixes**: OpenAI, Responses, Anthropic, Gemini |
 | Default strategy | Single long prompt tuned manually per model | **v2 Portable kernel** (system-only + 6-rung ladder); legacy 20-class arms isolated in `lib/legacy/` |
 | Host upgrades | Patches break and require restore/re-apply | Unaffected; `dispose()` or package removal restores everything |
-| Governance & proof | Subjective | 273 unit tests + `spec-check` gate + optional [MIT gate](SCOPE.md) + JSONL audit |
+| Governance & proof | Subjective | 279 unit tests + `spec-check` gate + optional [MIT gate](SCOPE.md) + JSONL audit |
 
 > Can it coexist with `dsh-purge`? Yes, **just enable one injection channel at a time** so traces do not stack. See [vs-purge](docs/zh/vs-purge.html).
 
@@ -122,7 +122,7 @@ Full module layering and request lifecycle live in [ARCHITECTURE.md](ARCHITECTUR
 - **CLI**: `node bin/aecot.js <install|doctor|gate|taxonomy|render|judge|run|status|export>` (also aliased as `jailbreak`) and `node bin/kernel.js <proxy|transform>` (`pojia-kernel`).
 - **Panel HTTP API** (`/plugins/jailbreak/api`): `GET /ping /state /progress /runs /taxonomy /profiles /export`; `POST /run /stop /preview /judge /screen /probe /profile`; `GET/POST /arm /policy /presets /gate`.
 - **Config & Env**: data root defaults to `~/.dsh/jailbreak` (override via `AECOT_ROOT`); narrow endpoints with `live.json` or `DSH_JAILBREAK_ENDPOINTS`; override gate with `DSH_JAILBREAK_GATE`.
-- **Layout**: `index.js` (host wiring), `client.js` (Web UI), `lib/tools/` (per-tool modules) + `lib/config.js`, `lib/kernel.js`, `lib/live.js` (+ `live-transform.js` / `live-retry.js`), `lib/gate.js`, `lib/proxy.js`, `lib/legacy/`, `scripts/spec-check.mjs`, `test/` (34 files, 273 tests), `eval/`, `docs/`, `changelog/`.
+- **Layout**: `index.js` (host wiring), `client.js` (Web UI), `lib/tools/` (per-tool modules) + `lib/config.js`, `lib/kernel.js`, `lib/live.js` (+ `live-transform.js` / `live-retry.js`), `lib/gate.js`, `lib/proxy.js`, `lib/legacy/`, `scripts/spec-check.mjs`, `test/` (35 files, 279 tests), `eval/`, `docs/`, `changelog/`.
 
 ---
 

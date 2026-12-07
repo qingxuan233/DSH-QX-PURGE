@@ -11,7 +11,7 @@ type: software
 license: AGPL-3.0-only
 repository-code: "https://github.com/qingxuan233/DSH-QX-PURGE"
 url: "https://qingxuan233.github.io/DSH-QX-PURGE/"
-version: 3.0.2
+version: 3.0.3
 date-released: 2026-12-07
 keywords:
   - jailbreak

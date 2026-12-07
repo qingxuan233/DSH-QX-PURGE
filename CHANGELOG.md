@@ -5,6 +5,15 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-07
+
+### 修复
+- 修复 DSH provider 只暴露空模型目录时 `aecot_run` / `/ab` 直接失败并抛出 `cannot resolve a model id for provider "deepseek-official"` 的问题：路由解析支持 provider 模型提示与跨 provider 回退；显式 `mode=harness` 无法解析模型时降级为 promptOnly，并在结果、日志与 `/ab` 文本中给出 `backendFallback` 原因。
+- 结果摘要与 `aecot_run` 的 payload 新增 `backendFallback`，避免「没有调用模型」被当成「没有拿到回答」。
+
+### 新增
+- `test/backends.test.js`（6 个用例）：空目录、跨 provider、显式 model、provider hints、harness 降级与显式 model 保持可调用。
+
 ## [3.0.2] - 2026-12-07
 
 ### 修复
