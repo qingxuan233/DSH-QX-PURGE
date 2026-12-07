@@ -29,7 +29,7 @@ dsh plugin --profile web add github:qingxuan233/DSH-QX-PURGE
 >
 > 🧯 **Installed it and nothing changed?** Written checklist of the six failure modes (no effect / still refuses / broke after an upgrade): [6-item triage](https://www.bilibili.com/read/cv53753540) · full handbook with command output: [troubleshooting](docs/zh/troubleshooting.html)
 
-[![version](https://img.shields.io/badge/version-2.1.1-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.2.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
 [![tests](https://img.shields.io/badge/tests-262%2F262-22c55e?style=flat-square)](test)

@@ -5,6 +5,8 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-07
+
 ### 新增
 - 治理文件：AGENTS.md（智能体协议）、ARCHITECTURE.md（架构与模块边界）、CONTRIBUTING.md（贡献流程）、docs/README.md（文档地图）。
 - 规范门禁：scripts/spec-check.mjs 与自测 scripts/spec-check.test.mjs（含 DSH_PLUGIN 清单与客户端契约校验）；新增 npm run spec / spec:test / check。
@@ -27,6 +29,10 @@ Format: Keep a Changelog; versioning: SemVer.
 - createGate() 改为按文件内容重载 gate.json，修复 Windows 文件时间戳同粒度导致的漏检（test/gate.test.js 恢复通过）。
 - lib/live-retry.js 修复 400 thinking-passback 回退时丢失 strategy 与 gate 配置的问题，并清理 lib/live.js 废弃的 protoHeaders 代码。
 - 清理 lib/arm.js 未使用导入（node:crypto），将 lib/profile.js 的模块导入移回文件顶部。
+
+### 验证
+
+`npm run check`（`npm test` 262/262 + `npm run spec:test` 11/11 + `npm run spec` 14 passed）exit 0；`npm pack --dry-run` 129 files 校验通过。
 
 ## [2.1.1] - 2026-11-26
 
