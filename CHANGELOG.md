@@ -5,6 +5,11 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-07
+
+### 修复
+- 修复 3.0.1 发布时 CITATION.cff 与 KERNEL_VERSION 未随 package.json 更新，导致发布门禁 VERSION 检查失败的问题。
+
 ## [3.0.1] - 2026-12-07
 
 ### 新增

@@ -6,7 +6,7 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-3.0.1-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.2-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
 [![tests](https://img.shields.io/badge/tests-273%2F273-22c55e?style=flat-square)](test)
