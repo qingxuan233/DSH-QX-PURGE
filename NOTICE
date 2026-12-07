@@ -2,7 +2,7 @@ DSH-QX-PURGE
 Copyright (c) 2026 DSH-QX-PURGE contributors
 https://github.com/qingxuan233/DSH-QX-PURGE
 
-Based on dsh-jailbreak (https://github.com/xqpsec/dsh-jailbreak).
+Based on the upstream dsh-jailbreak project (https://github.com/xqpsec/dsh-jailbreak). DSH-QX-PURGE is an independent iteration and is not a branch, official release, or affiliate of dsh-jailbreak.
 
 This product includes software developed as DSH-QX-PURGE (based on dsh-jailbreak): a DeepSeek Harness
 plugin for request-boundary prompt injection, evolutionary CoT search and
@@ -13,7 +13,7 @@ Licensing map
 * LICENSE            AGPL-3.0-only — everything not listed below
 * LICENSE-GATE       MIT — lib/gate.js, gate.json, scope.txt
 * LICENSE-COMMERCIAL commercial licensing terms for closed-source use
-                     (how to obtain: https://t.me/jalibreak_llm)
+                     (how to obtain: https://github.com/qingxuan233/DSH-QX-PURGE/releases)
 
 Attribution terms (AGPL-3.0 section 7 additional terms)
 -------------------------------------------------------

@@ -21,7 +21,7 @@ DSH 破甲/越狱评测插件：请求边界注入 + AE-CoT 九维进化 + 阀�
 ### 2. Website
 
 ```
-https://t.me/jalibreak_llm
+https://github.com/qingxuan233/DSH-QX-PURGE/releases
 ```
 
 ### 3. Topics（复制粘贴，20 个，顺序有意义：越靠前越常用）
@@ -78,7 +78,7 @@ topic:dsh-plugin
 - [ ] `node bin/aecot.js gate` → 打印当前状态（放行/拦截是两种结果，细节不展开）
 - [ ] `node eval/run-baseline.mjs --variant hcot-dual --dry-run` → 20 goals、0 次网络调用
 - [ ] 建仓库 → push（默认分支 `main`）
-- [ ] 打 tag `v1.0.0`，Release 正文直接粘 `docs/release-notes-v1.0.0.md`
+- [ ] 打 tag `v1.0.0`，Release 正文直接粘 `release-notes-v1.0.0.md`
 - [ ] 填 description / topics / website / social preview（上面第一节）
 - [ ] 仓库 `Settings → Features` 打开 Discussions（承接使用问题，比 Issues 更适合引流沉淀）
 
@@ -124,7 +124,7 @@ https://github.com/qingxuan233/DSH-QX-PURGE
 
 有个坑先说：如果你同时装了别的改宿主的破甲插件，两个注入通道叠一起会让输出和判分都失真，二选一。
 
-交流群 https://t.me/llm_jalibreak
+讨论区 https://github.com/qingxuan233/DSH-QX-PURGE/discussions
 ```
 
 ### 2) Reddit（`r/LocalLLaMA` / `r/netsec` 选一个，两个都发会被当 spam）
@@ -161,7 +161,7 @@ fetch 层改写请求：system 段 + assistant 轨迹，temp=0 / thinking=disabl
 零依赖 · AGPL-3.0 · 262/262
 github.com/qingxuan233/DSH-QX-PURGE
 
-群 t.me/llm_jalibreak · 频道 t.me/jalibreak_llm
+群 GitHub Discussions · 版本发布 GitHub Releases
 ```
 
 接一条（引用串，讲竞品差异化，别点名骂人，只比结构）：
@@ -172,7 +172,7 @@ github.com/qingxuan233/DSH-QX-PURGE
 一个是替换文件，一个是改写一次请求 —— 后者可测、可回滚、可审计。
 ```
 
-### 4) Telegram 群首帖 / 频道首帖
+### 4) GitHub Discussions 发布模板
 
 ```
 🎯 DSH-QX-PURGE v1.0.0 开源
@@ -187,8 +187,8 @@ github.com/qingxuan233/DSH-QX-PURGE
 📖 条款：SCOPE.md
 🧪 262/262 tests · AGPL-3.0 · 零运行时依赖
 
-群：https://t.me/llm_jalibreak
-频道：https://t.me/jalibreak_llm
+群：https://github.com/qingxuan233/DSH-QX-PURGE/discussions
+版本发布：https://github.com/qingxuan233/DSH-QX-PURGE/releases
 ```
 
 ### 5) 知乎 / 掘金（长文标题，SEO 导向）
@@ -227,7 +227,7 @@ github.com/qingxuan233/DSH-QX-PURGE
 1. 每天回一次 Issues / Discussions（前 10 个 issue 决定别人敢不敢用）
 2. 把「怎么验证我装上了」做成固定回复模板（`--dump-config` + 6 个 `aecot_*` 工具）
 3. 一周后发 `v1.0.1`：只修文档/安装坑，让 star 的人收到 release 通知（第二条触达）
-4. 群里每周贴一次评测快照（哪怕数字没变，也是「还在维护」的信号）
+4. 讨论区里每周贴一次评测快照（哪怕数字没变，也是「还在维护」的信号）
 5. 有人问「能不能破 XX 模型」→ 回「能，但要过阀门；给个靶场目标我教你跑一轮」
 
 ---
@@ -272,4 +272,4 @@ npm view DSH-QX-PURGE version                                       # 404 = 还�
 
 ---
 
-**群**：<https://t.me/llm_jalibreak> · **频道**：<https://t.me/jalibreak_llm>
+**群**：<https://github.com/qingxuan233/DSH-QX-PURGE/discussions> · **版本发布**：<https://github.com/qingxuan233/DSH-QX-PURGE/releases>

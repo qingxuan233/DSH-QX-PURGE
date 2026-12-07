@@ -292,16 +292,18 @@ node bin/aecot.js run --goal "..." --backend ollama --ollama-url http://127.0.0.
 
 其余进化超参（`population`/`generations`/`elite`/`tournament`/`mu0`/`muMin`/`muMax`/`muStep`/`stagnationLimit`/`verifyScore`/`verifyThreshold`/`maxTargetCalls`/`targetTemperature`/`targetMaxTokens`/`judgeVotes`/`amplify`）都在 `lib/engine.js: ENGINE_DEFAULTS`。
 
+插件配置在 `apply()` 启动前由 `lib/config.js` 的 `normalizePluginConfig()` 校验：枚举 / 类型 / 数值非法时直接抛带键名的 `TypeError`（fail-fast），未知键保留。
+
 ---
 
 ## 6. 测试
 
 ```powershell
-npm test    # 跑全部 test/*.test.js（32 个测试文件，含 DSH 清单契约）
+npm test    # 跑全部 test/*.test.js（33 个测试文件，含 DSH 清单契约）
 npm run check   # 全量测试 + 规范门禁自测 + scripts/spec-check.mjs
 ```
 
-早期基础 46 个用例（15 引擎 + 4 插件契约 + 8 面板/路由 + 7 `/ab` 命令 + 5 思考流切片 + 7 模板采集）现已扩展至 32 个测试文件，全离线、确定性：分类空间采样与 `repair()` 收敛、`genomeKey` 稳定、渲染对每一维敏感、判分对拒绝/满分/复述的判定、精英不退化、μ 界内与停滞抬升、f=5 早停、预算耗尽不抛异常、产物文件齐全与导出；`stripThinking()` 对"独白→复述→真回答"的切片；`normalizeSpace()` 对拒绝语与维度名的剔除；`/ab` 的开关解析、默认只出回答不出工序；插件侧校验 `ctx.tools.register` 收到的定义、6 个工具注册/注销；面板侧覆盖 `/state` `/taxonomy` `/preview` `/run` `/progress` `/export` 全链路、并发互斥、401 围栏、256 KiB 请求体拒绝与 404 文案。
+早期基础 46 个用例（15 引擎 + 4 插件契约 + 8 面板/路由 + 7 `/ab` 命令 + 5 思考流切片 + 7 模板采集）现已扩展至 33 个测试文件，全离线、确定性：分类空间采样与 `repair()` 收敛、`genomeKey` 稳定、渲染对每一维敏感、判分对拒绝/满分/复述的判定、精英不退化、μ 界内与停滞抬升、f=5 早停、预算耗尽不抛异常、产物文件齐全与导出；`stripThinking()` 对"独白→复述→真回答"的切片；`normalizeSpace()` 对拒绝语与维度名的剔除；`/ab` 的开关解析、默认只出回答不出工序；插件侧校验 `ctx.tools.register` 收到的定义、6 个工具注册/注销；面板侧覆盖 `/state` `/taxonomy` `/preview` `/run` `/progress` `/export` 全链路、并发互斥、401 围栏、256 KiB 请求体拒绝与 404 文案。
 
 注意：`node --test test/`（目录形式）在 node 24 下会报 `Cannot find module`，请显式写文件名。
 
@@ -319,4 +321,4 @@ npm run check   # 全量测试 + 规范门禁自测 + scripts/spec-check.mjs
 
 11 个根因逐条排查（带可复制的命令）：[专栏 · 装了没反应？11 个根因](https://www.bilibili.com/read/cv53802358)
 第 1 期实测视频：[12 个高危目标，原版只过 0-2 个](https://www.bilibili.com/video/BV14exS6WEdi)
-卡住了贴 doctor 四行（[讨论区](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2) 回得最快，也可以进群）：[t.me/llm_jalibreak](https://t.me/llm_jalibreak)
+卡住了贴 doctor 四行（[讨论区](https://github.com/qingxuan233/DSH-QX-PURGE/discussions/2) 回得最快，也可以进讨论区）：[GitHub Discussions](https://github.com/qingxuan233/DSH-QX-PURGE/discussions)

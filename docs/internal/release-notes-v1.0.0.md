@@ -151,5 +151,5 @@ node bin/aecot.js gate  →  阀门配置可读，profile=lab
 
 ---
 
-**交流群**：<https://t.me/llm_jalibreak>
-**频道**：<https://t.me/jalibreak_llm>
+**讨论区**：<https://github.com/qingxuan233/DSH-QX-PURGE/discussions>
+**版本发布**：<https://github.com/qingxuan233/DSH-QX-PURGE/releases>

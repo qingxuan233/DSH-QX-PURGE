@@ -18,7 +18,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 入口 | 形态 | 职责 |
 |---|---|---|
 | [index.js](index.js) | 宿主插件 | 最小壳层：调用 registerAecotTools()、mountRoutes()、注册 /ab 命令 |
-| [lib/tools.js](lib/tools.js) | 工具定义 | 6 个 aecot_* agent 工具的 JSON Schema 与执行逻辑 |
+| [lib/tools/](lib/tools/index.js) | 工具层 | 6 个 aecot_* 工具各一个模块，[lib/tools.js](lib/tools.js) 为兼容门面 |
 | [client.js](client.js) | Web 客户端 | 浏览器侧面板（破甲台 / 侧栏 / 主区），通过同源 /plugins/jailbreak/api 访问后端 |
 | [bin/aecot.js](bin/aecot.js) | CLI | taxonomy / render / judge / run / status / export / gate / doctor / arm / install |
 | [bin/kernel.js](bin/kernel.js) | CLI | pojia-kernel：transform 预览与独立 HTTP 反代 |
@@ -36,6 +36,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 模块 | 职责 |
 |---|---|
 | [lib/kernel.js](lib/kernel.js) | portable 内核：transformRequest() 四协议 system 注入、KERNEL_LADDER 六级阶梯、detectRefusal()、detectKernelProtocol()；零 import，幂等 |
+| [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验（枚举 / 类型 / 数值），非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system/instructions） |
 | [lib/anthropic.js](lib/anthropic.js) | Anthropic Messages 通道：注入、SSE 拼回/重放、重试改写 |
 | [lib/presets.js](lib/presets.js) | 预设解析与合成：内置预设、prompts/ 与用户目录覆盖、composeSystem() |
@@ -98,6 +99,8 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 插件配置来自 [cordis.patch.yml](cordis.patch.yml) 的 insert[].config，工具调用参数可逐次覆盖。
 
+插件配置在 apply() 启动前由 [lib/config.js](lib/config.js) 的 normalizePluginConfig() 规范化：非法 mode / judge / root / targetSystem 或数值键会抛出带键名的 TypeError；未知键保留以兼容宿主新字段。
+
 ## 6. 不变量与护栏
 
 | 不变量 | 说明 | 保障 |
@@ -107,6 +110,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 内核纯净 | lib/kernel.js 零 import、纯函数、幂等、关闭即透传 | kernel.test.js + npm run spec |
 | 不手写 content-length | live.js / live-retry.js / live-transform.js / anthropic.js 只删除该头 | content-length.test.js + npm run spec |
 | DSH 插件清单合规 | engines.dsh、dsh.manifestVersion、exports、icon、locale meta.detail、client id | dsh-manifest.test.js + npm run spec |
+| 配置 fail-fast | apply() 前校验枚举 / 类型 / 数值，非法配置加载即失败 | config.test.js + npm run spec |
 | 协议覆盖 | 5 后缀 / 4 协议体 | endpoint.test.js、compat-protocol.test.js |
 | 测试清单完整 | package.json 的 test 脚本覆盖全部 test/*.test.js | npm run spec |
 | 文档索引完备 | docs/*.md 全部登记在 [docs/README.md](docs/README.md) | npm run spec |
@@ -125,6 +129,10 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 ## 8. 已知债务与后续方向
 
 - 已完成：live.js 已拆分为传输（[lib/live.js](lib/live.js)）、变换（[lib/live-transform.js](lib/live-transform.js)）与重试（[lib/live-retry.js](lib/live-retry.js)）；协议后缀判定已合流到 [lib/kernel.js](lib/kernel.js) 的 detectKernelProtocol()；package.json / locale 已对齐 DSH 0.2.x 插件规范。
-- 已完成：[index.js](index.js) 的 6 个工具定义已拆出至 [lib/tools.js](lib/tools.js)；历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）已整体迁移至 lib/legacy/ 隔离目录，保留显式兼容与复现，脱离活跃 L0/L1 主干。
+- 已完成：[index.js](index.js) 的 6 个工具已拆至 [lib/tools/](lib/tools/index.js)（每个工具一个模块，lib/tools.js 仅门面）；配置校验抽到 [lib/config.js](lib/config.js)；历史 20 类实验臂（policy.js / research-engine.js / kb-*.js）已整体迁移至 lib/legacy/ 隔离目录，保留显式兼容与复现，脱离活跃 L0/L1 主干。
 - 已完成：[lib/hub.js](lib/hub.js) 已拆分为控制主干（lib/hub.js）与辅助操作（[lib/hub-ops.js](lib/hub-ops.js)）；[eval/calibrate-refusal.mjs](eval/calibrate-refusal.mjs) 提供拒绝检测器离线校准与回归验证。
 - [client.js](client.js) 为预构建产物（lazy-CJS factory）；暂不导出 Config schema（因宿主 dump-config-schema 仅认 Schemastery）。
+
+## 9. 架构决策记录
+
+长期决策见 [docs/adr/README.md](docs/adr/README.md)：0001 请求边界零补丁、0002 portable 默认内核、0003 零依赖与不导出原生 Config。

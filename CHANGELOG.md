@@ -5,6 +5,23 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 变更
+- 移除全部外部社群与频道链接，社区入口统一改为 GitHub Discussions / Releases；README / NOTICE 明确本项目为独立维护，并非 dsh-jailbreak 的分支或官方发布。
+
+## [3.0.0] - 2026-12-07
+
+### 新增
+- 工具层模块化：`lib/tools.js` 拆为 `lib/tools/` 目录（shared / run / render / judge / taxonomy / status / export / index），`lib/tools.js` 保留兼容门面。
+- 配置层：新增 `lib/config.js`（默认值 + `normalizePluginConfig()` 启动期校验，mode / judge / root / targetSystem 与数值键 fail-fast，未知键保留），`apply()` 接入；新增 `test/config.test.js`。
+- 治理文档：新增 `SECURITY.md`、`docs/adr/`（0001–0003）与 `docs/internal/`（运营 / 归档文档迁入，npm 包用 `files: ["!docs/internal"]` 排除）。
+
+### 变更
+- 版本 3.0.0；规范门禁升级为递归扫描 `lib/**` 依赖图，并将 `SECURITY.md` 纳入必需文件与文档卫生检查。
+- README / README.en / docs 索引与架构文档同步新结构；技术手册补充配置校验说明与测试数量。
+
+### 移除
+- 无（历史实验臂继续保留在 `lib/legacy/`）。
+
 ## [2.2.1] - 2026-12-07
 
 ### 新增

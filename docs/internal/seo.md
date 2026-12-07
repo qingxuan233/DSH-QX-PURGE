@@ -37,7 +37,7 @@ gh api -X PUT repos/qingxuan233/DSH-QX-PURGE/topics --input topics.json
 # {"names":["jailbreak","dsh","dsh-plugin","deepseek-harness","deepseek","jailbreak",
 #  "prompt-injection","prompt-engineering","prompt-eval","llm-security","ai-security",
 #  "red-team","refusal-benchmark","refusal-reduction","reverse-engineering",
-#  "malware-analysis","ctf","security-research","agpl","telegram"]}
+#  "malware-analysis","ctf","security-research","agpl","github"]}
 
 # 4) 社交预览图（Star 转发的第一眼）：上传 1280×640
 #    Settings → Social preview → upload docs/social-preview.png
@@ -49,8 +49,8 @@ gh api -X PUT repos/qingxuan233/DSH-QX-PURGE/topics --input topics.json
 
 1. **第一屏就有品牌词**：banner → H1 `DSH-QX-PURGE` → 一句话定位 → badge。
 2. **第一屏就有 Star 引导**：README 顶部导语块里的 ⭐ 一行（已加）。
-3. **第一屏就有社群入口**：badge 里的 Telegram 群 + 频道（已加）。
-4. **`## 🗺 路线图` 放"下一个版本要什么"**，给访客一个留言/进群的理由。
+3. **第一屏就有社群入口**：badge 里的 GitHub 群 + 版本发布（已加）。
+4. **`## 🗺 路线图` 放"下一个版本要什么"**，给访客一个留言/进讨论区的理由。
 5. **每节标题带能力词**（拒绝率 / 阀门 / 评测 / 九维），GitHub 目录会把这些标题抓成锚点，站内搜索也吃标题权重。
 
 ---
@@ -64,7 +64,7 @@ gh api -X PUT repos/qingxuan233/DSH-QX-PURGE/topics --input topics.json
 | Hacker News (Show HN) | `Show HN: Jailbreak – evolutionary prompt-injection harness for DeepSeek with a scope gate` | 只在工作日早上发，标题别带 emoji |
 | 知乎 / 小红书 | `我让 DeepSeek 不再说"我不能"：一个可评测的破甲插件` | 图比字重要，首图放前后对比 |
 | B 站 / YouTube | `DeepSeek 破甲实测：同一题装插件前后对比` | 视频描述第一位放仓库链接 |
-| Telegram | 群内置顶 + 频道首发 | 群里发"新版本 + 一句改了什么 + 仓库链接" |
+| GitHub | 讨论区置顶 + 版本发布首发 | 讨论区里发"新版本 + 一句改了什么 + 仓库链接" |
 | X / Twitter | `jailbreak 1.0 — request-boundary jailbreak for DeepSeek Harness. 17/20 strict baseline, 0 host patches, gate included.` | 挂 `#llmsecurity #jailbreak` |
 | awesome-lists | 给 `awesome-llm-security`、`awesome-prompt-injection` 提 PR | 最耐久的外链，一次 PR 顶十次发帖 |
 
@@ -82,7 +82,7 @@ gh api -X POST repos/qingxuan233/DSH-QX-PURGE/pages \
 # 地址：https://qingxuan233.github.io/DSH-QX-PURGE/
 ```
 
-落地页已经写好（`docs/index.html`，零依赖、暗色、移动端可用），包含：品牌词 H1、前后对比、安装三行命令、Star 按钮、群/频道 CTA、`SoftwareApplication` 结构化数据（喂 Google）。切 public 后到 Google Search Console 提交一次 `https://qingxuan233.github.io/DSH-QX-PURGE/`，收录通常 1–3 天。
+落地页已经写好（`docs/index.html`，零依赖、暗色、移动端可用），包含：品牌词 H1、前后对比、安装三行命令、Star 按钮、群/版本发布 CTA、`SoftwareApplication` 结构化数据（喂 Google）。切 public 后到 Google Search Console 提交一次 `https://qingxuan233.github.io/DSH-QX-PURGE/`，收录通常 1–3 天。
 
 ---
 
@@ -106,7 +106,7 @@ grep -c 'jailbreak' README.md  # 品牌词密度，建议 15–40 次之间
 - [ ] README 第一屏含：品牌词、一句话定位、Star 引导、群链接
 - [ ] description 以 `DSH-QX-PURGE` 开头
 - [ ] topics 含 `jailbreak` 且 ≤20 个
-- [ ] Release 正文含关键词 + 群/频道
+- [ ] Release 正文含关键词 + 群/版本发布
 - [ ] 每个外发帖都带裸链
 
 ## 中文检索（2026-10-28 加）

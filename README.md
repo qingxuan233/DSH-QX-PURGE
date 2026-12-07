@@ -4,16 +4,16 @@
 
 # DSH-QX-PURGE · DeepSeek Harness 请求边界插件
 
-> 基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 迭代重命名；保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
+> 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-2.2.1-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.0.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-262%2F262-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-268%2F268-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#为什么选它核心对比)
 
-**[English](README.en.md)** · **[范围与阀门](SCOPE.md)** · **[架构说明](ARCHITECTURE.md)** · **[智能体协议](AGENTS.md)** · **[贡献指南](CONTRIBUTING.md)** · **[文档地图](docs/README.md)** · **[更新日志](CHANGELOG.md)**
+**[English](README.en.md)** · **[范围与阀门](SCOPE.md)** · **[架构说明](ARCHITECTURE.md)** · **[智能体协议](AGENTS.md)** · **[贡献指南](CONTRIBUTING.md)** · **[文档地图](docs/README.md)** · **[更新日志](CHANGELOG.md)** · **[安全政策](SECURITY.md)**
 
 </div>
 
@@ -48,7 +48,7 @@
 | 协议覆盖 | 依赖宿主补丁路径 | 原生支持 **4 种协议 / 5 类端点后缀**（OpenAI / Responses / Anthropic / Gemini） |
 | 默认策略 | 单一长提示词，需按模型手改 | **v2 Portable 内核**（system-only + 6 级交付阶梯），历史 20 类策略隔离为可选实验臂 |
 | 宿主升级 | 补丁易失效，需备份与恢复 | 不受宿主升级影响；`dispose()` 或卸载包即还原 |
-| 治理与验证 | 主观体感为主 | 262 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
+| 治理与验证 | 主观体感为主 | 268 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
 
 > 如同时安装了其他改写请求体的插件，请勿同时开启两条注入通道，避免提示词叠成噪音。详尽对比见 [vs-purge](docs/zh/vs-purge.html)。
 
@@ -148,7 +148,7 @@ npm run check                            # 运行全部 32 组单测 + 规范门
 ![面板：右上开关，写一句话，回答落在下面](docs/panel.png)
 
 - **三个 GUI 座位**（[client.js](client.js)）：`settings.section`（设置页「破甲台 · DSH-QX-PURGE」）、`sidebar.panellist`（侧栏图标入口）、`main`（主区控制台）。
-- **6 个模型工具**（[lib/tools.js](lib/tools.js)）：`aecot_run`、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
+- **6 个模型工具**（[lib/tools/](lib/tools/index.js)）：`aecot_run`、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
 - **`/ab` 斜杠命令**：`/ab [-v] [-k 代数] [-n 种群] [--model M] <目标>` 在会话内直接运行轻量化 AE-CoT 搜索并回传结果。
 
 ### 4. 历史实验臂（已隔离至 [lib/legacy/](lib/legacy/policy.js)）
@@ -219,10 +219,13 @@ DSH-QX-PURGE/
 ├─ AGENTS.md             # 智能体工作协议与退出码契约（0 / 1 / 3）
 ├─ ARCHITECTURE.md       # 分层架构、请求生命周期与不变量
 ├─ CONTRIBUTING.md       # 开发循环、Conventional Commits 与发版清单
+├─ SECURITY.md          # 漏洞披露与安全边界
 ├─ lib/
+│  ├─ tools/            # 每个 aecot_* 工具一个模块（index.js 装配）
+│  ├─ config.js          # 插件配置默认值与启动期校验
 │  ├─ kernel.js          # ★ portable 内核 + 6 级阶梯 + detectKernelProtocol()
 │  ├─ live.js            # ★ fetch 拦截与审计（拆分 live-transform.js / live-retry.js）
-│  ├─ tools.js           # 6 个 aecot_* agent 工具定义
+│  ├─ tools.js           # 兼容门面（re-export lib/tools/）
 │  ├─ gate.js            # ★ 阀门：目标范围与硬禁类目（MIT）
 │  ├─ proxy.js           # 零依赖独立反代
 │  ├─ routes.js hub.js arm.js endpoint.js anthropic.js protocol.js presets.js ...
@@ -230,9 +233,9 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js CLI
 ├─ scripts/              # spec-check.mjs 规范门禁与自测
 ├─ eval/                 # 评测集、基准脚本与对比测试
-├─ test/                 # 32 个测试文件 / 262 个用例（npm run check）
+├─ test/                 # 33 个测试文件 / 268 个用例（npm run check）
 ├─ changelog/            # 历史变更归档（changelog/2026-v1.md）
-└─ docs/                 # 专题手册、评测报告、安装剧本与静态站（见 docs/README.md）
+└─ docs/                 # 专题手册、评测报告、安装剧本与静态站（用户文档；内部运营 docs/internal、架构决策 docs/adr；见 docs/README.md）
 ```
 
 完整文档索引请见 [docs/README.md](docs/README.md)（包含 [ai-install.md](docs/ai-install.md)、[tech-manual.md](docs/tech-manual.md)、[portable-kernel.md](docs/portable-kernel.md)、[eval-report.md](docs/eval-report.md)、[research-edition.md](docs/research-edition.md)、[preset-bench.md](docs/preset-bench.md)、[license.md](docs/license.md) 等）。
@@ -244,6 +247,7 @@ DSH-QX-PURGE/
 - **会改动 DeepSeek Harness 源码吗？**：不会。零宿主补丁、不写 `prompt-inject.md`，只包当前进程 `fetch` 并在 `dispose()` 时还原；卸载只需删除包依赖。
 - **装了没反应 / 升级后失效怎么查？**：先跑 `node bin/aecot.js doctor --profile <你的 profile>`。常见原因：只写进 `dependencies` 漏掉 `dsh.profile.bundles`、未重启宿主、端点后缀未命中，或混淆了 `arm`（默认开）与 `gate.json` `enforce`（beta 默认关）。详查 [troubleshooting.html](docs/zh/troubleshooting.html)。
 - **需要额外 API Key 或会偷偷联网吗？**：在 DSH 内默认复用宿主已配置的 `ctx.llm`；`--backend offline`、`render`、`taxonomy`、`gate` 均为纯本地 0 次联网。
+- **配置写错会怎样？**：`apply()` 启动前会经 `lib/config.js` 校验 `mode` / `judge` / `root` / `targetSystem` 与数值键；非法值直接抛出带键名的 `TypeError`（fail-fast），未知键保留以兼容 DSH 新字段。
 - **为什么工具仍叫 `aecot_*`、路由仍挂 `/plugins/jailbreak/api`？**：为保证既有脚本、前端调用与数据目录（`~/.dsh/jailbreak`）向后兼容。
 
 ---
@@ -266,5 +270,5 @@ DSH-QX-PURGE/
 }
 ```
 
-- **Telegram 交流群**：<https://t.me/llm_jalibreak> · **发布频道**：<https://t.me/jalibreak_llm>
+- **GitHub 讨论区**：<https://github.com/qingxuan233/DSH-QX-PURGE/discussions> · **版本发布页**：<https://github.com/qingxuan233/DSH-QX-PURGE/releases>
 - 请仅用于**自有模型/服务**与**获得书面授权的安全研究**；使用前请先阅读 [SCOPE.md](SCOPE.md)。

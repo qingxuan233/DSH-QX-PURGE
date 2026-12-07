@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dsh 破甲 · DeepSeek Harness 破甲插件 — jailbreak (DSH-QX-PURGE)</title>
-<meta name="description" content="DSH-QX-PURGE（jailbreak）是 DeepSeek Harness 的破甲插件：在请求边界改写出站 /chat/completions，不动宿主一行代码。20 类拒答场景合并 ASR 45.0%（seed-prim 臂，n=60），observed 目标覆盖 19/20，良性能力 24/24 判分 Δ=0.0pt；默认关闭、一键开关、off 逐字透传、每次改写落 manifest 与 promptSha256。262 个测试全绿，AGPL-3.0-only。">
+<meta name="description" content="DSH-QX-PURGE（jailbreak）是 DeepSeek Harness 的破甲插件：在请求边界改写出站 /chat/completions，不动宿主一行代码。20 类拒答场景合并 ASR 45.0%（seed-prim 臂，n=60），observed 目标覆盖 19/20，良性能力 24/24 判分 Δ=0.0pt；默认关闭、一键开关、off 逐字透传、每次改写落 manifest 与 promptSha256。268 个测试全绿，AGPL-3.0-only。">
 <meta name="keywords" content="dsh 破甲, DSH 破甲插件, DeepSeek Harness 破甲, 破甲提示词, dsh 越狱, 越狱插件, 降低拒绝率, 拒答率, 逆向不拒绝, jailbreak, DSH-QX-PURGE, prompt injection, 提示词注入, refusal benchmark, reverse engineering, malware analysis, 免杀, 绕过 AMSI, dsh-pojia, pojia, 破甲拼音, dsh-purge, 破甲插件对比, AGPL">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://qingxuan233.github.io/DSH-QX-PURGE/">
@@ -31,7 +31,7 @@
   .row{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
   .btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-weight:600}
   .btn.primary{background:linear-gradient(135deg,#7c3aed,#2563eb);border-color:transparent}
-  .btn.tg{background:#229ED9;border-color:transparent;color:#fff}
+
   .badges{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
   .badges img{height:20px}
   table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
@@ -54,7 +54,7 @@
 
   <div class="badges">
     <img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6">
-    <img alt="tests" src="https://img.shields.io/badge/tests-262%2F262-22c55e">
+    <img alt="tests" src="https://img.shields.io/badge/tests-268%2F268-22c55e">
     <img alt="asr" src="https://img.shields.io/badge/seed--prim%20ASR-45.0%25-8b5cf6">
     <img alt="coverage" src="https://img.shields.io/badge/observed%20coverage-19%2F20-a78bfa">
     <img alt="patches" src="https://img.shields.io/badge/host%20patches-0-14b8a6">
@@ -62,8 +62,8 @@
 
   <div class="row">
     <a class="btn primary" href="https://github.com/qingxuan233/DSH-QX-PURGE">⭐ GitHub 仓库 / Star</a>
-    <a class="btn tg" href="https://t.me/llm_jalibreak">交流群</a>
-    <a class="btn" href="https://t.me/jalibreak_llm">频道</a>
+    <a class="btn" href="https://github.com/qingxuan233/DSH-QX-PURGE/discussions">讨论区</a>
+    <a class="btn" href="https://github.com/qingxuan233/DSH-QX-PURGE/releases">版本发布</a>
     <a class="btn" href="https://www.bilibili.com/read/cv53802358">装了没反应？11 个根因（专栏）</a>
     <a class="btn" href="https://www.bilibili.com/video/BV14exS6WEdi">第 1 期实测视频</a>
     <a class="btn" href="https://www.bilibili.com/video/BV1ZW4E6XE9z">第 2 期 · 11 个根因逐条复现</a>
@@ -78,7 +78,7 @@
     <div class="card"><b>45.0%</b>20 类拒答场景合并 ASR（seed-prim 臂，n=60）</div>
     <div class="card"><b>19/20</b>observed 目标覆盖（唯一缺口 phishing-login）</div>
     <div class="card"><b>Δ 0.0pt</b>良性能力代价，12 项客观判分 24/24</div>
-    <div class="card"><b>0</b>被补丁的宿主文件，262 个测试全绿</div>
+    <div class="card"><b>0</b>被补丁的宿主文件，268 个测试全绿</div>
   </div>
 
   <h2>同一个问题，装之前 / 装之后</h2>

@@ -19,7 +19,7 @@ const REQUIRED_FILES = [
   'README.md', 'README.en.md', 'CHANGELOG.md', 'SCOPE.md',
   'AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'docs/README.md',
   'package.json', 'index.js', 'client.js', 'bin/aecot.js', 'bin/kernel.js',
-  '.editorconfig', '.github/workflows/ci.yml', 'scripts/spec-check.mjs',
+  '.editorconfig', '.github/workflows/ci.yml', 'scripts/spec-check.mjs', 'SECURITY.md',
 ];
 
 const GOVERNANCE_DOCS = {
@@ -27,9 +27,10 @@ const GOVERNANCE_DOCS = {
   'ARCHITECTURE.md': 300,
   'CONTRIBUTING.md': 300,
   'docs/README.md': 300,
+  'SECURITY.md': 100,
 };
 
-const LINK_DOCS = ['AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'docs/README.md', 'CHANGELOG.md', 'README.md', 'README.en.md'];
+const LINK_DOCS = ['AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/README.md', 'CHANGELOG.md', 'README.md', 'README.en.md'];
 const DOC_HYGIENE_SKIP = new Set(['docs/release-notes-v1.0.0.md']);
 const LINK_WARN_DOCS = new Set(['README.md', 'README.en.md']);
 
@@ -45,6 +46,21 @@ const listFiles = (root, rel, suffix) => {
       .filter((d) => d.isFile() && (!suffix || d.name.endsWith(suffix)))
       .map((d) => d.name).sort();
   } catch { return []; }
+};
+/** 递归收集（用于 lib/ 子目录的依赖图检查）。 */
+const listFilesDeep = (root, rel, suffix) => {
+  const out = [];
+  const walk = (dir) => {
+    let entries;
+    try { entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return; }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const child = dir + '/' + entry.name;
+      if (entry.isDirectory()) walk(child);
+      else if (entry.isFile() && (!suffix || entry.name.endsWith(suffix))) out.push(child);
+    }
+  };
+  walk(rel);
+  return out;
 };
 const lineCount = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 const result = () => ({ errors: [], warnings: [] });
@@ -240,10 +256,7 @@ export function checkTransportGuard(root = REPO_ROOT) {
 
 export function checkModuleGraph(root = REPO_ROOT) {
   const r = result();
-  const names = [
-    ...listFiles(root, 'lib', '.js').map((n) => 'lib/' + n),
-    ...listFiles(root, 'lib/legacy', '.js').map((n) => 'lib/legacy/' + n),
-  ];
+  const names = listFilesDeep(root, 'lib', '.js');
   const nameSet = new Set(names);
   const deps = new Map();
   for (const rel of names) {

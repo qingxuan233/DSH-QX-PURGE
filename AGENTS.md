@@ -18,7 +18,7 @@
 
 | 命令 | 作用 | 通过条件 |
 |---|---|---|
-| npm test | 32 个测试文件 / 262 个用例（node:test） | exit 0 且 0 fail |
+| npm test | 33 个测试文件 / 268 个用例（node:test） | exit 0 且 0 fail |
 | npm run spec:test | 规范门禁自测 | exit 0 |
 | npm run spec | 规范门禁 scripts/spec-check.mjs（版本/文档/链接/不变量） | exit 0；1=有错误；3=跳过未验证 |
 | npm run check | 上面三项串联，提交前必须全绿 | exit 0 |
@@ -34,6 +34,7 @@
 - 内核纯净：[lib/kernel.js](lib/kernel.js) 保持零 import 的纯函数；transformRequest() 幂等，关闭时逐字透传。
 - 传输边界：lib/live*.js 与 [lib/anthropic.js](lib/anthropic.js) 禁止手写 content-length，交给 fetch 计算；dispose() 必须还原挂载前的 fetch。
 - DSH 插件规范：package.json 须满足 dsh.manifestVersion=1、engines.dsh、exports（含 ./package.json 与 ./cordis.patch.yml）、icon 与 locale meta。
+- 配置 fail-fast：[lib/config.js](lib/config.js) 的 normalizePluginConfig() 在 apply() 前校验枚举 / 类型 / 数值；非法配置抛带键名的 TypeError，未知键保留。
 - 运行环境：Node >= 20、ESM、UTF-8、LF、2 空格缩进（见 .editorconfig）。
 - 测试不可弱化：不为通过改动而放宽断言、阈值或跳过用例；修 bug 先改实现再复跑。
 - 版本同步：package.json 为唯一版本事实源，README.md / README.en.md 徽章、CITATION.cff、CHANGELOG.md 最新发布标题必须一致（由 npm run spec 检查）。
@@ -59,13 +60,14 @@
 
 - 活跃规范文档（本文件、[ARCHITECTURE.md](ARCHITECTURE.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[docs/README.md](docs/README.md)）不超过 300 行，本文件不超过 200 行。
 - 只用相对链接；禁止本机绝对路径、密钥与装饰性 emoji。README 的营销区不受 emoji 限制。
+- 运营 / 归档文档放 docs/internal/，架构决策放 docs/adr/ 并在各自 README 登记；顶层文档必须登记到 [docs/README.md](docs/README.md)。
 - 术语口径：请求边界（request boundary）、内核（kernel）、阀门（gate）、实验臂（arm）、协议适配（protocol adapter）以 ARCHITECTURE 的定义为准。
 - 版本号只写事实源（package.json），其它文档引用同一版本。
 
 ## 7. 机器可读摘要
 
 ```yaml
-spec_version: 1
+spec_version: 2
 entrypoints: [index.js, client.js, bin/aecot.js, bin/kernel.js]
 commands:
   test: npm test
@@ -73,7 +75,7 @@ commands:
   check: npm run check
 exit_codes: {0: pass, 1: fail, 3: unverified}
 limits: {agents_lines: 200, spec_doc_lines: 300}
-invariants: [zero-runtime-deps, no-host-patch, pure-kernel, no-manual-content-length, dsh-plugin-spec]
+invariants: [zero-runtime-deps, no-host-patch, pure-kernel, no-manual-content-length, config-fail-fast, dsh-plugin-spec]
 forbidden: [new-dependencies, host-patching, weakening-tests, secrets-in-repo]
 ```
 

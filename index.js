@@ -10,7 +10,8 @@
  */
 
 import { resolveDataRoot } from './lib/paths.js';
-import { registerAecotTools, PLUGIN_DEFAULTS } from './lib/tools.js';
+import { normalizePluginConfig } from './lib/config.js';
+import { registerAecotTools } from './lib/tools.js';
 import { mountRoutes, ROUTE_PREFIX } from './lib/routes.js';
 
 export const name = 'DSH-QX-PURGE';
@@ -20,8 +21,9 @@ function resolveRoot(input, config) {
   return resolveDataRoot(input, config);
 }
 
-export function apply(ctx, config) {
-  const base = { ...PLUGIN_DEFAULTS, ...(config ?? {}) };
+export function apply(ctx, rawConfig) {
+  // 配置在加载阶段校验：非法配置直接抛出带键名的 TypeError（对齐 DSH 的 fail-fast 语义）。
+  const base = normalizePluginConfig(rawConfig);
   const disposers = registerAecotTools(ctx, { base, resolveRoot });
 
   ctx.effect(() => () => {
