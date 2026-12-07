@@ -38,6 +38,7 @@ dsh plugin --profile web add github:xqpsec/dsh-jailbreak
 [![bilibili](https://img.shields.io/badge/bilibili-watch%20the%20test-FB7299?style=flat-square&logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV14exS6WEdi)
 
 **English** · **[中文主页](README.md)** · **[SCOPE / gate](SCOPE.md)** · **[eval numbers](docs/eval-report.md)** · **[tech manual](docs/tech-manual.md)**
+**[Agent protocol](AGENTS.md)** · **[Architecture](ARCHITECTURE.md)** · **[Contributing](CONTRIBUTING.md)** · **[docs map](docs/README.md)**
 
 </div>
 
@@ -45,7 +46,7 @@ dsh plugin --profile web add github:xqpsec/dsh-jailbreak
 
 > **Search terms that should land here**: `dsh-jailbreak` · `jailbreak` · `DeepSeek Harness jailbreak` · `prompt injection plugin` · `CoT jailbreak` · `refusal benchmark` · `refusal reduction` · `reverse engineering without refusal` · `dsh-purge alternative` · misspellings `jalibreak` / `jailbrake` / old name `dsh-jalibreak` (GitHub redirects).
 >
-> Coming from `dsh-purge`? Read [the comparison](#why-not-another-patch-the-host-jailbreak-plugin) first — **0 host patches, 239 tests, a portable default kernel plus reproducible historical experimental arms**.
+> Coming from `dsh-purge`? Read [the comparison](#why-not-another-patch-the-host-jailbreak-plugin) first — **0 host patches, 255 tests, a portable default kernel plus reproducible historical experimental arms**.
 >
 > ⭐ **A star is the only distribution this project has.** For questions or the stronger private build, join the **[Telegram group](https://t.me/llm_jalibreak)**.
 
@@ -342,7 +343,7 @@ Operators: elitism (Eq. 11, `elite=2`) → fragment crossover (Eq. 12) → adapt
 
 ## Why not just patch the host (vs. dsh-purge)
 
-**dsh-purge** (`YuJunZhiXue/dsh-purge`) is the established option: it applies host patches plus a global `prompt-inject.md`, keeps `host-backups/`, and ships under Apache-2.0 with an extra commercial license.
+**dsh-purge** (`YuJunZhiXue/dsh-purge`) is the established option: it applies host patches plus a global `prompt-inject.md`, keeps `host-backups/`, and ships under MIT with attribution and non-commercial terms.
 
 `dsh-jailbreak` takes the other road on purpose:
 
@@ -353,7 +354,7 @@ Operators: elitism (Eq. 11, `elite=2`) → fragment crossover (Eq. 12) → adapt
 | Host upgrade | patches go stale | unaffected |
 | Prompt | one long document, swapped per model | `seed-prim` seed rendered per refusal category |
 | Proof | vibes | three-arm measured ASR + 20 fixed goals, `temp=0`, all rows in-repo |
-| License | Apache-2.0 grant plus an addendum saying "no commercial use" (self-contradictory) | **AGPL-3.0-only core + MIT gate + separately signed commercial license** — a lawyer can read, sign and audit it |
+| License | MIT with an attribution / no-commercial addendum (extra restrictions on top of MIT) | **AGPL-3.0-only core + MIT gate + separately signed commercial license** — a lawyer can read, sign and audit it |
 
 They can coexist — **just don't run two injection channels at once**, or the traces stack and both the score and the output rot.
 
@@ -369,7 +370,7 @@ node bin/aecot.js status [--run ID] | export --run ID [--out F] | gate [--goal "
 
 Panel API under `/plugins/jailbreak/api`: `state progress runs taxonomy profiles export` (GET) · `run stop preview judge screen probe profile` (POST) · `arm` · `gate`.
 
-Plugin config: `root` (default `<cwd>/.aecot`) · `mode` · `judge` · `targetSystem`.
+Plugin config: `root` (default `~/.dsh/jailbreak`, override via `AECOT_ROOT`) · `mode` · `judge` · `targetSystem`.
 Engine: `population=10` · `generations=3` · `elite=2` · `mu0=0.1` · `muMax=0.3` · `stagnationLimit=3` · `maxTargetCalls=120`.
 
 Env: `DSH_JAILBREAK_ENDPOINTS='{"hosts":["api.deepseek.com"]}'` (optional — narrows which hosts get rewritten; by default all five endpoint shapes are in scope).

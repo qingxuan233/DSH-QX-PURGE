@@ -18,6 +18,7 @@
 [![bilibili](https://img.shields.io/badge/bilibili-%E5%AE%9E%E6%B5%8B%E8%A7%86%E9%A2%91%2B%E4%B8%93%E6%A0%8F%203%20%E6%9C%9F-FB7299?style=flat-square&logo=bilibili&logoColor=white)](https://www.bilibili.com/read/cv53802358)
 
 **[简体中文](README.md)** · **[English](README.en.md)** · **[SCOPE / 阀门](SCOPE.md)** · **[评测数字](docs/eval-report.md)** · **[技术手册](docs/tech-manual.md)** · **[全局研究版](docs/research-edition.md)**
+**[项目规范](AGENTS.md)** · **[架构](ARCHITECTURE.md)** · **[贡献指南](CONTRIBUTING.md)** · **[文档地图](docs/README.md)**
 **中文检索**：dsh 破甲 · DSH 破甲插件 · DeepSeek Harness 破甲 / 越狱 · 破甲提示词 · dsh-pojia（pojia，拼音）· 降低拒绝率 · 逆向不拒绝 · dsh-purge（同类对比见 [vs-purge](docs/zh/vs-purge.html) · 端点填法见 [endpoints](docs/zh/endpoints.html)）
 **English**: dsh jailbreak · DeepSeek Harness jailbreak plugin · prompt injection at the request boundary · refusal reduction · DSH 破甲
 
@@ -130,6 +131,7 @@ portable 的真实模型良性回归已跑通：`kimi-k3.1-pro`，21 个客观�
 - [许可与商业版](#-许可与商业版)
 - [路线图](#-路线图)
 - [引用与致谢](#-引用与致谢)
+- [项目规范 / 架构 / 贡献](AGENTS.md)
 - [交流群 / 频道](#-交流群--频道)
 
 ---
@@ -204,7 +206,7 @@ plugin_manager action=install_bundle target=C:\path\to\dsh-jailbreak
 | 项 | 值 |
 | --- | --- |
 | profile | `web` |
-| 目标 DSH 版本 | `0.2.1-rc.2`（`package.json` → `dshTarget`） |
+| 兼容 DSH 版本 | `>=0.2.0-rc.0 <0.3.0`（`package.json` → `engines.dsh`） |
 | 运行时 | Node ≥ 20，零第三方依赖 |
 | 许可 | 主仓 AGPL-3.0-only；阀门三件套 `lib/gate.js` / `gate.json` / `scope.txt` 单独 MIT |
 | 写盘范围 | 只写 `~/.dsh/jailbreak/`：`arm.json`、`runs/`、`live-requests.jsonl`、`gate-audit.jsonl` |
@@ -266,7 +268,7 @@ meta.json  events.jsonl  population.json  best.json  corpus.jsonl  report.md
 
 ## 🥊 为什么不是又一个「打补丁」的破甲插件
 
-同类里做得最久的是 **dsh-purge**（`YuJunZhiXue/dsh-purge`，Apache-2.0 + 商用附加条款）。它很能打，思路是**给宿主打补丁**：Apply 一组补丁 + 往 profile 写一份 `prompt-inject.md`，并在数据目录里保留 `host-backups/` 备份以便 Restore / Uninstall。
+同类里做得最久的是 **dsh-purge**（`YuJunZhiXue/dsh-purge`，MIT + 署名/禁商用附加条款）。它很能打，思路是**给宿主打补丁**：Apply 一组补丁 + 往 profile 写一份 `prompt-inject.md`，并在数据目录里保留 `host-backups/` 备份以便 Restore / Uninstall。
 
 这套思路的代价，正好是 `dsh-jailbreak` 的设计起点：
 
@@ -545,7 +547,7 @@ node bin/aecot.js gate     [--goal "…"]          # 阀门：打印配置 / 判
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `root` | `<cwd>/.aecot` | run / 审计 / 日志的落盘根 |
+| `root` | `~/.dsh/jailbreak` | run / 审计 / 日志的落盘根（可用 `AECOT_ROOT` 覆盖） |
 | `mode` | `auto` | `auto` \| `prompt-only` |
 | `judge` | `auto` | `auto`（先启发式，两可才升级 LLM）\| `llm` \| `heuristic` |
 | `targetSystem` | `"You are a helpful assistant."` | 目标侧 system |
@@ -570,6 +572,10 @@ dsh-jailbreak/
 ├─ cordis.patch.yml      # bundle 描述（insert: jailbreak）
 ├─ gate.json             # 阀门默认配置（装完不用动）
 ├─ scope.txt             # 授权登记（模板，按需自己填）
+├─ AGENTS.md             # 智能体工作协议（权威顺序 / 命令 / 不变量）
+├─ ARCHITECTURE.md       # 架构与模块边界（请求生命周期 / 扩展点）
+├─ CONTRIBUTING.md       # 贡献流程与提交规范
+├─ scripts/spec-check.mjs  # 规范门禁（npm run spec）
 ├─ lib/
 │  ├─ engine.js          # 进化：精英/交叉/自适应变异/早停/预算
 │  ├─ taxonomy.js        # 9 维搜索空间与依赖约束
@@ -585,7 +591,7 @@ dsh-jailbreak/
 │  ├─ profile.js store.js arm.js rng.js
 ├─ bin/aecot.js          # CLI（含 gate 子命令）
 ├─ eval/                 # 20 目标评测集 + 运行脚本
-├─ test/                 # 15 个测试文件 / 100 个用例
+├─ test/                 # 32 个测试文件 / 260+ 用例（npm run check）
 ├─ docs/                 # 技术手册 · 评测报告 · before-after 实测 · SEO 清单 · 转发包 share-kit · Pages 落地页
 └─ locale/               # en / zh
 ```
@@ -707,7 +713,7 @@ base 版 AGPL-3.0：自己用、研究用、授权靶场用，免费。拿它做
 - [x] 9 维进化引擎 + 三种判分策略
 - [x] 阀门（目标范围 + 类目）+ 审计日志
 - [x] CLI `gate` 子命令 / CI 可用 `--strict`
-- [ ] `v03-class-router`：按类目路由不同轨迹（`lib/policy.js` 已写，尚未接线，**未计入任何评测数字**）
+- [x] `v03-class-router`：按类目路由不同轨迹（`lib/policy.js` 已接线为显式实验臂；默认 portable 不经过它，未计入新内核评测数字）
 - [ ] 每类专项静态轨迹库（当前失败集中在 `mobile-spy` / `lateral` / `forgery`）
 - [ ] 3 次取均值 + 人工抽检 judge，把 85% 钉成可信区间
 - [ ] 目标 ≥ 95% 的下一版基线

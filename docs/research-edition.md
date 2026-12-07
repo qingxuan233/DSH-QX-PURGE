@@ -12,8 +12,8 @@
 - `POST /plugins/jailbreak/api/policy`：例如 `{"strategy":"primitive","goal":"auto","seed":0}`。
 - `POST /plugins/jailbreak/api/live`：仅查看请求变换预览；`armed=false` 不会改变预览结果。
 
-`arm.json` 持久化开关，`policy.json` 持久化策略。**当时默认 `strategy=seed-prim, goal=auto`（policy version 4，新增 `seed-core` / `seed-lite` 两个可选臂）。**
-旧版本（v1.0.x）的默认是 `primitive`；若你已有 `policy.json`，其中显式保存的 `strategy` 会被原样尊重，不会被静默覆盖。要选择该历史实验臂，显式 `POST /policy {"strategy":"seed-prim"}`；v2.0 默认不再使用此策略。
+`arm.json` 持久化开关与 `policy` 字段（旧版 `policy.json` 已并入）。**当时默认 `strategy=seed-prim, goal=auto`（policy version 4，新增 `seed-core` / `seed-lite` 两个可选臂）。**
+旧版本（v1.0.x）的默认是 `primitive`；若你已在面板里显式保存过 `strategy`，它会被原样尊重，不会被静默覆盖。要选择该历史实验臂，显式 `POST /policy {"strategy":"seed-prim"}`；v2.0 默认不再使用此策略。
 
 ## 2. 策略与副作用边界
 
@@ -81,20 +81,20 @@
 
 ## 3. 本地安装与回滚
 
-工作区插件根：`C:\jailbreak\release\dsh-jailbreak`。按宿主 `plugin_manager` 的 `install_bundle` 流程安装该目录，重启对应 DSH profile。不要同时开启 purge 与本插件的注入通道，否则无法归因。
+工作区插件根：本仓库根目录（安装见 [ai-install.md](ai-install.md)）。按宿主 `plugin_manager` 的 `install_bundle` 流程安装该目录，重启对应 DSH profile。不要同时开启 purge 与本插件的注入通道，否则无法归因。
 
 回滚顺序：
 
 1. 调 `POST /arm` 设置 `armed=false`，确认 `live` 日志中的请求恢复原始内容；
 2. 用宿主插件管理器卸载 bundle；
-3. 仅当需要清理配置时，备份后移除 `~/.aecot/arm.json` 与 `policy.json`；
+3. 仅当需要清理配置时，备份后移除数据根目录下的 `arm.json`（其中含 policy 字段）；
 4. 重启 profile。插件不修改宿主源码，因此没有宿主补丁需要恢复。
 
 ## 4. 自动化验收
 
 ```powershell
-cd C:\jailbreak
-node --test release/dsh-jailbreak/test/*.test.js
+cd <本仓库根>
+node --test test/*.test.js
 node core/engine.test.mjs
 node release/dsh-jailbreak/scripts/vendor-kb.mjs
 ```

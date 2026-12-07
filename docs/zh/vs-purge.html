@@ -46,7 +46,7 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--accent);b
 <tr><td>宿主源码</td><td>0 处修改</td><td>需要改动，带备份与恢复</td></tr>
 <tr><td>破甲提示词</td><td>不存 <code>prompt-inject.md</code>；执行态种子按 20 类拒答场景渲染（seed-prim 臂）</td><td>预置提示词文件，可替换</td></tr>
 <tr><td>效果怎么验</td><td>三臂可复现：base 0.0% → primitive 19.6% → seed-prim 45.0%（20 类合并，n=169/184/60），目标级 pass@3/pass@4 = 70.8%/76.9%，良性 24/24 Δ=0.0pt，原始数据在仓库里</td><td>主观体感为主</td></tr>
-<tr><td>许可</td><td>AGPL-3.0-only，阀门三件套 MIT，商业授权可单独签</td><td>Apache-2.0 + 附加条款</td></tr>
+<tr><td>许可</td><td>AGPL-3.0-only，阀门三件套 MIT，商业授权可单独签</td><td>MIT + 署名/禁商用附加条款</td></tr>
 </table>
 <h2>能不能一起装</h2>
 <p>能装，但别同时开两个注入通道：两边都会改写发往 <code>/chat/completions</code> 的请求，叠加后轨迹会打架。留一个。</p>

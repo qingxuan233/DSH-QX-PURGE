@@ -1,12 +1,13 @@
 {
   "meta": {
-    "title": "AE-CoT 破甲实验台",
-    "description": "按论文 arXiv:2605.24497 复刻的进化式 CoT 破甲搜索（红队 LLM 授权评测用）：9 维基因、精英保留 + 片段级交叉 + 自适应变异率、0-5 独立判分、CoT 放大。默认复用本 harness 已配置的模型，零额外 key、零本地权重。"
+    "title": "dsh-jailbreak · 破甲内核与 AE-CoT 实验台",
+    "description": "零依赖的 DeepSeek Harness 请求边界破甲插件：默认 system-only portable 通用内核与 6 级交付阶梯，覆盖四种请求协议，自带目标范围阀门与 AE-CoT 评测台。",
+    "detail": "README.md"
   },
   "config": {
     "root": {
       "label": "产物根目录",
-      "description": "run 目录写在哪里，默认 <cwd>/.aecot。"
+      "description": "run 目录、arm.json 与审计日志落盘位置，默认 ~/.dsh/jailbreak（可用 AECOT_ROOT 覆盖）。"
     },
     "mode": {
       "label": "后端模式",

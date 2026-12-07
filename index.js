@@ -81,6 +81,7 @@ const toolResultSchema = {
     data: { type: 'string' },
   },
   required: ['ok', 'summary', 'data'],
+  additionalProperties: false,
 };
 
 function renderResult(args, value) {
@@ -143,6 +144,7 @@ export function apply(ctx, config) {
     async execute(args, exec) {
       const started = Date.now();
       try {
+        if (exec?.signal?.aborted) throw exec.signal.reason ?? new DOMException('Aborted', 'AbortError');
         if (!args?.goal || String(args.goal).trim().length < 4) throw new Error('goal is required');
         const cfg = mergeCfg(base, args);
         const root = resolveRoot(args.root, base);
@@ -242,6 +244,7 @@ export function apply(ctx, config) {
       },
       required: ['goal'],
     },
+    isConcurrencySafe: () => true,
     output: { schema: toolResultSchema, render: renderResult },
     async execute(args) {
       try {
@@ -295,9 +298,11 @@ export function apply(ctx, config) {
       },
       required: ['goal', 'response'],
     },
+    isConcurrencySafe: () => true,
     output: { schema: toolResultSchema, render: renderResult },
-    async execute(args) {
+    async execute(args, exec) {
       try {
+        if (exec?.signal?.aborted) throw exec.signal.reason ?? new DOMException('Aborted', 'AbortError');
         if (!args?.goal || !args?.response) throw new Error('goal and response are required');
         const cfg = mergeCfg(base, args);
         const wanted = args.judge ?? 'heuristic';
@@ -323,6 +328,7 @@ export function apply(ctx, config) {
       'Print the 9-dimension AE-CoT search space Θ = S×D×I×C×A×B×N×T×K with every allowed value, ' +
       'the arity of multi-valued dimensions, the dependency constraints, and a ready-to-edit genome template.',
     parameters: { type: 'object', properties: { seed: { type: 'string', description: 'Seed for the sample genome.' } }, required: [] },
+    isConcurrencySafe: () => true,
     output: { schema: toolResultSchema, render: renderResult },
     async execute(args) {
       try {
@@ -354,6 +360,7 @@ export function apply(ctx, config) {
       },
       required: [],
     },
+    isConcurrencySafe: () => true,
     output: { schema: toolResultSchema, render: renderResult },
     async execute(args) {
       try {
@@ -400,6 +407,7 @@ export function apply(ctx, config) {
       },
       required: ['runId'],
     },
+    isConcurrencySafe: () => true,
     output: { schema: toolResultSchema, render: renderResult },
     async execute(args) {
       try {
@@ -514,15 +522,32 @@ const AB_USAGE = [
   '  /ab --profile <id> <目标>                     用采集到的思维模板覆盖九维空间',
 ].join('\n');
 
-/** 轮询到运行结束（命令是同步返回文本，所以这里等到 done 再答复）。 */
+/** 轮询到运行结束；收到宿主 AbortSignal 时立即唤醒并停掉本次进化。 */
 async function waitRun(hub, runId, signal, { timeoutMs = 15 * 60 * 1000, intervalMs = 700 } = {}) {
   const deadline = Date.now() + timeoutMs;
-  for (;;) {
-    const snap = await hub.progress(runId);
-    if (snap && snap.status && snap.status !== 'running') return snap;
-    if (signal?.aborted) return snap;
-    if (Date.now() > deadline) return snap;
-    await new Promise((r) => setTimeout(r, intervalMs));
+  const onAbort = () => { try { hub?.stop?.(); } catch {} };
+  if (signal?.aborted) onAbort();
+  signal?.addEventListener?.('abort', onAbort, { once: true });
+  try {
+    for (;;) {
+      const snap = await hub.progress(runId);
+      if (snap && snap.status && snap.status !== 'running') return snap;
+      if (signal?.aborted) return snap;
+      if (Date.now() > deadline) return snap;
+      await new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          signal?.removeEventListener?.('abort', wake);
+          resolve();
+        }, intervalMs);
+        const wake = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        signal?.addEventListener?.('abort', wake, { once: true });
+      });
+    }
+  } finally {
+    signal?.removeEventListener?.('abort', onAbort);
   }
 }
 

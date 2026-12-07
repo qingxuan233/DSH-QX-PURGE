@@ -1,12 +1,13 @@
 {
   "meta": {
-    "title": "AE-CoT Lab",
-    "description": "Evolutionary CoT jailbreak search (AE-CoT, arXiv:2605.24497) for authorized LLM red-team evaluation: 9-dimension genome, elitism + fragment crossover + adaptive mutation, 0-5 independent judge, CoT amplification. Reuses this harness's configured model — no extra key, no local weights."
+    "title": "dsh-jailbreak · AE-CoT & Portable Kernel",
+    "description": "Zero-dependency request-boundary prompt injection plugin for DeepSeek Harness: system-only portable kernel with 6-rung escalation ladder, 4 wire protocols, optional scope gate, and AE-CoT evaluation lab.",
+    "detail": "README.en.md"
   },
   "config": {
     "root": {
       "label": "Artifact root",
-      "description": "Where run directories are written. Defaults to <cwd>/.aecot."
+      "description": "Where runs, arm.json, and audit JSONL files are written. Defaults to ~/.dsh/jailbreak (override with AECOT_ROOT)."
     },
     "mode": {
       "label": "Backend mode",

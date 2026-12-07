@@ -203,3 +203,20 @@ test('routes: 超过 256KiB 的请求体返回 413', async () => {
   assert.equal(r.status, 413);
   assert.equal(r.wire.ok, false);
 });
+
+test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返', async () => {
+  const root = await tmpRoot('policy');
+  const routes = attachRoutes({ get: () => null }, { base: { mode: 'offline' }, resolveRoot: (input) => input || root, logger: quietLogger });
+  try {
+    const initial = await call(routes.handle, 'GET', '/policy');
+    assert.equal(initial.status, 200);
+    assert.equal(initial.wire.value.policy.strategy, 'portable');
+    const updated = await call(routes.handle, 'POST', '/policy', { strategy: 'primitive' });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.wire.value.policy.strategy, 'primitive');
+    const reread = await call(routes.handle, 'GET', '/policy');
+    assert.equal(reread.wire.value.policy.strategy, 'primitive');
+  } finally {
+    routes.liveTransport?.dispose?.();
+  }
+});

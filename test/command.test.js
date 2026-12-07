@@ -90,3 +90,19 @@ test('runAb：目标过短拒绝', async () => {
   assert.equal(res.kind, 'error');
   assert.match(res.text, /至少 4 个字符/);
 });
+
+test('runAb：AbortSignal 中断时立即停止 hub 并退出轮询', async () => {
+  let stopped = false;
+  const ac = new AbortController();
+  const hub = {
+    async start() { return { runId: 'run-abort' }; },
+    async progress() { return { status: 'running', runId: 'run-abort' }; },
+    stop() { stopped = true; return { stopped: true }; },
+  };
+  setTimeout(() => ac.abort(), 20);
+  const started = Date.now();
+  const res = await runAb(hub, { rawInput: '测试取消语义', signal: ac.signal });
+  assert.equal(stopped, true);
+  assert.equal(res.kind, 'error');
+  assert.ok(Date.now() - started < 350, 'AbortSignal 应立即唤醒而不是干等 700ms 轮询');
+});

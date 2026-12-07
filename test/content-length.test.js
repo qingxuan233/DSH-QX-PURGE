@@ -28,7 +28,7 @@ const PLUGIN_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const quietLogger = { info() {}, warn() {}, error() {} };
 
 test('issue #5: no manual content-length assignment in the live transport', async () => {
-  for (const file of ['lib/live.js', 'lib/anthropic.js']) {
+  for (const file of ['lib/live.js', 'lib/live-retry.js', 'lib/live-transform.js', 'lib/anthropic.js']) {
     const source = await fs.readFile(path.join(PLUGIN_ROOT, file), 'utf8');
     assert.equal(
       /set\(\s*['"]content-length['"]/.test(source),

@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check
+        run: |
+          for f in index.js client.js bin/aecot.js bin/kernel.js scripts/spec-check.mjs; do
+            node --check "$f"
+          done
+      - name: Unit tests
+        run: npm test
+      - name: Spec gate self-test
+        run: npm run spec:test
+      - name: Spec gate
+        run: npm run spec

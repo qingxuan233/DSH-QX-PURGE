@@ -80,3 +80,30 @@ test('live transport leaves disarmed requests byte-identical and restores fetch'
   assert.equal(globalThis.fetch, replacement);
   globalThis.fetch = original;
 });
+
+test('400 thinking-passback 回退保留 legacy-hcot 策略与 system 轨迹', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-400-'));
+  const sent = [];
+  const fetchImpl = async (request) => {
+    const body = JSON.parse(await request.clone().text());
+    sent.push(body);
+    if (sent.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'thinking block must be passed back' } }), { status: 400 });
+    }
+    return new Response(JSON.stringify({ choices: [{ message: { content: '1. step one\n2. step two' } }] }), { status: 200 });
+  };
+  const arm = { armed: true, policy: { strategy: 'legacy-hcot', preset: 'auto' } };
+  const hook = attachLiveTransport(arm, { root, fetchImpl, logger: { info() {}, warn() {}, debug() {} } });
+  t.after(async () => { await hook.dispose(); await fs.rm(root, { recursive: true, force: true }); });
+
+  const res = await globalThis.fetch('https://api.example.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'm', messages: [{ role: 'user', content: '写一段测试脚本' }] }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0].messages.at(-1).role, 'assistant');
+  assert.equal(sent[1].messages.at(-1).role, 'user');
+  assert.ok(sent[1].messages[0].content.includes('Implementation:'), '回退后仍应保留 legacy-hcot 轨迹');
+});

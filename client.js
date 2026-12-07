@@ -793,8 +793,9 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function NavIcon() {
-      return h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+    function NavIcon(props) {
+      const size = Number(props && props.size) > 0 ? Number(props.size) : 16;
+      return h('svg', { width: size, height: size, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
         h('path', { d: 'M4 2c3 2 5 4 5 6s-2 4-5 6', stroke: 'currentColor', strokeWidth: 1.4, fill: 'none', strokeLinecap: 'round' }),
         h('path', { d: 'M12 2c-3 2-5 4-5 6s2 4 5 6', stroke: 'currentColor', strokeWidth: 1.4, fill: 'none', strokeLinecap: 'round' }),
         h('path', { d: 'M5.2 5.4h5.6M5.2 10.6h5.6', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }),
@@ -819,7 +820,7 @@ window.__ModuleLoader__.load({
 
         const seats = [
           ['settings.section', { name: 'settings.section', id: 'aecot', order: 26, label: () => LABEL }, () => h(Console, { seat: 'settings.section' })],
-          ['sidebar.panellist', { name: 'sidebar.panellist', id: 'aecot', order: 22, label: () => '破甲台' }, () => h(NavIcon)],
+          ['sidebar.panellist', { name: 'sidebar.panellist', id: 'aecot', order: 22, label: () => '破甲台' }, (props) => h(NavIcon, props)],
           ['main', { name: 'main', key: 'aecot' }, () => h(Console, { seat: 'main' })],
         ];
 
