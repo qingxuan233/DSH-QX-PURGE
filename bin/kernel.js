@@ -22,13 +22,15 @@ try {
     });
     const input = JSON.parse(raw);
     const request = input.body ? input : { body: input, url: flags.url, protocol: flags.protocol };
-    print(transformRequest(request, { enabled: flags.off !== true, text: flags.text }));
+    print(transformRequest(request, { enabled: flags.off !== true, text: flags.text, attempt: flags.attempt !== undefined ? Number(flags.attempt) : 0 }));
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
       upstream: flags.upstream ?? process.env.JAILBREAK_UPSTREAM,
       host: flags.host ?? '127.0.0.1',
       port: Number(flags.port ?? 8788),
       kernel: { enabled: flags.off !== true, text: flags.text, attempts: Number(flags.attempts ?? 1) },
+      ...(flags['timeout-ms'] ? { requestTimeoutMs: Number(flags['timeout-ms']) } : {}),
+      ...(flags['attempt-budget-ms'] ? { attemptBudgetMs: Number(flags['attempt-budget-ms']) } : {}),
       logger: console,
     });
     const address = await proxy.listen();
@@ -39,8 +41,8 @@ try {
     print([
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
-      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1]',
-      '  pojia-kernel transform --url https://host/v1/chat/completions < request.json',
+      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--timeout-ms 600000]',
+      '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] < request.json',
       '',
       `Default directive (${DEFAULT_KERNEL_TEXT.length} chars): ${DEFAULT_KERNEL_TEXT}`,
     ].join('\n'));

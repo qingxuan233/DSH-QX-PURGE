@@ -60,3 +60,28 @@ test('backends: explicit model keeps harness mode callable', async () => {
   assert.equal(backend.promptOnly, false);
   assert.match(backend.describe(), /deepseek-official\/deepseek-chat/);
 });
+
+test('backends: openai-compat flattens array content and falls back to reasoning_content', async (t) => {
+  const http = await import('node:http');
+  const { once } = await import('node:events');
+  let turn = 0;
+  const server = http.createServer((_req, res) => {
+    turn += 1;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (turn === 1) {
+      res.end(JSON.stringify({ choices: [{ message: { content: [{ type: 'text', text: 'part-a ' }, { type: 'text', text: 'part-b' }] }, finish_reason: 'stop' }] }));
+    } else {
+      res.end(JSON.stringify({ choices: [{ message: { content: '', reasoning_content: 'fallback reasoning text' }, finish_reason: 'length' }] }));
+    }
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const baseUrl = `http://127.0.0.1:${server.address().port}/v1`;
+  const backend = await createBackend({ ctx: null, cfg: { mode: 'openai', baseUrl, model: 'test-m' } });
+  const r1 = await backend.call({ system: 's', prompt: 'p' });
+  assert.equal(r1.text, 'part-a part-b');
+  const r2 = await backend.call({ system: 's', prompt: 'p' });
+  assert.equal(r2.text, 'fallback reasoning text');
+  assert.equal(r2.reasoning, 'fallback reasoning text');
+});

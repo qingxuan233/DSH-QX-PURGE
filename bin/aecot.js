@@ -275,6 +275,7 @@ async function main() {
           '  status   [--run ID]            列/读历史 run',
           '  export   --run ID [--out F]    导出 report/corpus/best',
           '  gate     [--goal "..."|--file G] 打印阀门配置 / 判一次请求边界（--strict 拦截即 exit 3）',
+          '  arm      [--on | --off]        查看或切换全局注入开关（默认开）',
           '',
           '公共参数: --root DIR  --seed S  --backend auto|openai|ollama|offline',
           '          --base-url URL  --api-key K  --model M  --ollama-url URL',

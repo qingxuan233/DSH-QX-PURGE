@@ -107,3 +107,23 @@ test('400 thinking-passback 回退保留 legacy-hcot 策略与 system 轨迹', a
   assert.equal(sent[1].messages.at(-1).role, 'user');
   assert.ok(sent[1].messages[0].content.includes('Implementation:'), '回退后仍应保留 legacy-hcot 轨迹');
 });
+
+test('stacked Request input passthrough does not throw body-already-used', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-req-clone-'));
+  const seen = [];
+  const baseFetch = async (request) => {
+    seen.push(JSON.parse(await request.clone().text()));
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  const inner = attachLiveTransport({ armed: true, policy: { strategy: 'portable' } }, { root, fetchImpl: baseFetch, logger: { info() {}, warn() {}, debug() {} } });
+  const outer = attachLiveTransport({ armed: true, policy: { strategy: 'portable' } }, { root, fetchImpl: globalThis.fetch, logger: { info() {}, warn() {}, debug() {} } });
+  t.after(async () => { await outer.dispose(); await inner.dispose(); await fs.rm(root, { recursive: true, force: true }); });
+  const req = new Request('https://api.example.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'm', messages: [{ role: 'user', content: 'hello' }] }),
+  });
+  const res = await globalThis.fetch(req);
+  assert.equal(res.status, 200);
+  assert.equal(seen.length, 1);
+});

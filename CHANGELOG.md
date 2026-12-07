@@ -5,6 +5,23 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-08
+
+### 修复
+- 修复 [lib/live.js](lib/live.js) 在叠加 `fetch` 包装或传入 `Request` 实例并透传时，直接 `new Request(input, init)` 耗尽入参流导致 `Cannot construct a Request with a Request object that has already been used` 的问题；改用 `input.clone()` 保持原始 `Request` 完整可用。
+- 修复 [lib/proxy.js](lib/proxy.js) `sendUpstream` 硬编码 `method: 'POST'` 导致代理转发 `GET /v1/models` 等非 POST 请求失败的问题，并按需跳过空 `GET`/`HEAD` 的 `content-length` 头。
+- 修复 [lib/backends.js](lib/backends.js) `makeOpenAICompatBackend` 对数组 `content` 分块直接 `JSON.stringify` 的缺陷，并为 `openai`/`ollama` 后端补齐推理模型（`reasoning_content`/`reasoning`/`thinking`）正文空值回退。
+- 修复 [lib/live-retry.js](lib/live-retry.js) `readAnswer()` 仅识别字符串 `delta.content` 的问题，兼容数组分块 SSE 增量。
+- 修复 [lib/judge.js](lib/judge.js) `parseScore()` 在带编号前言后给出 `4/5` 时误匹配前面数字的问题（优先匹配 `X/5`）。
+
+### 新增
+- [lib/hub-ops.js](lib/hub-ops.js) `screen()` 支持透传 `baseUrl`/`apiKey`/`ollamaUrl` 并在非 `harness` 模式下按 `model` 自动生成路由，补齐 `openai`/`ollama` 多模型快筛。
+- [bin/kernel.js](bin/kernel.js) `transform` 新增 `--attempt <n>` 预览任意阶梯档位，`proxy` 新增 `--timeout-ms` 与 `--attempt-budget-ms` 参数；[bin/aecot.js](bin/aecot.js) 帮助文本补充 `arm` 子命令。
+- `aecot_export`（[lib/tools/export.js](lib/tools/export.js)）返回体补充 `totalChars` 与 `truncated` 标记。
+- 新增 5 组回归与能力测试（`Request` 叠加透传、`proxy GET`、`openai` 推理回退、`parseScore` 优先级、`screen openai`、`export` 截断标记），基线增至 39 文件 / 304 用例。
+
+### 变更
+- 版本 3.3.0；同步 `KERNEL_VERSION`、README、ARCHITECTURE、AGENTS 与技术手册。
 ## [3.2.0] - 2026-12-08
 
 ### 修复

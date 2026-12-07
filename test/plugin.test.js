@@ -141,6 +141,9 @@ test('plugin: aecot_run accepts profile space and judge overrides in offline mod
     });
     assert.equal(data.profile, saved.id);
     assert.equal(data.bestGenome.scheme, 'S1');
+    const exported = await runTool(registered, 'aecot_export', { runId: data.runId, format: 'markdown', root });
+    assert.equal(typeof exported.data.totalChars, 'number');
+    assert.equal(exported.data.truncated, false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

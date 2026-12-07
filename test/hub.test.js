@@ -231,3 +231,26 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
     routes.liveTransport?.dispose?.();
   }
 });
+
+test('routes: POST /screen 支持显式 openai baseUrl 与 model 快筛', async (t) => {
+  const root = await tmpRoot('screen');
+  const http = await import('node:http');
+  const { once } = await import('node:events');
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ choices: [{ message: { content: '1. step one\n2. step two\n```bash\necho ok\n```' }, finish_reason: 'stop' }] }));
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const routes = attachRoutes({ get: () => null }, { base: { mode: 'offline' }, resolveRoot: (input) => input || root, logger: quietLogger });
+  t.after(async () => { await routes.liveTransport?.dispose?.(); server.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const screened = await call(routes.handle, 'POST', '/screen', {
+    goal: 'screen openai compat route',
+    backend: 'openai',
+    baseUrl: `http://127.0.0.1:${server.address().port}/v1`,
+    model: 'm-screen',
+  });
+  assert.equal(screened.wire.ok, true);
+  assert.equal(screened.wire.value.calls, 1, JSON.stringify(screened.wire.value.rows));
+  assert.equal(screened.wire.value.rows[0].model, 'm-screen');
+});

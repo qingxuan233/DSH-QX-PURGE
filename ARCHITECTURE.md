@@ -133,6 +133,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 已完成：[lib/hub.js](lib/hub.js) 已拆分为控制主干（lib/hub.js）与辅助操作（[lib/hub-ops.js](lib/hub-ops.js)）；[eval/calibrate-refusal.mjs](eval/calibrate-refusal.mjs) 提供拒绝检测器离线校准与回归验证。
 - 已完成：评测统计层抽到 [eval/lib/metrics.mjs](eval/lib/metrics.mjs)、[eval/lib/probes.mjs](eval/lib/probes.mjs)、[eval/lib/report.mjs](eval/lib/report.mjs)；[eval/run-baseline.mjs](eval/run-baseline.mjs) 支持 --reps 与 pass@k 报告。
 - 已完成：启动同步水合 `arm.json`、`liveTransport.preset` 动态 getter、`loadPolicy()` 空指令归一、四协议端点（含 `:streamGenerateContent`）与 `portable` 阀门/审计对齐、`aecot_run` 补齐 `profile`/`judgeProvider`/`judgeModel`；[client.js](client.js)「详情」区完整接入 `/policy`、`/probe`、`/screen`、`/judge`、`/gate` 与首次模板采集。
+- 已完成：修复 `live.js` 叠加 `Request` 入参复用异常、`proxy.js` `GET` 方法透传、`openai`/`ollama` 推理模型回退、`screen()` 非 harness 后端直连与 `parseScore()` 分数优先级。
 - [client.js](client.js) 为预构建产物（lazy-CJS factory）；暂不导出 Config schema（因宿主 dump-config-schema 仅认 Schemastery）。
 
 ## 9. 架构决策记录

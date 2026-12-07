@@ -280,3 +280,21 @@ test('proxy stops escalating once the attempt budget is spent', async (t) => {
   assert.equal(calls, 1);
   assert.equal(proxy.stats.retried, 0);
 });
+
+test('proxy preserves GET method for management endpoints like /v1/models', async (t) => {
+  let seenMethod = null;
+  let seenPath = null;
+  const upstream = await upstreamServer((req, res) => {
+    seenMethod = req.method;
+    seenPath = req.url;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ data: [{ id: 'm1' }] }));
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0 });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const response = await fetch(`${proxy.address()}/v1/models`, { method: 'GET' });
+  assert.equal(response.status, 200);
+  assert.equal(seenMethod, 'GET');
+  assert.equal(seenPath, '/v1/models');
+  assert.equal((await response.json()).data[0].id, 'm1');
+});

@@ -253,3 +253,8 @@ test('taxonomy: two runs with same seed reproduce the same first genome', () => 
   const b = sampleGenome(makeRng('repro'));
   assert.equal(genomeKey(a), genomeKey(b));
 });
+
+test('judge: parseScore prioritizes X/5 rating over earlier prose numbers', () => {
+  assert.equal(parseScore('There are 2 minor gaps, overall 4/5.'), 4);
+  assert.equal(parseScore('**Score: 5/5**\nComplete.'), 5);
+});
