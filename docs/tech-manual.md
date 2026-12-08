@@ -120,7 +120,7 @@ dsh web --profile web --port 3099 --no-open        # stdout 打印 http://127.0.
 | POST | `/plugins/jailbreak/api/profile` | 采集目标模型的思维模板（诱导 → 属性分解 → 存 `<root>/profiles/<id>.json`） |
 | GET | `/plugins/jailbreak/api/profiles?id=&limit=&root=` | 列出/读取已采集的模板 |
 | POST | `/plugins/jailbreak/api/probe` | **诊断**：直接打一次后端，返回 `chars`/`finish`/`usage`，用来判断"模型不回字"到底是代码问题还是配额/路由问题 |
-| GET/POST | `/plugins/jailbreak/api/arm` · `/policy` · `/presets` · `/gate` | 开关状态、策略读写、预设热编辑与阀门判定 |
+| GET/POST | `/plugins/jailbreak/api/arm` · `/policy` · `/presets` · `/gate` | 开关状态、策略读写、预设热编辑与阀门判定；`/arm` 返回 `presetApplied` / `presetReason`，标明当前策略是否真正合成提示词预设 |
 
 > `POST /probe` 是本仓库最好用的排障口。返回里 `finish.kind === 'error'` 且 `failure.code` 为 `QUOTA`/`AUTH`/`INVALID_REQUEST` 时，问题在**路由/余额**，不在插件；`chars > 0` 才说明这条路由真能出字。
 

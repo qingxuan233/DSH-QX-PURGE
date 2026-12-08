@@ -5,6 +5,14 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-08
+
+### 修复
+- 修复 `GET /arm` 未说明提示词预设是否真正参与合成：新增 `presetApplied` 与 `presetReason`。`portable` 策略只注入短内核指令，预设不参与，面板此前仍显示当前预设，容易误判为“插件没生效”。
+- 面板「提示词」区在 `portable` 策略下显示明确提示：提示词预设不生效；切换到 legacy 策略才会参与 system 合成。
+
+### 变更
+- 版本 3.3.1；同步 README、技术手册、CHANGELOG 与 CITATION。未改动内核交付文本或任何绕过策略。
 ## [3.3.0] - 2026-12-08
 
 ### 修复

@@ -815,6 +815,9 @@ window.__ModuleLoader__.load({
           ),
           h('span', { className: 'jb-spacer' }),
           presetActive && presetActive.missing ? h('span', { className: 'jb-muted' }, '缺文件，已回退 auto') : null,
+          policyState && policyState.strategy === 'portable'
+            ? h('span', { className: 'jb-muted' }, 'portable 模式：提示词预设不生效')
+            : null,
         ),
         h('textarea', {
           className: 'jb-input jb-preset-text',

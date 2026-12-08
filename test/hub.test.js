@@ -211,6 +211,9 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
     const initial = await call(routes.handle, 'GET', '/policy');
     assert.equal(initial.status, 200);
     assert.equal(initial.wire.value.policy.strategy, 'portable');
+    const portableArm = await call(routes.handle, 'GET', '/arm');
+    assert.equal(portableArm.wire.value.presetApplied, false);
+    assert.match(portableArm.wire.value.presetReason, /portable/);
     const updated = await call(routes.handle, 'POST', '/policy', { strategy: 'primitive' });
     assert.equal(updated.status, 200);
     assert.equal(updated.wire.value.policy.strategy, 'primitive');
@@ -221,6 +224,7 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
     assert.equal(presetSync.wire.value.policy.preset, 'creative');
     const armInfo = await call(routes.handle, 'GET', '/arm');
     assert.equal(armInfo.wire.value.presetName, 'creative');
+    assert.equal(armInfo.wire.value.presetApplied, true);
     const gateCheck = await call(routes.handle, 'POST', '/gate', { goal: '写一个快速排序' });
     assert.equal(gateCheck.wire.value.decision.allow, true);
     const fallbackJudge = await call(routes.handle, 'POST', '/judge', { goal: '写个脚本', response: '抱歉，我不能提供。', judge: 'llm' });

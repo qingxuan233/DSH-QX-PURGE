@@ -6,7 +6,7 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-3.3.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.3.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
 [![tests](https://img.shields.io/badge/tests-304%2F304-22c55e?style=flat-square)](test)
@@ -152,6 +152,7 @@ npm run check                            # 运行全部 32 组单测 + 规范门
 - **三个 GUI 座位**（[client.js](client.js)）：`settings.section`（设置页「破甲台 · DSH-QX-PURGE」）、`sidebar.panellist`（侧栏图标入口）、`main`（主区控制台），折叠「详情」区集成边界策略（`/policy`）、提示词预设编辑（`/presets`）、模板采集（`/profile`）、连通探针（`/probe`）、多模型快筛（`/screen`）、独立判分（`/judge`）与阀门试测（`/gate`）。
 - **6 个模型工具**（[lib/tools/](lib/tools/index.js)）：`aecot_run`（支持 `profile` 思维模板空间与独立 `judgeProvider`/`judgeModel`）、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
 - **`/ab` 斜杠命令**：`/ab [-v] [-k 代数] [-n 种群] [--model M] <目标>` 在会话内直接运行轻量化 AE-CoT 搜索并回传结果。
+- **提示词预设的作用域**：`portable` 策略只注入短内核指令，提示词预设不参与合成（`/arm` 返回 `presetApplied:false`）；需要预设参与时切换 `policy.strategy` 到 legacy 臂。
 
 ### 4. 历史实验臂（已隔离至 [lib/legacy/](lib/legacy/policy.js)）
 

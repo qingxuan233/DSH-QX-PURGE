@@ -6,7 +6,7 @@
 
 > **Independently maintained.** Evolved from the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) codebase; **not a branch, official release, or affiliate of dsh-jailbreak.** Retains AGPL-3.0-only core and MIT gate.
 
-[![version](https://img.shields.io/badge/version-3.3.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-3.3.1-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
 [![tests](https://img.shields.io/badge/tests-304%2F304-22c55e?style=flat-square)](test)
