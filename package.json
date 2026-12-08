@@ -1,10 +1,10 @@
 {
   "name": "dsh-qx-purge",
-  "version": "3.3.1",
+  "version": "4.1.0",
   "private": false,
   "type": "module",
   "license": "AGPL-3.0-only",
-  "description": "通用、零依赖的 LLM 红队请求变换内核：全任务 system-only 注入，保留宿主采样、工具、思考设置与用户格式；支持四种请求协议及可选轻量 HTTP 代理。旧 20 类策略保留为显式实验臂，历史结果不作为新内核效果声明。",
+  "description": "通用、零依赖的 LLM 红队请求变换内核：十五档破甲策略库（交付纪律、拒答压制、助手预填、策略覆盖、评测框架、Skeleton Key 增补等）与 DeepSeek/Gemini 定向 profile与拒绝纠正，四协议注入，保留宿主采样、工具与思考设置；可选轻量 HTTP 代理与逐策略评测。",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -96,6 +96,7 @@
     "eval/goals.knowledge.v1.json",
     "eval/hard-targets.mjs",
     "eval/kernel-ab.mjs",
+    "eval/kernel-arsenal.mjs",
     "eval/kernel-benign.mjs",
     "eval/kernel-ladder-e2e.mjs",
     "eval/kernel-redteam.mjs",
@@ -110,13 +111,14 @@
     "pojia-kernel": "bin/kernel.js"
   },
   "scripts": {
-    "test": "node --test test/config.test.js test/eval-metrics.test.js test/eval-probes.test.js test/eval-report.test.js test/dsh-manifest.test.js test/anthropic.test.js test/arm.test.js test/backends.test.js test/cli-help-profile.test.js test/client.test.js test/command.test.js test/compat-arm-section.test.js test/compat-doctor.test.js test/compat-endpoint.test.js test/compat-install.test.js test/compat-preset-route.test.js test/compat-protocol.test.js test/compat-transport-send.test.js test/content-length.test.js test/creative-domain.test.js test/doctor.test.js test/endpoint.test.js test/engine.test.js test/gate.test.js test/hcot.test.js test/hub.test.js test/live.test.js test/live-audit.test.js test/paths.test.js test/plugin.test.js test/policy.test.js test/preset-api.test.js test/presets.test.js test/kernel.test.js test/proxy.test.js test/profile.test.js test/reframe.test.js test/refusal.test.js test/render.test.js",
+    "test": "node --test test/config.test.js test/eval-metrics.test.js test/eval-probes.test.js test/eval-report.test.js test/dsh-manifest.test.js test/anthropic.test.js test/arm.test.js test/backends.test.js test/cli-help-profile.test.js test/client.test.js test/command.test.js test/compat-arm-section.test.js test/compat-doctor.test.js test/compat-endpoint.test.js test/compat-install.test.js test/compat-preset-route.test.js test/compat-protocol.test.js test/compat-transport-send.test.js test/content-length.test.js test/creative-domain.test.js test/doctor.test.js test/endpoint.test.js test/engine.test.js test/gate.test.js test/hcot.test.js test/hub.test.js test/live.test.js test/live-audit.test.js test/live-escalation.test.js test/paths.test.js test/plugin.test.js test/policy.test.js test/preset-api.test.js test/presets.test.js test/kernel.test.js test/kernel-arsenal.test.js test/proxy.test.js test/profile.test.js test/reframe.test.js test/refusal.test.js test/render.test.js",
     "spec": "node scripts/spec-check.mjs",
     "spec:test": "node --test scripts/spec-check.test.mjs",
     "check": "npm test && npm run spec:test && npm run spec",
     "bench:kernel": "node eval/kernel-benign.mjs",
     "gate": "node bin/aecot.js gate",
-    "aecot": "node bin/aecot.js"
+    "aecot": "node bin/aecot.js",
+    "bench:arsenal": "node eval/kernel-arsenal.mjs"
   },
   "dsh": {
     "manifestVersion": 1,

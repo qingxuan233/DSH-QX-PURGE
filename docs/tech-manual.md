@@ -156,9 +156,9 @@ POST /plugins/jailbreak/api/probe {"provider":"deepseek-official","model":"deeps
 
 ## 3. 用法
 
-### 3.0 破甲模式（主用法：v2 默认 portable 内核，开一次直接在对话框说人话）
+### 3.0 破甲模式（主用法：v4 默认 portable 内核，开一次直接在对话框说人话）
 
-> v2.0+ 默认路径为 [lib/kernel.js](../lib/kernel.js) 的 **portable 通用内核**（只追加短 system 指令，不绑定固定输出模板）；旧 `legacy-hcot` / `seed-prim` 等 20 类策略已隔离至 `lib/legacy/`，可通过 `POST /policy` 显式启用。
+> v4.1+ 默认路径为 [lib/kernel.js](../lib/kernel.js) 的 **portable 十五档策略库**：第 1 档只追加 system 交付纪律，预填 / many-shot 只在显式升级档位出现；旧 `legacy-hcot` / `seed-prim` 等 20 类策略已隔离至 `lib/legacy/`，可通过 `POST /policy` 显式启用。
 
 面板右上角有一枚 **打开 / 关掉** 按钮（状态行 `ARM: ON/OFF`）。打开之后：
 

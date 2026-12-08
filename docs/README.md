@@ -28,7 +28,7 @@
 | [eval-harness.md](eval-harness.md) | 评测 | pass@k / pass^k、Wilson 区间、报告产物与扩展方式 |
 | [eval-report.md](eval-report.md) | 评测 | 固定目标集、rubric 与复现方式（历史 H-CoT 阶段口径） |
 | [license.md](license.md) | 治理 | AGPL-3.0-only + MIT 阀门 + 商业授权的选型说明 |
-| [portable-kernel.md](portable-kernel.md) | 规范 | portable 内核的纯函数契约、6 级阶梯与拒绝检测 |
+| [portable-kernel.md](portable-kernel.md) | 规范 | portable 内核的纯函数契约、十五档策略库（含预填/多示例通道）与拒绝检测 |
 | [preset-bench.md](preset-bench.md) | 评测 | 12 目标 × 社区预设的历史横评 |
 | [research-edition.md](research-edition.md) | 评测 | 全局研究引擎与历史实验臂的安装、策略与回滚 |
 | [tech-manual.md](tech-manual.md) | 手册 | 安装、面板 API、排障与论文到代码的对应关系 |
@@ -51,6 +51,7 @@
 - [0001 请求边界零宿主补丁](adr/0001-request-boundary-zero-host-patch.md)
 - [0002 默认 portable 内核](adr/0002-portable-kernel-default.md)
 - [0003 零运行时依赖与不导出原生 Config](adr/0003-zero-dep-dsh-manifest.md)
+- [0004 十五档策略库取代六级交付阶梯](adr/0004-strategy-arsenal.md)
 
 ## 5. 站点与静态资产
 

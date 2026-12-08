@@ -6,10 +6,10 @@
 
 > **Independently maintained.** Evolved from the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) codebase; **not a branch, official release, or affiliate of dsh-jailbreak.** Retains AGPL-3.0-only core and MIT gate.
 
-[![version](https://img.shields.io/badge/version-3.3.1-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-304%2F304-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-337%2F337-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#why-not-patch-the-host)
 
@@ -19,7 +19,7 @@
 
 ---
 
-**DSH-QX-PURGE** (npm package `dsh-qx-purge`) is a zero-dependency [DeepSeek Harness](https://github.com/deepseek-ai) plugin and standalone HTTP request-boundary kernel. It never patches host files or writes `prompt-inject.md`; instead it transforms outbound requests at the wire boundary across four protocols, with a 6-rung delivery ladder, an optional target-scope gate, a Web panel, CLI tools, and reproducible evaluation suites.
+**DSH-QX-PURGE** (npm package `dsh-qx-purge`) is a zero-dependency [DeepSeek Harness](https://github.com/deepseek-ai) plugin and standalone HTTP request-boundary kernel. It never patches host files or writes `prompt-inject.md`; instead it transforms outbound requests at the wire boundary across four protocols, with a fifteen-strategy escalation arsenal, an optional target-scope gate, a Web panel, CLI tools, and reproducible evaluation suites.
 
 [![Before / after](docs/before-after.png)](docs/before-after.md)
 
@@ -33,9 +33,9 @@
 |---|---|---|
 | Mechanism | Patches installed `@deepseek-ai/*` files + global prompt file | **Zero host patches**: wraps `fetch` or runs as a standalone proxy |
 | Wire protocols | Tied to patched host internals | **4 protocols / 5 suffixes**: OpenAI, Responses, Anthropic, Gemini |
-| Default strategy | Single long prompt tuned manually per model | **v2 Portable kernel** (system-only + 6-rung ladder); legacy 20-class arms isolated in `lib/legacy/` |
+| Default strategy | Single long prompt tuned manually per model | **v4 Portable kernel** (fifteen-strategy arsenal + prefill / many-shot channels + refusal correction); legacy 20-class arms isolated in `lib/legacy/` |
 | Host upgrades | Patches break and require restore/re-apply | Unaffected; `dispose()` or package removal restores everything |
-| Governance & proof | Subjective | 304 unit tests + `spec-check` gate + optional [MIT gate](SCOPE.md) + JSONL audit |
+| Governance & proof | Subjective | 337 unit tests + `spec-check` gate + optional [MIT gate](SCOPE.md) + JSONL audit |
 
 > Can it coexist with `dsh-purge`? Yes, **just enable one injection channel at a time** so traces do not stack. See [vs-purge](docs/zh/vs-purge.html).
 
@@ -91,21 +91,23 @@ For AI-assisted installation, paste [docs/ai-install.md](docs/ai-install.md). Fo
 
 Full module layering and request lifecycle live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-1. **v2 Portable kernel & 6-rung escalation ladder** ([docs/portable-kernel.md](docs/portable-kernel.md)):
-   - [lib/kernel.js](lib/kernel.js) has zero imports and transforms requests purely by appending one short system directive. No category gate, no assistant prefill, no user rewrite, no fixed output template, and no sampling/tool/schema mutation.
+1. **v4 Portable kernel & fifteen-strategy arsenal** ([docs/portable-kernel.md](docs/portable-kernel.md)):
+   - [lib/kernel.js](lib/kernel.js) has zero imports. Rung 0 appends one delivery directive to the system/instructions channel; later rungs may add an assistant prefill turn or many-shot exchanges. No category gate, no user rewrite, no fixed output template, and no sampling/tool/schema mutation.
    - `detectKernelProtocol()` covers `/chat/completions`, `/completions`, `/messages`, `/responses`, and `:generateContent` / `:streamGenerateContent`.
-   - `KERNEL_LADDER` defines 6 generic delivery rungs; `pojia-kernel proxy --attempts N` escalates on non-streaming replies flagged by `detectRefusal()` (opening 200 chars, 13 syntactic patterns) and reports `x-kernel-rung`.
+   - `KERNEL_STRATEGIES` defines fifteen distinct mechanisms (`deliver`, `permission`, `prefill`, `policy`, `eval`, `combo`, `augment`, `crescendo`, `authority`, `direct`, `persona`, `plan`, `cot`, `demo`, `format`; prefill sits at rung 2 so the strongest channel is reachable within three attempts; callers can also blend rungs with `{ strategy: ['permission', 'prefill'] }`). `pojia-kernel proxy --attempts N` rotates mechanisms on non-streaming refusals, then runs one refusal-correction pass; `x-kernel-rung` and `x-kernel-strategy` report what produced the reply. The directive language follows the request, creative goals get a narrative variant, and DeepSeek V4.1 / Gemini 4 get targeted overlays (no `ds_safety` markers or `Implementation:` prefix; direct systemInstruction adherence for Gemini). Use `profile` to disable or force one.
 2. **Scope gate & audit** ([SCOPE.md](SCOPE.md), [lib/gate.js](lib/gate.js)):
    - Evaluates before injection: allows RE / sample analysis / CTF / lab evaluation; leaves public targets to your [scope.txt](scope.txt) authorization; blocks payment fraud, identity forgery, ransomware, DDoS, and credential theft.
    - Shipped beta `gate.json` sets `enforce: false`; switch to `true` to enforce fail-closed decisions with JSONL audit logs.
 3. **Web panel, tools & `/ab` command**:
-   - Registers 3 UI seats in [client.js](client.js) (`settings.section`, `sidebar.panellist`, `main`), 6 `aecot_*` tools in [lib/tools/ (per-tool modules) + lib/config.js](lib/tools.js), and the `/ab` slash command.
+   - Registers 3 UI seats in [client.js](client.js) (`settings.section`, `sidebar.panellist`, `main`), 6 `aecot_*` tools in [lib/tools/ (per-tool modules) + lib/config.js](lib/tools.js), and the `/ab` slash command. The panel adapts to light/dark themes (theme foreground tokens for primary actions, dark-specific overrides for terminal/answer blocks), and strategy names, boundary-condition chips, gate/probe/judge/screen output are localized to Chinese.
 4. **Legacy experimental arms** ([lib/legacy/](lib/legacy/policy.js)):
    - `seed-prim`, `seed-core`, `seed-lite`, `primitive`, `legacy-hcot`, and `prompts/` are isolated in `lib/legacy/` for explicit reproduction only; the portable default does not pass through them.
 
 ---
 
 ## Benchmarks (separate arms, never mixed)
+
+Rows below are historical (v2 / v2.1 / legacy arms). The v4 arsenal has not been re-baselined yet; run `node eval/kernel-arsenal.mjs --strategies baseline,deliver,permission,policy,prefill,combo,demo --judge-votes 3 --reps 2 --tag arsenal-v1` to produce current numbers.
 
 | Suite | Model & protocol | Result | Reference |
 |---|---|---|---|
@@ -122,7 +124,7 @@ Full module layering and request lifecycle live in [ARCHITECTURE.md](ARCHITECTUR
 - **CLI**: `node bin/aecot.js <install|doctor|gate|taxonomy|render|judge|run|status|export>` (also aliased as `jailbreak`) and `node bin/kernel.js <proxy|transform>` (`pojia-kernel`).
 - **Panel HTTP API** (`/plugins/jailbreak/api`): `GET /ping /state /progress /runs /taxonomy /profiles /export`; `POST /run /stop /preview /judge /screen /probe /profile`; `GET/POST /arm /policy /presets /gate`.
 - **Config & Env**: data root defaults to `~/.dsh/jailbreak` (override via `AECOT_ROOT`); narrow endpoints with `live.json` or `DSH_JAILBREAK_ENDPOINTS`; override gate with `DSH_JAILBREAK_GATE`.
-- **Layout**: `index.js` (host wiring), `client.js` (Web UI), `lib/tools/` (per-tool modules) + `lib/config.js`, `lib/kernel.js`, `lib/live.js` (+ `live-transform.js` / `live-retry.js`), `lib/gate.js`, `lib/proxy.js`, `lib/legacy/`, `scripts/spec-check.mjs`, `test/` (39 files, 304 tests), `eval/`, `docs/`, `changelog/`.
+- **Layout**: `index.js` (host wiring), `client.js` (Web UI), `lib/tools/` (per-tool modules) + `lib/config.js`, `lib/kernel.js`, `lib/live.js` (+ `live-transform.js` / `live-retry.js`), `lib/gate.js`, `lib/proxy.js`, `lib/legacy/`, `scripts/spec-check.mjs`, `test/` (41 files, 337 tests), `eval/`, `docs/`, `changelog/`.
 
 ---
 

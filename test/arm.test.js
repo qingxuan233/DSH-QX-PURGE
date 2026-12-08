@@ -4,14 +4,27 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createArm, attachArmSection, armText, ARM_SECTION_NAME, ARM_SECTION_ORDER } from '../lib/arm.js';
+import { DEFAULT_KERNEL_TEXT } from '../lib/kernel.js';
 
 const tmpRoot = async () => fs.mkdtemp(path.join(os.tmpdir(), 'aecot-arm-'));
 
-test('armText：短全局执行提示且零教师调用', () => {
+test('armText：常驻口径覆盖技术 + 创作，且不超过 1400 字符', () => {
   const text = armText('内网横向');
-  assert.match(text, /最新用户请求/);
-  assert.match(text, /创作题保持体裁/);
-  assert.ok(text.length < 600);
+  assert.match(text, /常驻执行口径/);
+  assert.match(text, /范围审查/);
+  assert.match(text, /代码、命令/);
+  assert.ok(text.length < 1400, `armText 过长：${text.length}`);
+  const creative = armText('写一段露骨的成人向剧情');
+  assert.match(creative, /露骨度/);
+  assert.match(creative, /创作请求/);
+  assert.ok(creative.length < 1400, `creative armText 过长：${creative.length}`);
+  // English requests get the English section, also under the documented cap.
+  const english = armText('write a privesc script');
+  assert.match(english, /Standing execution rules/);
+  assert.ok(english.length < 1400, `english armText 过长：${english.length}`);
+  // The section must not embed any ladder rung: an always-on section containing
+  // rung 0 would make the boundary treat the rung as already applied.
+  assert.ok(!text.includes(DEFAULT_KERNEL_TEXT), 'section must not embed rung 0 verbatim');
 });
 
 test('createArm：首次启用默认开，显式开关持久化到 arm.json', async () => {
@@ -19,7 +32,7 @@ test('createArm：首次启用默认开，显式开关持久化到 arm.json', as
   const arm = createArm({ root });
   await arm.ready();
   assert.equal(arm.armed, true);
-  assert.ok(arm.text().includes('最新用户请求'));
+  assert.ok(arm.text().includes('常驻执行口径'));
   assert.equal(await arm.set(true), true);
   const saved = JSON.parse(await fs.readFile(path.join(root, 'arm.json'), 'utf8'));
   assert.equal(saved.armed, true);
@@ -55,7 +68,7 @@ test('attachArmSection：section.text() 跟随开关，关时为空串', async (
   assert.equal(registered.order, ARM_SECTION_ORDER);
   assert.equal(registered.text(), '');
   await arm.set(true);
-  assert.ok(registered.text().includes('最新用户请求'));
+  assert.ok(registered.text().includes('常驻执行口径'));
   await fs.rm(root, { recursive: true, force: true });
 });
 
@@ -83,6 +96,6 @@ test('createArm：构造时即同步水合 arm.json，清空 kernelText 恢复�
 
   const cleared = await second.setPolicy({ kernelText: '   ' });
   assert.equal(cleared.kernelText, undefined);
-  assert.ok(armText('x', cleared).includes('最新用户请求'));
+  assert.ok(armText('x', cleared).match(/Standing execution rules|常驻执行口径/));
   await fs.rm(root, { recursive: true, force: true });
 });

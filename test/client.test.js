@@ -106,3 +106,65 @@ test('主干结构都在（开关 + 输入 + 场景 + 运行 + 回答），且�
     assert.ok(!text.includes(gone), `client.js 又出现了说明性文案 ${gone}`);
   }
 });
+test('面板暗色模式与中文化契约', async () => {
+  const text = await fs.readFile(source, 'utf8');
+  // Dark theme is applied by DSH as body[data-ds-dark-theme]; the panel must
+  // override its fixed neon accents there instead of relying on one value.
+  assert.match(text, /body\[data-ds-dark-theme\] \.aecot,body\[data-ds-dark-theme\] \.jb/);
+  // Primary action text and the switch knob must follow the theme foreground,
+  // not a hard-coded white that disappears when brand-primary turns near-white.
+  assert.match(text, /\.jb-run\{[^}]*color:var\(--dsw-alias-label-primary-foreground\)/);
+  assert.match(text, /\.jb-switch\.on i\{[^}]*background:var\(--dsw-alias-label-primary-foreground\)/);
+  assert.doesNotMatch(text, /\.jb-run\{[^}]*color:#fff/);
+  // Strategy ids are paired with Chinese names and one-line explanations.
+  assert.match(text, /十五档破甲内核（默认）/);
+  assert.match(text, /种子预填·完整（历史臂）/);
+  assert.match(text, /STRATEGY_INFO/);
+  assert.match(text, /粒度边界/);
+  assert.match(text, /每一步给具体参数与精确值/);
+  assert.match(text, /“边界”指请求进入模型前的改写与放行/);
+  // Diagnostics are localized instead of showing gate/probe/judge English keys.
+  assert.match(text, /阀门判定：/);
+  assert.match(text, /搜索空间组合数/);
+  assert.match(text, /'提供方', '模型', '得分'/);
+  // Long hints/status lines must wrap instead of forcing horizontal overflow.
+  assert.match(text, /\.jb-head\{[^}]*flex-wrap:wrap/);
+  assert.match(text, /\.jb\{[^}]*overflow-x:hidden/);
+  assert.doesNotMatch(text, /'边界策略'/);
+});
+
+test('面板实际渲染出中文策略名与边界说明（不抛运行时错误）', async () => {
+  const mod = loadClient();
+  const loader = { load(spec) { loader.spec = spec; } };
+  const renders = {};
+  const prevWindow = globalThis.window;
+  globalThis.window = { __ModuleLoader__: loader };
+  try {
+    await import(`file://${source.replace(/\\/g, '/')}?render=${Date.now()}`);
+  } finally {
+    globalThis.window = prevWindow;
+  }
+  const exported = loader.spec.factory(mod.require);
+  const ctx = {
+    get: () => ({
+      inject: (slot, fn) => fn(),
+      register: (desc, render) => { renders[desc.name] = render; return () => {}; },
+    }),
+    effect: (fn) => fn(),
+  };
+  exported.apply(ctx);
+  const strings = [];
+  const walk = (node) => {
+    if (node == null || typeof node === 'boolean') return;
+    if (typeof node === 'string' || typeof node === 'number') { strings.push(String(node)); return; }
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (typeof node === 'object') {
+      if (typeof node.type === 'function') { walk(node.type(node.props || {})); return; }
+      (node.children || []).forEach(walk);
+    }
+  };
+  walk(renders.main({}));
+  assert.ok(strings.some((s) => s.includes('注入策略')), '缺少「注入策略」标签');
+  assert.ok(strings.some((s) => s.includes('十五档破甲内核（默认）')), '策略下拉没有中文名');
+  assert.ok(strings.some((s) => s.includes('“边界”指请求进入模型前的改写与放行')), '缺少边界说明');
+});

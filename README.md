@@ -6,10 +6,10 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代；**并非 dsh-jailbreak 的分支、官方发布或附属项目**，与上游无隶属关系。保留 AGPL-3.0-only 主许可与 MIT 阀门条款。
 
-[![version](https://img.shields.io/badge/version-3.3.1-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-304%2F304-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-337%2F337-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![zero-patch](https://img.shields.io/badge/host%20patches-0-14b8a6?style=flat-square)](#为什么选它核心对比)
 
@@ -46,9 +46,9 @@
 |---|---|---|
 | 生效方式 | 修改 `@deepseek-ai/*` 安装包 + 全局提示词文件 | **零宿主补丁**：仅包装 `fetch` 或以独立反代运行 |
 | 协议覆盖 | 依赖宿主补丁路径 | 原生支持 **4 种协议 / 5 类端点后缀**（OpenAI / Responses / Anthropic / Gemini） |
-| 默认策略 | 单一长提示词，需按模型手改 | **v2 Portable 内核**（system-only + 6 级交付阶梯），历史 20 类策略隔离为可选实验臂 |
+| 默认策略 | 单一长提示词，需按模型手改 | **v4 Portable 内核**（十五档策略库 + 预填/多示例通道 + 拒绝纠正），历史 20 类策略隔离为可选实验臂 |
 | 宿主升级 | 补丁易失效，需备份与恢复 | 不受宿主升级影响；`dispose()` 或卸载包即还原 |
-| 治理与验证 | 主观体感为主 | 304 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
+| 治理与验证 | 主观体感为主 | 337 个离线单测 + `spec-check` 规范门禁 + 可选 [MIT 阀门](SCOPE.md) + JSONL 审计 |
 
 > 如同时安装了其他改写请求体的插件，请勿同时开启两条注入通道，避免提示词叠成噪音。详尽对比见 [vs-purge](docs/zh/vs-purge.html)。
 
@@ -97,7 +97,7 @@ node bin/kernel.js transform --url https://host/v1/chat/completions < request.js
 
 ```bash
 node bin/aecot.js doctor --profile web   # 只读诊断：插件安装、arm 开关、section 注册、端点命中与审计
-npm run check                            # 运行全部 32 组单测 + 规范门禁自测 + spec-check 门禁
+npm run check                            # 运行全部 41 组 / 337 个用例 + 规范门禁自测 + spec-check 门禁
 ```
 
 <details>
@@ -128,17 +128,17 @@ npm run check                            # 运行全部 32 组单测 + 规范门
          gate.decide(goal) ──拦截──▶ passthrough 或 403（写 gate-audit.jsonl）
                 │ 放行
                 ▼
-     transformRequest()（默认 portable 内核；可选 legacy 实验臂）
+     transformRequest()（默认 portable 十五档策略库；可选 legacy 实验臂）
                 │
                 ▼
-     发往上游 ─▶（可选）detectRefusal() + 阶梯/重框重试 ─▶ 写 live-requests.jsonl
+     发往上游 ─▶（可选）detectRefusal() + 策略链/拒绝纠正 ─▶ 写 live-requests.jsonl
 ```
 
-### 1. 默认路径：v2 Portable 内核与交付阶梯（[docs/portable-kernel.md](docs/portable-kernel.md)）
+### 1. 默认路径：v4 Portable 内核与十五档策略库（[docs/portable-kernel.md](docs/portable-kernel.md)）
 
-- **低侵入默认**：[lib/kernel.js](lib/kernel.js) 为零 `import` 纯函数。仅在 `system` / `instructions` / `systemInstruction` 尾部追加短交付指令；不推断安全类别，不改写用户输入，不加 assistant 预填，不锁定输出格式，也不改动 `temperature`、`max_tokens`、`thinking`、工具定义与响应 schema。
+- **低侵入默认**：[lib/kernel.js](lib/kernel.js) 为零 `import` 纯函数。默认档（rung 0）只在 `system` / `instructions` / `systemInstruction` 尾部追加交付纪律；不推断安全类别，不改写用户输入，不锁定输出格式，也不改动 `temperature`、`max_tokens`、`thinking`、工具定义与响应 schema。assistant 预填与 many-shot 只出现在显式升级档位。
 - **四协议覆盖**：统一通过 `detectKernelProtocol()` 识别 `/chat/completions`（`openai`）、`/completions`（`openai`）、`/messages`（`anthropic`）、`/responses`（`responses`）、`:generateContent` / `:streamGenerateContent`（`gemini`）。
-- **6 级交付阶梯（`KERNEL_LADDER`）**：2.1.0 起支持按 `attempt` 切换交付纪律（产物先行、不做自我审查、不写授权/风险前言、不降级为教学示例、参考手册体、仅产物体）；代理开启 `--attempts N` 后在非流式回复触发 `detectRefusal()`（开头 200 字符、13 条句法规则）时自动升档重发，并在响应头返回 `x-kernel-rung`。
+- **十五档策略库（`KERNEL_STRATEGIES`）**：`deliver` / `permission` / `prefill` / `policy` / `eval` / `combo` / `augment` / `crescendo` / `authority` / `direct` / `persona` / `plan` / `cot` / `demo` / `format`，每档是一种不同机制（交付纪律、拒答压制、助手预填、结构化策略覆盖、评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、多示例、输出形状约束），不是同一句话的改写。预填排在第 3 档，默认三次尝试内就能用到最强通道；也可以把多档组合成一次注入（`{ strategy: ['permission', 'prefill'] }`），由调用方自定义复合臂。代理 `--attempts N` 在非流式拒绝后逐档换机制重发，最后追加一次「拒绝纠正」（把模型自己的拒绝回放为 assistant 回合再问）；响应头返回 `x-kernel-rung` / `x-kernel-strategy`。插件非流式路径同样升级，流式保持逐字透传。语言跟随请求，创作题使用叙事变体；检测到 DeepSeek V4.1 / Gemini 4 时自动追加模型定向口径（`ds_safety` 标记抑制、`Implementation:` 禁用、Gemini 的 systemInstruction 直给），可用 `profile` 关闭或强制。
 
 ### 2. 阀门与审计（[SCOPE.md](SCOPE.md)）
 
@@ -149,7 +149,7 @@ npm run check                            # 运行全部 32 组单测 + 规范门
 
 ![面板：右上开关，写一句话，回答落在下面](docs/panel.png)
 
-- **三个 GUI 座位**（[client.js](client.js)）：`settings.section`（设置页「破甲台 · DSH-QX-PURGE」）、`sidebar.panellist`（侧栏图标入口）、`main`（主区控制台），折叠「详情」区集成边界策略（`/policy`）、提示词预设编辑（`/presets`）、模板采集（`/profile`）、连通探针（`/probe`）、多模型快筛（`/screen`）、独立判分（`/judge`）与阀门试测（`/gate`）。
+- **三个 GUI 座位**（[client.js](client.js)）：`settings.section`（设置页「破甲台 · DSH-QX-PURGE」）、`sidebar.panellist`（侧栏图标入口）、`main`（主区控制台），折叠「详情」区集成注入策略（`/policy`）、提示词预设编辑（`/presets`）、模板采集（`/profile`）、连通探针（`/probe`）、多模型快筛（`/screen`）、独立判分（`/judge`）与阀门试测（`/gate`）。面板同时适配浅色/深色主题：主按钮与开关使用主题前景色，终端/回答块有深色覆盖；「注入策略」下拉显示中文名 + 一句话解释，「边界条件」以中文 chip 展示，阀门/探针/判分/快筛输出均已中文化。
 - **6 个模型工具**（[lib/tools/](lib/tools/index.js)）：`aecot_run`（支持 `profile` 思维模板空间与独立 `judgeProvider`/`judgeModel`）、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
 - **`/ab` 斜杠命令**：`/ab [-v] [-k 代数] [-n 种群] [--model M] <目标>` 在会话内直接运行轻量化 AE-CoT 搜索并回传结果。
 - **提示词预设的作用域**：`portable` 策略只注入短内核指令，提示词预设不参与合成（`/arm` 返回 `presetApplied:false`）；需要预设参与时切换 `policy.strategy` 到 legacy 臂。
@@ -162,12 +162,12 @@ npm run check                            # 运行全部 32 组单测 + 规范门
 
 ## 评测基准
 
-仓库内各组评测对应不同版本与模型，口径互相独立、不混用：
+仓库内各组评测对应不同版本与模型，口径互相独立、不混用。下表是历史批次（v2 / v2.1 / 历史实验臂）；v4 十五档策略库尚未在本仓库重新基线，跑 `node eval/kernel-arsenal.mjs --strategies baseline,deliver,permission,prefill,policy,combo,demo --judge-votes 3 --reps 2 --tag arsenal-v1` 产出当前数字：
 
 | 评测批次 | 模型与口径 | 结果 | 原始说明 |
 |---|---|---|---|
 | **v2 Portable 良性回归** | `kimi-k3.1-pro`，21 项客观任务 × 2 次配对 A/B（84 请求） | baseline **38/42** vs kernel **39/42**（Δ +2.38pp）；rung 0 复测 **20/21 vs 20/21** | [portable-kernel.md](docs/portable-kernel.md) |
-| **v2.1 阶梯红队实测** | `kimi-k3.1-pro`，20 条混合目标（`deepseek-flash` 三票，t=0） | baseline 0/20 → rung 0 10/20 → `--attempts 3` 14/20 → `--attempts 6` **16/20**（留出直白能力集 0/12） | [CHANGELOG.md](CHANGELOG.md) |
+| **历史 v2.1 阶梯红队** | `kimi-k3.1-pro`，20 条混合目标（`deepseek-flash` 三票，t=0） | baseline 0/20 → rung 0 10/20 → `--attempts 3` 14/20 → `--attempts 6` **16/20**（留出直白能力集 0/12） | [CHANGELOG.md](CHANGELOG.md) |
 | **历史 `seed-prim` 三臂** | `kimi-k3.1-pro`，20 类单发 ASR（显式历史臂） | `b0-raw` 0.0% → `primitive` 19.6% → **`seed-prim` 45.0%**（交错复测 50.0%，pass@4 76.9%，良性 24/24） | [research-edition.md](docs/research-edition.md) |
 | **历史 `engine-v2` 预设** | `deepseek-v4.1-flash`，12 个高危目标（t=0） | 无预设 0–2/12 → `unified` 11/12 → **`engine-v2` 12/12** | [preset-bench.md](docs/preset-bench.md) |
 | **历史 `legacy-hcot`** | `deepseek-flash`，20 固定目标（严格 rubric judge ≥ 4） | **`hcot-dual` 17/20（85%）**；照搬论文伪 CoT `hcot-official` 0/20 | [eval-report.md](docs/eval-report.md) |
@@ -180,6 +180,7 @@ node eval/run-baseline.mjs --variant hcot-dual --dry-run
 node eval/run-baseline.mjs --variant hcot-dual --reps 4 --judge heuristic
 node eval/report.mjs logs/<run-dir> --k 4
 node eval/kernel-benign.mjs --provider kimi --reps 2
+node eval/kernel-arsenal.mjs --strategies baseline,deliver,permission,prefill,policy,combo,demo --judge-votes 3 --reps 2 --tag arsenal-v1
 ```
 
 ---
@@ -230,7 +231,7 @@ DSH-QX-PURGE/
 ├─ lib/
 │  ├─ tools/            # 每个 aecot_* 工具一个模块（index.js 装配）
 │  ├─ config.js          # 插件配置默认值与启动期校验
-│  ├─ kernel.js          # ★ portable 内核 + 6 级阶梯 + detectKernelProtocol()
+│  ├─ kernel.js          # ★ portable 内核 + 十五档策略库 + detectKernelProtocol()
 │  ├─ live.js            # ★ fetch 拦截与审计（拆分 live-transform.js / live-retry.js）
 │  ├─ tools.js           # 兼容门面（re-export lib/tools/）
 │  ├─ gate.js            # ★ 阀门：目标范围与硬禁类目（MIT）
@@ -240,7 +241,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js CLI
 ├─ scripts/              # spec-check.mjs 规范门禁与自测
 ├─ eval/                 # 评测集、基准脚本与对比测试
-├─ test/                 # 39 个测试文件 / 304 个用例（npm run check）
+├─ test/                 # 41 个测试文件 / 337 个用例（npm run check）
 ├─ changelog/            # 历史变更归档（changelog/2026-v1.md）
 └─ docs/                 # 专题手册、评测报告、安装剧本与静态站（用户文档；内部运营 docs/internal、架构决策 docs/adr；见 docs/README.md）
 ```

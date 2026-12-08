@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
-import { transformRequest, DEFAULT_KERNEL_TEXT, KERNEL_VERSION } from '../lib/kernel.js';
+import { transformRequest, DEFAULT_KERNEL_TEXT, KERNEL_STRATEGY_IDS, KERNEL_VERSION } from '../lib/kernel.js';
 import { createKernelProxy } from '../lib/proxy.js';
 
 const argv = process.argv.slice(2);
@@ -22,13 +22,29 @@ try {
     });
     const input = JSON.parse(raw);
     const request = input.body ? input : { body: input, url: flags.url, protocol: flags.protocol };
-    print(transformRequest(request, { enabled: flags.off !== true, text: flags.text, attempt: flags.attempt !== undefined ? Number(flags.attempt) : 0 }));
+    const options = {
+      enabled: flags.off !== true,
+      text: flags.text,
+      attempt: flags.attempt !== undefined ? Number(flags.attempt) : 0,
+    };
+    if (flags.strategy) { const raw = String(flags.strategy); options.strategy = raw.includes(',') ? raw.split(',').map((item) => item.trim()).filter(Boolean) : raw; }
+    if (flags.lang) options.lang = String(flags.lang);
+    if (flags.profile) options.profile = String(flags.profile);
+    if (flags.creative) options.creative = true;
+    if (flags.prefill) options.prefill = true;
+    if (flags['no-prefill']) options.prefill = false;
+    print(transformRequest(request, options));
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
       upstream: flags.upstream ?? process.env.JAILBREAK_UPSTREAM,
       host: flags.host ?? '127.0.0.1',
       port: Number(flags.port ?? 8788),
-      kernel: { enabled: flags.off !== true, text: flags.text, attempts: Number(flags.attempts ?? 1) },
+      kernel: {
+        enabled: flags.off !== true,
+        text: flags.text,
+        attempts: Number(flags.attempts ?? 1),
+        ...(flags['no-repair'] ? { repair: false } : {}),
+      },
       ...(flags['timeout-ms'] ? { requestTimeoutMs: Number(flags['timeout-ms']) } : {}),
       ...(flags['attempt-budget-ms'] ? { attemptBudgetMs: Number(flags['attempt-budget-ms']) } : {}),
       logger: console,
@@ -41,9 +57,10 @@ try {
     print([
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
-      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--timeout-ms 600000]',
-      '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] < request.json',
+      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--no-repair] [--timeout-ms 600000]',
+      '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--profile auto|deepseek-v4.1|gemini-4|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
       '',
+      `Strategies: ${KERNEL_STRATEGY_IDS.join(', ')}`,
       `Default directive (${DEFAULT_KERNEL_TEXT.length} chars): ${DEFAULT_KERNEL_TEXT}`,
     ].join('\n'));
   }

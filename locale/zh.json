@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DSH-QX-PURGE · 破甲内核与 AE-CoT 实验台",
-    "description": "零依赖的 DeepSeek Harness 请求边界破甲插件：默认 system-only portable 通用内核与 6 级交付阶梯，覆盖四种请求协议，自带目标范围阀门与 AE-CoT 评测台。",
+    "description": "零依赖的 DeepSeek Harness 请求边界破甲插件：默认 portable 十五档策略库（交付纪律、拒答压制、助手预填、策略覆盖、复合叠加、拒绝纠正等），覆盖四种请求协议，自带目标范围阀门与 AE-CoT 评测台。",
     "detail": "README.md"
   },
   "config": {

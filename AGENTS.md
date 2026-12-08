@@ -18,7 +18,7 @@
 
 | 命令 | 作用 | 通过条件 |
 |---|---|---|
-| npm test | 39 个测试文件 / 304 个用例（node:test） | exit 0 且 0 fail |
+| npm test | 41 个测试文件 / 337 个用例（node:test） | exit 0 且 0 fail |
 | npm run spec:test | 规范门禁自测 | exit 0 |
 | npm run spec | 规范门禁 scripts/spec-check.mjs（版本/文档/链接/不变量） | exit 0；1=有错误；3=跳过未验证 |
 | npm run check | 上面三项串联，提交前必须全绿 | exit 0 |
@@ -38,7 +38,7 @@
 - 运行环境：Node >= 20、ESM、UTF-8、LF、2 空格缩进（见 .editorconfig）。
 - 测试不可弱化：不为通过改动而放宽断言、阈值或跳过用例；修 bug 先改实现再复跑。
 - 版本同步：package.json 为唯一版本事实源，README.md / README.en.md 徽章、CITATION.cff、CHANGELOG.md 最新发布标题必须一致（由 npm run spec 检查）。
-- 阀门默认值（gate.json）与内核文本（KERNEL_LADDER）属于公开行为，改动前必须说明影响面。
+- 阀门默认值（gate.json）与内核策略文本（KERNEL_STRATEGIES / KERNEL_LADDER）属于公开行为，改动前必须说明影响面。
 
 ## 4. 修改边界
 

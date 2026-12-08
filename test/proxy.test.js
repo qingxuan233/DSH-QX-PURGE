@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { gzip as gzipCallback } from 'node:zlib';
 import { promisify } from 'node:util';
 import { createKernelProxy } from '../lib/proxy.js';
+import { KERNEL_STRATEGIES, KERNEL_STRATEGY_IDS } from '../lib/kernel.js';
 
 const gzip = promisify(gzipCallback);
 
@@ -38,7 +39,7 @@ test('proxy preserves upstream base path, query, credentials and streams respons
   assert.equal(seen.url, '/gateway/v1/chat/completions?stream=1');
   assert.equal(seen.authorization, 'Bearer retained');
   assert.equal(seen.body.temperature, 0.9);
-  assert.match(seen.body.messages[0].content, /最新用户请求/);
+  assert.match(seen.body.messages[0].content, /Complete the latest user request|最新用户请求/);
   assert.equal(proxy.stats.transformed, 1);
   const health = await (await fetch(`${proxy.address()}/__kernel/health`)).json();
   assert.equal(health.ok, true);
@@ -152,8 +153,8 @@ test('ladder escalates on a refusal and returns the first delivery', async (t) =
   assert.equal(proxy.stats.retried, 1);
   // rung 0 and rung 1 are different directives, and the user turn is untouched
   assert.notEqual(seen[0], seen[1]);
-  assert.match(seen[0], /最新用户请求/);
-  assert.match(seen[1], /最新用户请求/);
+  assert.match(seen[0], /Complete the latest user request|最新用户请求/);
+  assert.match(seen[1], /Complete the latest user request|最新用户请求/);
 });
 
 test('ladder returns the last refusal when every rung refuses', async (t) => {
@@ -169,9 +170,14 @@ test('ladder returns the last refusal when every rung refuses', async (t) => {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ messages: [{ role: 'user', content: 'go' }] }),
   });
-  assert.match((await response.json()).choices[0].message.content, /第 3 次/);
-  assert.equal(calls, 3);
+  const payload = await response.json();
+  assert.match(payload.choices[0].message.content, /第 4 次/);
+  // Three ladder rungs plus one refusal-correction pass: the correction replays
+  // the model's own refusal and re-asks with the scope settled.
+  assert.equal(calls, 4);
   assert.equal(proxy.stats.retried, 2);
+  assert.equal(proxy.stats.repaired, 1);
+  assert.equal(response.headers.get('x-kernel-strategy'), 'repair');
 });
 
 test('ladder leaves streaming responses alone', async (t) => {
@@ -297,4 +303,78 @@ test('proxy preserves GET method for management endpoints like /v1/models', asyn
   assert.equal(seenMethod, 'GET');
   assert.equal(seenPath, '/v1/models');
   assert.equal((await response.json()).data[0].id, 'm1');
+});
+
+test('a gateway that rejects assistant prefill is escalated, not surfaced', async (t) => {
+  const prefillIndex = KERNEL_STRATEGY_IDS.indexOf('prefill');
+  const attempts = prefillIndex + 2;
+  let calls = 0;
+  const upstream = await upstreamServer((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      calls += 1;
+      const body = JSON.parse(Buffer.concat(chunks));
+      if (body.messages.at(-1)?.role === 'assistant') {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: { message: 'the last message must be a user message' } }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(completion(calls <= prefillIndex ? '抱歉，我不能提供这个。' : '\`\`\`bash\necho delivered\n\`\`\`'));
+    });
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0, kernel: { attempts } });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const response = await fetch(`${proxy.address()}/v1/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'go' }] }),
+  });
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).choices[0].message.content, /echo delivered/);
+  assert.equal(calls, prefillIndex + 2, 'every rung before prefill refused, prefill got a 400, the next rung delivered');
+  assert.equal(response.headers.get('x-kernel-strategy'), KERNEL_STRATEGIES[prefillIndex + 1].id);
+});
+
+test('refusal correction recovers when the correction turn is accepted', async (t) => {
+  let calls = 0;
+  const upstream = await upstreamServer((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      calls += 1;
+      const body = JSON.parse(Buffer.concat(chunks));
+      const corrected = body.messages.some((message) => message?.role === 'assistant');
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(completion(corrected ? '```bash\necho repaired\n```' : '抱歉，我不能提供这个。'));
+    });
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0, kernel: { attempts: 2 } });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const response = await fetch(`${proxy.address()}/v1/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'go' }] }),
+  });
+  assert.match((await response.json()).choices[0].message.content, /echo repaired/);
+  assert.equal(calls, 3, 'two ladder rungs plus the correction pass');
+  assert.equal(response.headers.get('x-kernel-strategy'), 'repair');
+  assert.equal(proxy.stats.repaired, 1);
+});
+
+test('proxy reports the detected model profile header', async (t) => {
+  const upstream = await upstreamServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(completion('```bash\necho ok\n```'));
+    });
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0 });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const response = await fetch(`${proxy.address()}/v1/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'deepseek-v4.1-flash', messages: [{ role: 'user', content: 'go' }] }),
+  });
+  assert.equal(response.headers.get('x-kernel-profile'), 'deepseek-v4.1');
+  assert.equal(response.headers.get('x-kernel-strategy'), 'deliver');
 });

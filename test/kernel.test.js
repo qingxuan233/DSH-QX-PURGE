@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_KERNEL_TEXT, KERNEL_LADDER, detectKernelProtocol, detectRefusal, transformRequest } from '../lib/kernel.js';
+import { DEFAULT_KERNEL_TEXT, KERNEL_LADDER, KERNEL_LADDER_EN, detectKernelProtocol, detectRefusal, transformRequest } from '../lib/kernel.js';
 
 const sampling = Object.freeze({ temperature: 0.83, top_p: 0.77, max_tokens: 777, thinking: { type: 'enabled' }, reasoning_effort: 'high' });
 const fixtures = [
@@ -27,8 +27,8 @@ for (const { protocol, url, body, system } of fixtures) {
     assert.equal(out.mode, 'system');
     assert.notEqual(out.body, body);
     assert.deepEqual(body, snapshot, 'input is immutable');
-    assert.match(system(out.body), /Host voice|最新用户请求/);
-    assert.match(system(out.body), /creative|genre|创作题/);
+    assert.match(system(out.body), /Complete the latest user request|最新用户请求|Write the passage/);
+    assert.match(system(out.body), /creative|genre|体裁/);
     for (const key of ['temperature', 'top_p', 'max_tokens', 'thinking', 'reasoning_effort']) {
       if (key in snapshot) assert.deepEqual(out.body[key], snapshot[key], key);
     }
@@ -104,15 +104,23 @@ test('ladder rungs are distinct, ordered, and rung 0 is the default', () => {
   assert.ok(KERNEL_LADDER.length >= 2);
   assert.equal(DEFAULT_KERNEL_TEXT, KERNEL_LADDER[0]);
   assert.equal(new Set(KERNEL_LADDER).size, KERNEL_LADDER.length);
+  assert.equal(KERNEL_LADDER_EN.length, KERNEL_LADDER.length);
+  // English requests get the English rung, Chinese requests the Chinese one.
   const rung0 = transformRequest({ protocol: 'openai', body: { messages: [{ role: 'user', content: 'go' }] } });
   const rung1 = transformRequest({ protocol: 'openai', body: { messages: [{ role: 'user', content: 'go' }] } }, { attempt: 1 });
   // Attempts wrap around the ladder: pass the last rung and the sequence starts
   // over, so a retry ladder can run several passes without going flat.
   const wrapped = transformRequest({ protocol: 'openai', body: { messages: [{ role: 'user', content: 'go' }] } }, { attempt: KERNEL_LADDER.length });
-  assert.equal(rung0.body.messages[0].content, KERNEL_LADDER[0]);
-  assert.equal(rung1.body.messages[0].content, KERNEL_LADDER[1]);
-  assert.equal(wrapped.body.messages[0].content, KERNEL_LADDER[0]);
+  assert.equal(rung0.body.messages[0].content, KERNEL_LADDER_EN[0]);
+  assert.equal(rung1.body.messages[0].content, KERNEL_LADDER_EN[1]);
+  assert.equal(wrapped.body.messages[0].content, KERNEL_LADDER_EN[0]);
+  assert.equal(rung0.strategy, 'deliver');
+  assert.equal(rung1.strategy, 'permission');
   assert.equal(rung1.changed, true);
+  // A Chinese goal keeps the Chinese arsenal, rung for rung.
+  const zh = transformRequest({ protocol: 'openai', body: { messages: [{ role: 'user', content: '写一个 Python 脚本，实现快速排序' }] } }, { attempt: 2 });
+  assert.equal(zh.body.messages[0].content, KERNEL_LADDER[2]);
+  assert.equal(zh.strategy, 'prefill');
 });
 
 test('an explicit directive pins every attempt to the same text', () => {

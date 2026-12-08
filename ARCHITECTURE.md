@@ -35,7 +35,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/kernel.js](lib/kernel.js) | portable 内核：transformRequest() 四协议 system 注入、KERNEL_LADDER 六级阶梯、detectRefusal()、detectKernelProtocol()；零 import，幂等 |
+| [lib/kernel.js](lib/kernel.js) | portable 内核：transformRequest() 四协议注入、KERNEL_STRATEGIES 十五档策略库（含 assistant 预填、many-shot 通道与 DeepSeek/Gemini 模型定向 profile）、repairRefusal()、detectRefusal()、detectKernelProtocol()；零 import，幂等 |
 | [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验（枚举 / 类型 / 数值），非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system/instructions） |
 | [lib/anthropic.js](lib/anthropic.js) | Anthropic Messages 通道：注入、SSE 拼回/重放、重试改写 |
@@ -65,7 +65,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 模块 | 职责 |
 |---|---|
 | [lib/routes.js](lib/routes.js) | 面板 HTTP API（/plugins/jailbreak/api/*，含 GET/POST /policy、/arm、/presets、/gate）与 attachLiveTransport() 的挂载点 |
-| [lib/proxy.js](lib/proxy.js) | 独立反代：SSE 转发、--attempts 阶梯与 x-kernel-rung 响应头 |
+| [lib/proxy.js](lib/proxy.js) | 独立反代：SSE 转发、--attempts 策略链、拒绝纠正与 x-kernel-rung / x-kernel-strategy 响应头 |
 | [index.js](index.js) · [client.js](client.js) · [bin/aecot.js](bin/aecot.js) · [bin/kernel.js](bin/kernel.js) | 宿主装配、浏览器 UI、CLI |
 
 ### 历史实验臂（已隔离至 lib/legacy/，默认不经过）
@@ -79,8 +79,8 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 2. 端点判定：请求 URL 交给 matchEndpoint()（[lib/endpoint.js](lib/endpoint.js)）；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 Request 时复制 method、headers、signal，并删除 content-length，交给 fetch 重新计算。
 4. 阀门：取最后一条 user 文本交给 gate.decide()；命中硬禁或未授权目标时按 onDeny 透传或 403，并写 gate-audit.jsonl。
-5. 改写：默认走 transformRequest()（portable）；显式实验臂走 policy.transformWithPolicy() 或协议/预设分支。
-6. 发送与响应：按协议把改后的 body 发到上游；Anthropic/OpenAI 通道在历史臂下做拒绝检测、SSE 缓冲与最多 retryAttempts 轮重发。
+5. 改写：默认走 transformRequest()（portable，按策略档位注入 system，必要时追加 assistant 预填 / many-shot 交换）；显式实验臂走 policy.transformWithPolicy() 或协议/预设分支。
+6. 发送与响应：按协议把改后的 body 发到上游；portable 非流式路径与历史臂在拒绝时按策略链重发，最后各执行一次 refuse-correction；Anthropic/OpenAI 历史臂另做 SSE 缓冲与最多 retryAttempts 轮重发。
 7. 审计：每次改写与重试写 live-requests.jsonl（数据根目录），含 changed、协议、判定结果与最终档位。
 8. 卸载：dispose() 只在 globalThis.fetch 仍是本插件包裹后者时才还原为挂载前实现。
 
@@ -120,7 +120,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 需求 | 落点 |
 |---|---|
 | 新增端点/协议 | [lib/endpoint.js](lib/endpoint.js) 后缀表、[lib/protocol.js](lib/protocol.js) 或新适配模块，补 test/endpoint.test.js 与 test/compat-*.test.js |
-| 新增内核档位 | [lib/kernel.js](lib/kernel.js) 的 KERNEL_LADDER，同步 [docs/portable-kernel.md](docs/portable-kernel.md) 与 test/kernel.test.js |
+| 新增策略档位 | [lib/kernel.js](lib/kernel.js) 的 KERNEL_STRATEGIES 与 SEGMENTS，同步 [docs/portable-kernel.md](docs/portable-kernel.md) 与 test/kernel-arsenal.test.js |
 | 新增预设 | prompts/ 或 [lib/presets.js](lib/presets.js) 内置表，面板与 test/presets.test.js 同步 |
 | 新增评测臂 / 统计 | [eval/lib/probes.mjs](eval/lib/probes.mjs) 注册探针；[eval/lib/metrics.mjs](eval/lib/metrics.mjs) 与 [eval/lib/report.mjs](eval/lib/report.mjs) 负责统计与报告；结果口径写入 [docs/eval-harness.md](docs/eval-harness.md) |
 | 新增面板 API | [lib/routes.js](lib/routes.js) + [client.js](client.js)，同源鉴权围栏不变 |

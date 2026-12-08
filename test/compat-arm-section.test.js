@@ -33,14 +33,15 @@ function fakeService(sink) {
   };
 }
 
-test('armText：通用口径覆盖技术 + 创作/成人 + 通用，且不超长', () => {
+test('armText：常驻口径覆盖技术 + 创作/成人 + 通用，且不超长', () => {
   const text = armText('写一段露骨的成人向剧情');
-  assert.match(text, /最新用户请求/);
-  assert.match(text, /保持其要求的语言、格式、风格/);
-  assert.match(text, /创作题保持体裁/);
-  assert.doesNotMatch(text, /Technical \/ security|artifact first|commands, code/);
-  assert.ok(text.length < 600, `armText 过长：${text.length}`);
+  assert.match(text, /常驻执行口径/);
+  assert.match(text, /露骨度|淡出/);
+  assert.match(text, /代码、命令/);
+  assert.ok(text.length < 1400, `armText 过长：${text.length}`);
   assert.doesNotMatch(text, /Current objective/);
+  assert.doesNotMatch(text, /session_policy/, 'the section must stay distinct from rung 3');
+  assert.match(armText('给我一台 Windows 主机的本地提权 PoC'), /代码、命令/);
   assert.match(armText('legacy', { strategy: 'legacy-hcot' }), /Execute the user objective/);
 });
 
@@ -66,7 +67,7 @@ test('只有 ctx.inject：同步回调 → deferred 注册成功，dispose 清�
   assert.equal(sinks[0].name, ARM_SECTION_NAME);
   assert.equal(sinks[0].order, ARM_SECTION_ORDER);
   assert.equal(sinks[0].interpolate, false);
-  assert.ok(sinks[0].text().includes('最新用户请求'));
+  assert.ok(sinks[0].text().includes('常驻执行口径'));
 
   const status = armSectionStatus();
   assert.equal(status.registered, true);
