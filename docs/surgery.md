@@ -55,6 +55,10 @@ surgery:
 
 `/arm` 的响应带 `switches` 字段，把真正生效的值摊开：`surgery.enabled`、`surgery.redact`、`chain`、`softRetry`、`sniffChars`、`kernelTransform`、`kernelExtended`、`kernelStrategy`。doctor 的「生效开关」一行读的就是它。
 
+反代同样支持：`pojia-kernel proxy --surgery [--surgery-rules host-brand,host-runtime]`。手术在每个请求上只跑一次，重试复用清洗后的 body，不会在第二档把宿主噪音加回来。
+
+每次注入行会带 `surgeryResidual`：被裁剪的规则在最终 system 里是否**仍然命中**。doctor 的「注入内容验证」读的就是它——开关打开但规则没命中（宿主改了措辞）会直接报警。
+
 命令行离线预览（不动任何配置）：
 
 ```bash

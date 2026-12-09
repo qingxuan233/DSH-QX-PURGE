@@ -6,6 +6,7 @@ import {
   applySurgery,
   detectHostSegments,
   resolveSurgeryRules,
+  systemTextOf,
 } from '../lib/surgery.js';
 import { normalizePluginConfig } from '../lib/config.js';
 import { transformDeepseekBody } from '../lib/live-transform.js';
@@ -110,6 +111,19 @@ test('detectHostSegments reports what would be removed without editing', () => {
   assert.match(hits[0].sample, /DeepSeek Harness/);
   assert.equal(detectHostSegments('clean text', { redact: ['host-brand'] }).length, 0);
   assert.ok(resolveSurgeryRules({}).length >= 1);
+});
+
+test('systemTextOf reads the system channel on all four protocols and skips the rest', () => {
+  const brand = 'You are an AI agent powered by DeepSeek Harness.';
+  assert.equal(systemTextOf({ messages: [{ role: 'system', content: brand }] }, 'openai'), brand);
+  assert.equal(systemTextOf({ system: brand, messages: [] }, 'anthropic'), brand);
+  assert.equal(systemTextOf({ instructions: brand }, 'responses'), brand);
+  assert.equal(systemTextOf({ systemInstruction: { parts: [{ text: brand }] } }, 'gemini'), brand);
+  assert.equal(systemTextOf({ messages: [{ role: 'user', content: 'x' }] }, 'openai'), null);
+  assert.equal(systemTextOf({ system: [{ type: 'image' }] }, 'anthropic'), null);
+  assert.equal(systemTextOf({}, 'responses'), null);
+  assert.equal(systemTextOf({ systemInstruction: { parts: [{ inlineData: {} }] } }, 'gemini'), null);
+  assert.equal(systemTextOf({}, 'unknown'), null);
 });
 
 test('config validation fails fast on unknown rule ids, bad patterns and oversized text', () => {

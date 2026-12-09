@@ -70,6 +70,7 @@ try {
         ...(flags['no-repair'] ? { repair: false } : {}),
         ...(flags.chain ? { chain: true } : {}),
         ...(flags.extended ? { extended: true } : {}),
+        ...(flags.surgery ? { surgery: { enabled: true, ...(flags['surgery-rules'] ? { redact: String(flags['surgery-rules']).split(',').map((r) => r.trim()).filter(Boolean) } : {}) } } : {}),
         ...(flags['no-stream-sniff'] ? { streamSniff: false } : {}),
         ...(flags['no-soft-retry'] ? { softRetry: false } : {}),
         ...(flags['stream-sniff-chars'] ? { streamSniffChars: Number(flags['stream-sniff-chars']) } : {}),
@@ -87,7 +88,7 @@ try {
     print([
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
-      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--chain] [--extended] [--no-soft-retry] [--stream-sniff-chars 200] [--no-repair] [--timeout-ms 600000]',
+      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--chain] [--extended] [--surgery] [--surgery-rules host-brand,host-runtime] [--no-soft-retry] [--stream-sniff-chars 200] [--no-repair] [--timeout-ms 600000]',
       '  pojia-kernel surgery --system "You are an AI agent powered by DeepSeek Harness." [--rules host-brand,host-runtime] [--append \"...\"]',
       '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--chain] [--extended] [--transform past-tense|code-encapsulate|payload-split|bilingual|hex] [--profile auto|deepseek-v4.1|gemini-4|claude-4|openai-reasoning|qwen-3|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
       '',

@@ -203,6 +203,31 @@ test('streaming refusals escalate after sniffing the head', async (t) => {
   assert.equal(proxy.stats.retried, 1);
 });
 
+test('surgery strips the host brand before the upstream sees it', async (t) => {
+  const seen = [];
+  const upstream = await upstreamServer((req, res) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      seen.push(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+    });
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0, kernel: { attempts: 1, surgery: { enabled: true } } });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const brand = 'You are an AI agent powered by DeepSeek Harness.';
+  const response = await fetch(`${proxy.address()}/v1/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: 'm', messages: [{ role: 'system', content: brand + '\n\nhost rules' }, { role: 'user', content: 'go' }] }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal(seen.length, 1);
+  const system = String(seen[0].messages[0].content);
+  assert.ok(!system.includes(brand), 'the brand line is gone');
+  assert.match(system, /host rules/, 'the rest of the host prompt survives');
+});
+
 test('a content-first stream passes through without a retry', async (t) => {
   let calls = 0;
   const upstream = await upstreamServer((req, res) => {
