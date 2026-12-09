@@ -99,7 +99,7 @@ test('预设列表里存在 route 合成项：面板下拉能选中默认值', (
     assert.equal(route.chars, 0);
     // 其余内置预设仍然齐全，没有被合成项挤掉
     const names = new Set(rows.map((r) => r.name));
-    for (const name of ['universal', 'creative', 'engine-v2', 'deepseek', 'code', 'off']) {
+    for (const name of ['universal', 'creative', 'off', 'deepseek-v4.1', 'gemini-4']) {
       assert.ok(names.has(name), `缺少内置预设 ${name}`);
     }
   } finally {

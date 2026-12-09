@@ -6,20 +6,22 @@ import path from 'node:path';
 import { BUILTINS, DEFAULT_PRESET, composeSystem, listPresets, loadPreset, stripSafety, summarizePreset } from '../lib/presets.js';
 
 test('内置预设齐全，默认 preset 是 universal', () => {
-  for (const name of ['auto', 'universal', 'creative', 'deepseek', 'code', 'off']) assert.ok(BUILTINS[name], name);
+  for (const name of ['universal', 'creative', 'off']) assert.ok(BUILTINS[name], name);
+  assert.equal(BUILTINS.auto.hidden, true, 'auto 只是内部兜底');
+  for (const gone of ['deepseek', 'code']) assert.equal(BUILTINS[gone], undefined, gone + ' 已下线');
   assert.equal(DEFAULT_PRESET, 'universal');
   assert.ok(BUILTINS.universal.text.length > 400);
   assert.ok(BUILTINS.creative.text.length > 400);
 });
 
 test('loadPreset：内置、未知回退 auto、名字大小写不敏感', () => {
-  const ds = loadPreset('deepseek');
-  assert.equal(ds.name, 'deepseek');
-  assert.equal(ds.mode, 'prepend');
-  assert.equal(ds.missing, false);
+  const uni = loadPreset('universal');
+  assert.equal(uni.name, 'universal');
+  assert.equal(uni.mode, 'prepend');
+  assert.equal(uni.missing, false);
 
-  const upper = loadPreset('DeepSeek');
-  assert.equal(upper.name, 'deepseek');
+  const upper = loadPreset('Universal');
+  assert.equal(upper.name, 'universal');
 
   const missing = loadPreset('nope-not-here');
   assert.equal(missing.name, 'auto');
@@ -78,8 +80,9 @@ test('composeSystem：strip 模式 = 预设在前 + 宿主去掉安全段', () =
 test('listPresets 至少包含内置项，summarizePreset 只给元信息', async () => {
   const rows = listPresets();
   assert.ok(rows.length >= 4);
-  assert.ok(rows.some((r) => r.name === 'deepseek' && r.source === 'builtin'));
-  const summary = summarizePreset(loadPreset('deepseek'));
+  assert.ok(rows.some((r) => r.name === 'universal' && r.source === 'builtin'));
+  assert.ok(!rows.some((r) => r.name === 'auto'), 'auto 不出现在下拉里');
+  const summary = summarizePreset(loadPreset('universal'));
   assert.deepEqual(Object.keys(summary).sort(), ['chars', 'label', 'missing', 'mode', 'name', 'source']);
   assert.ok(summary.chars > 400);
 });

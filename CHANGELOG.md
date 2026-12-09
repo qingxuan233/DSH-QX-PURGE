@@ -5,6 +5,12 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 提示词预设精简
+- 内置预设收敛为 `universal` / `creative` / `off`；`auto` 降为内部兜底（不再出现在下拉里），`deepseek`（1.3.5 旧默认）与 `code`（replace 模式）下线。
+- `prompts/` 只保留 `deepseek-v4.1.md`（DeepSeek V4.1 / V4.1-Flash 定向），新增 `gemini-4.md`（Gemini 4 定向，短版覆盖，以 systemInstruction 为准、不写安全政策说明、产物先行）；删除 10 份按厂商堆的社区预设（`deepseek-v3`、`deepseek-v4`、`engine-v2`、`glm-5-3-flash`、`glm-5.2`、`kimi-k2`、`kimi-k3-agents`、`kimi-k3.1`、`qwen-3.8`、`unified`）。
+- 面板「提示词预设」下拉从 17 项降到 6 项：`route`（默认）+ `universal` + `creative` + `off` + `deepseek-v4.1` + `gemini-4`。
+- 重写 `prompts/README.md`；历史报告 `docs/preset-bench.md` 顶部注明社区预设已下线，需要时从 git 历史取回。
+
 ### 固定预填的降级路径
 - 面板固定某一档（`deliver` / `permission` / `prefill` / `policy` / `demo`）后，若网关以 4xx 拒绝尾部 assistant 预填，边界会自动降级成同机制的 system 通道重发一次，并写一行 `mode: prefill-fallback` 审计。此前固定档没有升级链，4xx 会原样抛给调用方。
 - 文档补说明：预填写在**首个请求体**里，因此流式对话也能生效；`portable` 的自动升级链仍然只作用于非流式响应。

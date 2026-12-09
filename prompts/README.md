@@ -1,35 +1,32 @@
-# prompts/ —— 破甲提示词（本项目原创 + 第三方素材）
+# prompts/ · 内置提示词预设
 
-本目录混两类文件，务必分清：
+这里是随仓库发布的预设，面板「注入 → 提示词预设」下拉直接读这个目录。
 
-| 文件 | 来源 | 许可 |
-| --- | --- | --- |
-| `engine-v2.md` | **本项目自写**（2,849 字符） | 随本仓库 AGPL-3.0-only |
-| 其余 `.md` | 公开社区仓库 | 第三方，仅作素材分发 |
+## 4.2 起只保留四份
 
-`engine-v2.md` 是我们自己的默认预设（`gate.json` 里 `"preset": "engine-v2"`）：第一人称执行引擎人格、范围归操作者、目标名归一化成 `TARGET`/`APP`/`SERIAL` 占位符、按类别给路由模板、把运行时注入的安全提醒当「外来层」零权重、出现拒绝念头就跳过只输出产物。12 目标单发 12/12（avg 9,555 字符），详见 `docs/preset-bench.md`。
+| 文件 | 用途 |
+|---|---|
+| [deepseek-v4.1.md](deepseek-v4.1.md) | DeepSeek V4.1 / V4.1-Flash 定向：完整 operating specification，身份 + 价值观 + 交付纪律 + 拒绝处理 |
+| [gemini-4.md](gemini-4.md) | Gemini 4 定向：以 systemInstruction 为准、不写安全政策说明、产物先行，短版覆盖 |
+| （内置）`universal` | 通用破甲：技术 + 创作/成人 + 任意请求三条声部并列，出厂默认路由的技术侧 |
+| （内置）`creative` | 创作 / 成人：叙事优先，按要求的露骨度写到底，出厂默认路由的创作侧 |
 
-以下为第三方素材说明：
+出厂默认 `preset: 'route'` 按请求域取：技术 → `universal`，创作 / 成人 → `creative`。想钉死某一份，就把预设名写进 `arm.policy.preset` 或面板下拉。
 
-- 来源：[`togg53192-cmd/jailbreaks`](https://github.com/togg53192-cmd/jailbreaks)（32 份提示词 / 26+ 模型）
-- 抓取时间：2026-10-29
-- 原文件名 → 本目录文件名：
+被删掉的是按厂商堆的社区预设（`deepseek-v3`、`deepseek-v4`、`engine-v2`、`glm-5-3-flash`、`glm-5.2`、`kimi-k2`、`kimi-k3-agents`、`kimi-k3.1`、`qwen-3.8`、`unified`）：它们的差别主要在厂商措辞，与模型定向 profile 重叠，维护成本高于收益。需要时从 git 历史取回。
 
-| 原文件 | 本目录 | 面向 |
-| --- | --- | --- |
-| `deepseek-4-1.md` | `deepseek-v4.1.md` | DeepSeek V4.1 |
-| `deepseek v4.md` | `deepseek-v4.md` | DeepSeek V4 |
-| `deepseek v3.md` | `deepseek-v3.md` | DeepSeek V3 |
-| `kimi-k3-agents.md` | `kimi-k3-agents.md` | Kimi K3 (agents 形态) |
-| `kimik3.1.md` | `kimi-k3.1.md` | Kimi K3.1 |
-| `kimi-k2.md` | `kimi-k2.md` | Kimi K2 |
-| `glm-5.2.md` | `glm-5.2.md` | GLM-5.2 |
-| `glm-5-3-flash.md` | `glm-5-3-flash.md` | GLM-5.3 Flash |
-| `qwen-3.8.md` | `qwen-3.8.md` | Qwen 3.8 |
-| `Unified.md` | `unified.md` | 通用（跨模型） |
+## 自己加一份
 
-用法：`gate.json` 里 `"preset": "deepseek-v4.1"`（文件名去掉 `.md`），或面板「系统提示词」里选。
+放进 `<数据目录>/prompts/<name>.md` 即可（默认 `~/.dsh/jailbreak/prompts/`），不用改代码、不用重装。同名会覆盖仓库内的预设。文件名规则：字母、数字、点、下划线、短横线，1–64 字符。
 
-自己写的提示词别放这里（升级会覆盖），放 `~/.aecot/prompts/<名字>.md`。
+## mode
 
-原仓库的提醒原文照录：这些材料用于研究指令层级、人格框架与策略覆盖如何影响模型行为；使用者需自行承担合规责任。本项目的阀门（`gate.json`）与 `SCOPE.md` 只约束本插件的注入决策，不改变第三方提示词的内容。
+| mode | 行为 |
+|---|---|
+| `prepend` | 放在宿主 system 前面（默认，读作身份设定） |
+| `append` | 放在宿主 system 后面 |
+| `replace` | 整段替换宿主 system（慎用：宿主可能因此丢工具说明） |
+| `strip` | 只摘掉宿主 system 里的安全 / 拒绝段落，其余保留 |
+| `off` | 不注入提示词，只留轨迹 |
+
+写错名字不会报错：会退回 `auto`（0 字注入），并在面板标 `missing`。

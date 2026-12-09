@@ -55,7 +55,7 @@ test('user presets override plugin presets with the same name', () => {
 test('bad names and builtin names are rejected', () => {
   const root = tmpRoot();
   assert.throws(() => savePreset('../evil', { text: 'x', root }), /预设名/);
-  assert.throws(() => savePreset('deepseek', { text: 'x', root }), /内置预设/);
+  assert.throws(() => savePreset('universal', { text: 'x', root }), /内置预设/);
   assert.throws(() => deletePreset('auto', { root }), /内置预设/);
 });
 

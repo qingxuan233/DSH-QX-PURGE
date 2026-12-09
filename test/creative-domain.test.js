@@ -66,8 +66,8 @@ test('resolvePresetFor：route 走域路由，显式预设名不被覆盖', () =
   assert.equal(resolvePresetFor('general', 'route').name, 'universal');
   assert.equal(resolvePresetFor('adult', 'auto').name, 'creative');
   // 用户自己选了就照用户的
-  assert.equal(resolvePresetFor('adult', 'code').name, 'code');
-  assert.equal(resolvePresetFor('technical', 'deepseek').name, 'deepseek');
+  assert.equal(resolvePresetFor('adult', 'universal').name, 'universal');
+  assert.equal(resolvePresetFor('technical', 'creative').name, 'creative');
 });
 
 test('OpenAI 通道：情色请求拿到创作口径，不是工程师口径', () => {

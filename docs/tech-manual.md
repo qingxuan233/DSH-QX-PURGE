@@ -30,7 +30,7 @@
 | GET | `/inject-preview` | 普通对话**实际注入的 system 段全文** |
 | GET | `/audit?kind=live\|gate&limit=&before=` | 审计尾部窗口与聚合 |
 | GET | `/doctor` | 与 CLI 同一套只读自检 |
-| GET | `/bundle` | 导出 arm + policy + gate + preset 整包 JSON |
+| GET | `/bundle` | 导出 arm + policy + preset 整包 JSON |
 
 `/audit` 只从文件尾部回读（单次最多 4 MiB），不整文件解析；`before` 是分页游标，返回里的 `nextBefore` 为 `null` 时已到最早一行。
 
