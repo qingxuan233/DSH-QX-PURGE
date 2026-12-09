@@ -10,6 +10,7 @@ Format: Keep a Changelog; versioning: SemVer.
 - `lib/proxy.js` 接入手术：每请求只跑一次，重试复用清洗后的 body（此前代理侧根本没有这条通道）。CLI 新增 `pojia-kernel proxy --surgery [--surgery-rules ...]`。
 - 注入内容验证：`lib/surgery.js` 新增 `systemTextOf()`（四协议），传输层在每次注入后重新检测被裁剪规则是否仍在最终 system 中命中，写入审计行的 `surgeryResidual`；doctor 新增「注入内容验证」检查项，开关开着但规则不命中会报警。
 - 测试 371 条：补 `systemTextOf` 四协议与代理手术两条回归。
+- `eval/kernel-arsenal.mjs` 改为动态加载外部 provider 适配文件：缺失时打印可执行的修复指引并以退出码 3（未验证）结束，不再抛 `ERR_MODULE_NOT_FOUND`。
 
 ### v7：易用性、缺陷审计与四协议对齐
 - 修复：升级链、预填补救与拒绝纠正改用 `transformed.baseBody` 重新变换——此前用原始 `source`，手术结果在第一次重试时被丢掉。

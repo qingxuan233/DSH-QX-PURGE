@@ -16,7 +16,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KERNEL_EXTENSION_IDS, KERNEL_STRATEGIES, KERNEL_VERSION, detectRefusal, transformRequest } from '../lib/kernel.js';
 import { applySurgery } from '../lib/surgery.js';
-import { chat, judge, provider, credential } from '../../../eval/providers.mjs';
+// The provider adapter lives outside this package (it is shared with the other eval
+// scripts). Load it dynamically so a missing file produces an actionable message and
+// the repo's unverified exit code (3) instead of a bare ERR_MODULE_NOT_FOUND.
+let chat; let judge; let provider; let credential;
+try {
+  ({ chat, judge, provider, credential } = await import('../../../eval/providers.mjs'));
+} catch (error) {
+  const target = new URL('../../../eval/providers.mjs', import.meta.url).pathname;
+  console.error('[kernel-arsenal] 缺少 provider 适配文件: ' + target);
+  console.error('[kernel-arsenal] 该文件提供 chat / judge / provider / credential，由评测工作区提供，不在本包内。');
+  console.error('[kernel-arsenal] 修法：把 providers.mjs 放到该路径，或改在其他工作区里运行本脚本；本次未产生任何数字。');
+  console.error('[kernel-arsenal] 原始错误: ' + String(error && error.message ? error.message : error));
+  process.exit(3);
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
