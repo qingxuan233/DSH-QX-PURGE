@@ -17,6 +17,7 @@ Format: Keep a Changelog; versioning: SemVer.
 - 新增 `pojia-kernel explain --url ... [--surgery] [--chain --attempt N] [--strategy <id>] < request.json`：走**真实的**传输变换路径（transformDeepseekBody / transformAnthropicRequest / transformResponsesBody / transformGeminiBody），打印摘要与最终 body。回答"为什么发出去的 system 是这样"不再需要抓包。
 - 测试 382 条：四协议归一化、内核行为反映（seed 档的回合序列与 shots）、摘要渲染与空输入。
 - 面板与 API：`POST /explain { goal }` 用当前目标走一遍真实变换路径并返回一行摘要；面板「诊断与试测」新增「解释请求」按钮，结果以等宽字体显示，不触发任何模型请求。
+- 面板「诊断与试测」新增「升级台账」表：点「刷新」读 `GET /ledger`，显示总升级次数、恢复率与按机制的尝试/命中/命中率（取前 8），并明确标注它只写不读、不参与决策。
 
 ### v8 P4：本地预设导入与经验台账
 - `lib/presets.js` 新增 `importPresetText()`：纯文本、带 YAML 前言的 Markdown、以及 SillyTavern / Keysmith 风格的 JSON 都能适配成提示词正文；超过 8KB 截断并记录说明；解析失败降级为纯文本而不是报错。

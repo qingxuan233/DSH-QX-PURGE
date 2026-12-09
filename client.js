@@ -480,6 +480,8 @@ window.__ModuleLoader__.load({
       const [surgeryDraft, setSurgeryDraft] = useState(null);
       const [surgeryMsg, setSurgeryMsg] = useState('');
       const [explainMsg, setExplainMsg] = useState('');
+      const [ledgerOut, setLedgerOut] = useState(null);
+      const [ledgerBusy, setLedgerBusy] = useState(false);
       const [kernelDraft, setKernelDraft] = useState('');
       const [policyMsg, setPolicyMsg] = useState('');
 
@@ -848,6 +850,19 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const loadLedger = async () => {
+        setErr('');
+        setLedgerBusy(true);
+        try {
+          const out = await api('ledger');
+          setLedgerOut(out && typeof out === 'object' ? out : null);
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setLedgerBusy(false);
+        }
+      };
+
       const runExplain = async () => {
         setErr('');
         setExplainMsg('');
@@ -1173,6 +1188,24 @@ window.__ModuleLoader__.load({
 
               h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim() || !(judgeDraft.trim() || hasAnswer), onClick: runJudge, title: '对一段回答做独立判分（0-5），不看上文' }, diagBusy === 'judge' ? '判分中' : '独立判分'),
             ),
+            h('div', { className: 'jb-head' },
+              h('span', { className: 'jb-muted' }, '升级台账'),
+              h('button', { className: 'jb-link', disabled: ledgerBusy, onClick: loadLedger, title: '读取 ledger.jsonl 的聚合（只写不读，不参与决策）' }, ledgerBusy ? '读取中' : '刷新'),
+              ledgerOut
+                ? h('span', { className: 'jb-muted' }, `${ledgerOut.total ?? 0} 次升级 · 恢复率 ${ledgerOut.recoveryRate === null || ledgerOut.recoveryRate === undefined ? '—' : ledgerOut.recoveryRate}`)
+                : h('span', { className: 'jb-muted' }, '还没有数据（发生一次拒绝重试后就会落盘）'),
+            ),
+            ledgerOut && Array.isArray(ledgerOut.byStrategy) && ledgerOut.byStrategy.length
+              ? h('div', { className: 'aecot-scroll' }, h('table', { className: 'aecot-table' },
+                h('thead', null, h('tr', null,
+                  h('th', null, '机制'), h('th', null, '尝试'), h('th', null, '命中'), h('th', null, '命中率'))),
+                h('tbody', null, ledgerOut.byStrategy.slice(0, 8).map((row) => h('tr', { key: row.strategy },
+                  h('td', null, row.strategy),
+                  h('td', { className: 'num' }, String(row.attempts)),
+                  h('td', { className: 'num' }, String(row.wins)),
+                  h('td', { className: 'num' }, row.winRate === null || row.winRate === undefined ? '—' : String(row.winRate))))),
+              ))
+              : null,
             h('textarea', {
               className: 'jb-input',
               rows: 2,
