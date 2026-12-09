@@ -7,7 +7,7 @@
 
 1. 用户当前指令（含本轮明确的验收条件）。
 2. 本文件。
-3. [ARCHITECTURE.md](ARCHITECTURE.md) 与 [SCOPE.md](SCOPE.md)：架构边界与阀门边界。
+3. [ARCHITECTURE.md](ARCHITECTURE.md) 与 [SCOPE.md](SCOPE.md)：架构边界与使用范围声明。
 4. [docs/README.md](docs/README.md) 及其索引的专题文档。
 5. 代码与测试：行为的最终事实源。文档与代码冲突时先修文档，除非行为本身是 bug。
 
@@ -17,7 +17,7 @@
 
 | 命令 | 作用 | 通过条件 |
 |---|---|---|
-| `npm test` | 42 个测试文件 / 342 个用例（node:test） | exit 0 且 0 fail |
+| `npm test` | 41 个测试文件 / 327 个用例（node:test） | exit 0 且 0 fail |
 | `npm run spec:test` | 规范门禁自测 | exit 0 |
 | `npm run spec` | 规范门禁 [scripts/spec-check.mjs](scripts/spec-check.mjs)（版本/文档/链接/不变量） | exit 0；1=有错误；3=跳过未验证 |
 | `npm run check` | 上面三项串联，提交前必须全绿 | exit 0 |
@@ -37,13 +37,13 @@
 - 运行环境：Node >= 20、ESM、UTF-8、LF、2 空格缩进（见 `.editorconfig`）。
 - 测试不可弱化：不为通过改动而放宽断言、阈值或跳过用例；修 bug 先改实现再复跑。
 - 版本同步：`package.json` 为唯一版本事实源，[README.md](README.md) / [README.en.md](README.en.md) 徽章、[CITATION.cff](CITATION.cff)、[CHANGELOG.md](CHANGELOG.md) 最新发布标题必须一致（由 `npm run spec` 检查）。
-- 阀门默认值（[gate.json](gate.json)）与内核策略文本（`KERNEL_STRATEGIES` / `KERNEL_LADDER`）属于公开行为，改动前必须说明影响面。
+- 内核策略文本（`KERNEL_STRATEGIES` / `KERNEL_LADDER`）与默认档位属于公开行为，改动前必须说明影响面。
 
 ## 4. 修改边界
 
 可直接修改：`docs/`、`scripts/`、`test/` 新增用例、`lib/` 内部实现、`bin/`、`eval/`。
 
-需要先说明影响面：`package.json` 的对外字段（`name`、`version`、`exports`、`bin`、`files`）、公开 API、CLI 参数、`gate.json` 默认值、策略库文本。
+需要先说明影响面：`package.json` 的对外字段（`name`、`version`、`exports`、`bin`、`files`）、公开 API、CLI 参数、策略库文本。
 
 始终禁止：新增运行时依赖、修改宿主、把测试改成宽松断言、在仓库写入真实密钥或真实授权范围、删除第三方来源署名。
 
@@ -60,7 +60,7 @@
 - 活跃规范文档（本文件、[ARCHITECTURE.md](ARCHITECTURE.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[docs/README.md](docs/README.md)）不超过 300 行，本文件不超过 200 行。
 - 只用相对链接；禁止本机绝对路径、密钥与装饰性 emoji。
 - 架构决策放 `docs/adr/` 并在 `docs/adr/README.md` 登记；顶层文档必须登记到 [docs/README.md](docs/README.md)。
-- 术语口径：请求边界（request boundary）、内核（kernel）、阀门（gate）、策略档（rung / strategy）、协议适配（protocol adapter）以 [ARCHITECTURE.md](ARCHITECTURE.md) 的定义为准。
+- 术语口径：请求边界（request boundary）、内核（kernel）、策略档（rung / strategy）、协议适配（protocol adapter）以 [ARCHITECTURE.md](ARCHITECTURE.md) 的定义为准。
 - 版本号只写事实源（`package.json`），其它文档引用同一版本；测试数量只在第 2 节与本文件声明，改动用例时同步这里与 README 徽章。
 - 数字类断言必须可复现：写清模型、端点、日期与判分口径，否则标注为历史记录。
 

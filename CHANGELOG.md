@@ -5,6 +5,16 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 移除 MIT 阀门，插件回归纯改写
+- 删除 `lib/gate.js`、`gate.json`、`scope.txt`、`LICENSE-GATE` 与 `test/gate.test.js`：请求边界不再做目标范围判定，不再解析授权文件，也不再返回 403。
+- 传输层（`lib/live.js`、`lib/live-transform.js`、`lib/live-retry.js`）去掉 gate 分支；拒绝重试轮数改为常量 `RETRY_ATTEMPTS = 3`（与原出厂配置一致）。
+- 面板去掉「阀门配置」「阀门试测」卡片与相关 chip；审计页只剩 `live-requests.jsonl`；`GET/POST /gate` 与 `/gate-config` 下架（30 → 26 个端点）。
+- CLI 去掉 `aecot gate` 子命令与 `package.json` 的 `gate` 脚本；`doctor` 去掉阀门检查项，端点诊断改读 `live-diag.jsonl`（原 `gate-audit.jsonl`）。
+- `files` 字段移除 `gate.json` / `scope.txt` / `LICENSE-GATE`；许可收敛为单一 AGPL-3.0-only + 商业授权，`LICENSE-COMMERCIAL.md` 第四节与 `docs/license.md` 同步改写。
+- `SCOPE.md` 重写为治理声明：明确插件不设运行时拦截，历史阀门的移除写入第 7 节。
+- 测试 342 → 327：删除 `gate.test.js` 与两个依赖 gate 的用例，新增一条配置回归用例；文档与徽章同步。
+- 功能性补齐：原由 `gate.json` 提供的 `retryAttempts` 改为插件配置键（默认 3，夹在 1–3），面板外也能调；`test/config.test.js` 补默认值与非法值断言。
+
 ### 文档重构与仓库清洁
 - 以代码与测试为唯一事实源重写 README.md / README.en.md 与全部治理文档（AGENTS、ARCHITECTURE、CONTRIBUTING、SCOPE、SECURITY）：测试基线更正为 42 个文件 / 342 个用例，清除失效版本号、失效徽章与外部引流链接。
 - 删除与当前实现不符的静态站点（docs/index.html、docs/zh/*.html、sitemap.xml、robots.txt、IndexNow 校验文件）与六张过时图片（panel.png、before-after.png/.svg、og-card.png、share-card.png/.svg；panel.png 停在三页签重构之前，before-after.png 仍是旧品牌）。

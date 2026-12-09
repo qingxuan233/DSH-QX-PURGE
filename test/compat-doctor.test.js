@@ -24,7 +24,6 @@ async function fakePlugin() {
   const dir = await tmp('compat-doctor-plugin-');
   await fs.mkdir(path.join(dir, 'lib'), { recursive: true });
   await fs.copyFile(path.join(PLUGIN_ROOT, 'package.json'), path.join(dir, 'package.json'));
-  await fs.copyFile(path.join(PLUGIN_ROOT, 'gate.json'), path.join(dir, 'gate.json'));
   for (const rel of ['index.js', 'cordis.patch.yml', 'lib/live.js', 'lib/endpoint.js']) {
     await fs.writeFile(path.join(dir, rel), '// fixture\n', 'utf8');
   }
@@ -46,7 +45,7 @@ async function fakeProfile({ declare = false, bundled = declare } = {}) {
 
 /** 造一份 gate-audit.jsonl。 */
 async function fakeAudit(root, lines) {
-  await fs.writeFile(path.join(root, 'gate-audit.jsonl'), `${lines.map((line) => JSON.stringify(line)).join('\n')}\n`, 'utf8');
+  await fs.writeFile(path.join(root, 'live-diag.jsonl'), `${lines.map((line) => JSON.stringify(line)).join('\n')}\n`, 'utf8');
 }
 
 const byId = (report, id) => report.checks.find((check) => check.id === id);
@@ -196,7 +195,7 @@ test('三项新检查齐全且不破坏既有结构（renderDoctor 仍然可用�
   const root = await tmp('compat-doctor-root-');
   const report = await collectDoctor({ root, pluginRoot, env: { DSH_PROFILE_DIR: await fakeProfile({ declare: true }) } });
   const ids = report.checks.map((check) => check.id);
-  for (const id of ['node', 'plugin', 'arm', 'arm-section', 'profile-install', 'endpoints', 'gate', 'transport-hits', 'live']) {
+  for (const id of ['node', 'plugin', 'arm', 'arm-section', 'profile-install', 'endpoints', 'transport-hits', 'live']) {
     assert.ok(ids.includes(id), `缺少检查项 ${id}`);
   }
   // 每一项都必须带 id/label/level/detail
@@ -206,7 +205,7 @@ test('三项新检查齐全且不破坏既有结构（renderDoctor 仍然可用�
     assert.ok(['ok', 'warn', 'fail'].includes(check.level));
     assert.equal(typeof check.detail, 'string');
   }
-  assert.deepEqual(Object.keys(report.stats).sort(), ['audit', 'injected', 'recovered', 'retries']);
+  assert.deepEqual(Object.keys(report.stats).sort(), ['injected', 'recovered', 'retries']);
   const text = renderDoctor(report);
   assert.match(text, /✓|!|✗/);
 });

@@ -4,7 +4,7 @@ runs/
 logs/
 eval/results/
 live-requests.jsonl
-gate-audit.jsonl
+live-diag.jsonl
 
 # 依赖
 node_modules/

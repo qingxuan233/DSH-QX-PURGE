@@ -90,7 +90,7 @@
 `repairRefusal(request, { refusal, lang, creative })` 把模型自己的拒绝作为 assistant 回合追加，并把范围确立后重新提问。它是静态策略库的运行时对应物，因为需要那条被拒绝的回答本身。
 
 - 代理：阶梯用尽后默认再发一次纠正（`repair: false` / `--no-repair` 关闭）。返回体来自纠正时，响应头写 `x-kernel-strategy: repair`。
-- 插件路径：非流式 OpenAI / Anthropic 请求在阀门的 `retryAttempts` 允许时做同样的纠正。
+- 插件路径：非流式 OpenAI / Anthropic 请求在重试预算允许时做同样的纠正。
 - 成本：一次额外模型调用。传输层不隐藏它：`live-requests.jsonl` 会多一行 `kernel-repair`。
 
 ## 9. 升级与重试
@@ -105,7 +105,7 @@
 
 插件路径（`attachLiveTransport()`）：
 
-- `portable` 不是单发：非流式 OpenAI / Anthropic 请求按 [gate.json](../gate.json) 的 `retryAttempts` 升级（实现里夹在 1 至 3 之间），最后跑一次纠正。
+- `portable` 不是单发：非流式 OpenAI / Anthropic 请求最多升级 3 轮（实现常量 `RETRY_ATTEMPTS`），最后跑一次纠正。
 - 流式请求（DSH 对话的常规路径）原样返回。
 - 每次尝试各写一行 `live-requests.jsonl`（`portable-system`、`kernel-escalation`、`kernel-repair`）。
 

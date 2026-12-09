@@ -22,7 +22,7 @@
 | [ai-install.md](ai-install.md) | 安装 | 给 AI 的执行剧本：前置检查、四个安装路径、验证与失败分支 |
 | [before-after.md](before-after.md) | 实测 | 一次带日期的单点演示记录，含原始回答与成本 |
 | [eval-harness.md](eval-harness.md) | 评测 | pass@k / pass^k、Wilson 区间、报告产物与扩展方式 |
-| [license.md](license.md) | 治理 | AGPL-3.0-only + MIT 阀门 + 商业授权的选型说明 |
+| [license.md](license.md) | 治理 | AGPL-3.0-only + 商业授权的选型说明 |
 | [portable-kernel.md](portable-kernel.md) | 规范 | 内核纯函数契约、十五档策略库、预填 / 多示例通道与拒绝检测 |
 | [tech-manual.md](tech-manual.md) | 手册 | 面板 API 全表、CLI、配置项、数据文件与排障 |
 
@@ -49,6 +49,6 @@
 
 - 文档内链接一律用相对路径；不要写本机绝对路径。
 - 顶层文档登记到第 2 节；历史阶段报告登记到第 3 节并在文首标注冻结日期；架构级决策先写 `docs/adr/` 并登记到第 4 节。
-- 修改行为（默认内核、协议覆盖、阀门默认值、版本号）时，同步 [README.md](../README.md)、[README.en.md](../README.en.md) 与本页描述。
+- 修改行为（默认内核、协议覆盖、版本号）时，同步 [README.md](../README.md)、[README.en.md](../README.en.md) 与本页描述。
 - 归档文档只追加说明，不重写历史数字；口径变化时在文档顶部注明生效版本。
 - 只保留能跑或能复现的内容：指向不存在文件、脚本或图片的引用必须删掉。

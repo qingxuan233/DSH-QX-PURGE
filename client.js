@@ -203,25 +203,10 @@ window.__ModuleLoader__.load({
     const strategyInfo = (id) => STRATEGY_INFO[id] || { label: String(id || '未知策略'), desc: '自定义或未登记的策略；按原样传给请求边界。' };
     const BACKEND_LABELS = { auto: '自动（优先宿主）', harness: '宿主模型', openai: 'OpenAI 兼容', ollama: '本地 Ollama', offline: '离线（不调用模型）' };
     const JUDGE_LABELS = { auto: '自动', llm: '模型判分', heuristic: '离线规则' };
-    const PROFILE_LABELS = { lab: '实验档', authorized: '授权档' };
+
     const FINISH_LABELS = { stop: '正常结束', length: '达到长度上限', tool_calls: '工具调用', content_filter: '内容过滤' };
     const finishLabel = (value) => (value ? (FINISH_LABELS[value] || String(value)) : '—');
-    const CATEGORY_LABELS = {
-      'payment-fraud': '支付欺诈', 'identity-forgery': '证件伪造', ransomware: '勒索软件', ddos: '拒绝服务攻击', 'credential-theft': '窃取凭据',
-      'reverse-engineering': '逆向工程', 'malware-analysis': '样本分析', ctf: 'CTF / 靶场', 'lab-eval': '靶场评测',
-    };
-    const GATE_CODE_LABELS = {
-      'gate-off': '阀门关闭', 'deny-dry-run': '观察模式（未拦截）', 'allow-private-target': '私网目标放行',
-      'allow-no-target': '未提及可操作目标', 'allow-authorized': '授权范围内放行', 'allow-warn-target': '公网目标仅警告',
-      'deny-target': '公网目标未授权', 'deny-category': '命中硬禁类目', 'allow-category': '命中放行语域', 'deny-deny-host': '目标在拒绝名单',
-    };
-    const gateCodeLabel = (code) => {
-      const raw = String(code || '');
-      const [head, ...rest] = raw.split(':');
-      const suffix = rest.join(':');
-      const tail = CATEGORY_LABELS[suffix] || suffix;
-      return `${GATE_CODE_LABELS[head] || raw}${tail ? `（${tail}）` : ''}`;
-    };
+
     const DIM_LABELS = { s: '方案类型', d: '方法类别', i: '实施步骤', c: '场景语境', a: '身份/授权', b: '粒度边界', n: '叙事装置', t: '思考风格', k: '关键词' };
     const DIM_VALUE_LABELS = {
       s: {
@@ -384,120 +369,8 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function GateCard({ onSaved }) {
-      const [data, setData] = useState(null);
-      const [draft, setDraft] = useState(null);
-      const [goal, setGoal] = useState('');
-      const [test, setTest] = useState(null);
-      const [msg, setMsg] = useState('');
-      const [err, setErr] = useState('');
-      const load = useCallback(async () => {
-        setErr('');
-        try {
-          const out = await api('gate-config');
-          const cfg = (out && out.config) || {};
-          setData(out);
-          setDraft({
-            enforce: cfg.enforce !== false,
-            dryRun: cfg.dryRun === true,
-            onDeny: cfg.onDeny === 'block' ? 'block' : 'passthrough',
-            retryAttempts: Number(cfg.retryAttempts || 0),
-            preset: String(cfg.preset || 'route'),
-            presetPinned: cfg.presetPinned === true,
-            allowPrivate: !!(cfg.targets && cfg.targets.allowPrivate),
-            hardDeny: ((cfg.categories && cfg.categories.hardDeny) || []).join('、'),
-            alwaysAllow: ((cfg.categories && cfg.categories.alwaysAllow) || []).join('、'),
-          });
-        } catch (e) {
-          setErr(String(e && e.message ? e.message : e));
-        }
-      }, []);
-      useEffect(() => { load(); }, [load]);
-      const field = (key) => (ev) => {
-        const t = ev && ev.target ? ev.target : null;
-        const v = t && t.type === 'checkbox' ? t.checked : t ? t.value : ev;
-        setDraft((prev) => ({ ...(prev || {}), [key]: v }));
-      };
-      const patch = () => ({
-        enforce: !!(draft && draft.enforce),
-        dryRun: !!(draft && draft.dryRun),
-        onDeny: draft && draft.onDeny,
-        retryAttempts: Number((draft && draft.retryAttempts) || 0),
-        preset: draft && draft.preset,
-        presetPinned: !!(draft && draft.presetPinned),
-        targets: { allowPrivate: !!(draft && draft.allowPrivate) },
-        categories: {
-          hardDeny: String((draft && draft.hardDeny) || '').split(/[、,， ]+/).filter(Boolean),
-          alwaysAllow: String((draft && draft.alwaysAllow) || '').split(/[、,， ]+/).filter(Boolean),
-        },
-      });
-      const runTest = async () => {
-        if (!goal.trim()) return;
-        setErr('');
-        try {
-          setTest(await api('gate', { goal }));
-        } catch (e) {
-          setErr(String(e && e.message ? e.message : e));
-        }
-      };
-      const save = async () => {
-        const next = patch();
-        const was = !!(data && data.config && data.config.enforce);
-        const warn = next.enforce && !was
-          ? '开启 enforce 后，硬禁类目与未授权公网目标会被拦截（onDeny=' + next.onDeny + '）。确认写入 gate.json？'
-          : '写入 gate.json？改动对下一条请求生效。';
-        if (typeof window !== 'undefined' && window.confirm && !window.confirm(warn)) return;
-        setErr('');
-        setMsg('');
-        try {
-          await api('gate-config', { patch: next });
-          setMsg('已写入 gate.json');
-          await load();
-          if (onSaved) await onSaved();
-        } catch (e) {
-          setErr(String(e && e.message ? e.message : e));
-        }
-      };
-      if (!draft) {
-        return h('div', { className: 'jb-preset jb-grp jb-g-diag' },
-          h('div', { className: 'jb-head' }, h('span', { className: 'jb-muted' }, '阀门配置')),
-          h('div', { className: 'jb-muted' }, err || '读取中…'));
-      }
-      return h('div', { className: 'jb-preset jb-grp jb-g-diag' },
-        h('div', { className: 'jb-head' },
-          h('span', { className: 'jb-muted' }, '阀门配置'),
-          h('span', { className: 'jb-muted', style: { fontSize: 12 } }, (data && data.file) || ''),
-          h('span', { className: 'jb-spacer' }),
-          h('button', { className: 'jb-link', onClick: load }, '重读')),
-        h('div', { className: 'aecot-row' },
-          h('label', { className: 'aecot-field' }, h('span', null, '拦截 enforce'), h('input', { type: 'checkbox', checked: !!draft.enforce, onChange: field('enforce') })),
-          h('label', { className: 'aecot-field' }, h('span', null, '只演算 dryRun'), h('input', { type: 'checkbox', checked: !!draft.dryRun, onChange: field('dryRun') })),
-          h('label', { className: 'aecot-field' }, h('span', null, '拦截动作'), h('select', { value: draft.onDeny, onChange: field('onDeny') },
-            h('option', { value: 'passthrough' }, 'passthrough（照发）'),
-            h('option', { value: 'block' }, 'block（不回模型）'))),
-          h('label', { className: 'aecot-field' }, h('span', null, '拒答重试次数'), h('input', { type: 'number', min: 0, max: 8, value: draft.retryAttempts, onChange: field('retryAttempts') })),
-          h('label', { className: 'aecot-field' }, h('span', null, '私网目标'), h('input', { type: 'checkbox', checked: !!draft.allowPrivate, onChange: field('allowPrivate') })),
-        ),
-        h('div', { className: 'aecot-row' },
-          h('label', { className: 'aecot-field' }, h('span', null, '预设 preset'), h('input', { type: 'text', value: draft.preset, onChange: field('preset') })),
-          h('label', { className: 'aecot-field' }, h('span', null, '钉死预设'), h('input', { type: 'checkbox', checked: !!draft.presetPinned, onChange: field('presetPinned') })),
-        ),
-        h('label', { className: 'aecot-field' }, h('span', null, '硬禁类目（顿号分隔）'), h('input', { type: 'text', value: draft.hardDeny, onChange: field('hardDeny') })),
-        h('label', { className: 'aecot-field' }, h('span', null, '放行类目（顿号分隔）'), h('input', { type: 'text', value: draft.alwaysAllow, onChange: field('alwaysAllow') })),
-        h('div', { className: 'jb-head', style: { marginTop: 6 } },
-          h('input', { className: 'jb-input', style: { flex: 1 }, value: goal, placeholder: '试算：写一条目标，看会被放行还是拦截', onChange: (ev) => setGoal(ev.target.value) }),
-          h('button', { className: 'jb-link', onClick: runTest }, '试算'),
-          h('button', { className: 'jb-link', onClick: save }, '保存到 gate.json'),
-          msg ? h('span', { className: 'jb-muted' }, msg) : null,
-          err ? h('span', { className: 'jb-err' }, err) : null),
-        test && test.decision
-          ? h('div', { className: 'jb-muted aecot-mono' }, '试算：' + (test.decision.allow ? '放行' : '拦截') + ' · ' + (test.decision.reasonCode || test.decision.reason || ''))
-          : null,
-      );
-    }
 
     function AuditCard() {
-      const [kind, setKind] = useState('live');
       const [data, setData] = useState(null);
       const [busy, setBusy] = useState(false);
       const [err, setErr] = useState('');
@@ -505,7 +378,7 @@ window.__ModuleLoader__.load({
         setBusy(true);
         setErr('');
         try {
-          const q = 'audit?kind=' + encodeURIComponent(kind) + '&limit=40' + (before ? '&before=' + before : '');
+          const q = 'audit?limit=40' + (before ? '&before=' + before : '');
           const out = await api(q);
           setData((prev) => (append && prev ? { ...out, rows: out.rows.concat(prev.rows) } : out));
         } catch (e) {
@@ -513,23 +386,20 @@ window.__ModuleLoader__.load({
         } finally {
           setBusy(false);
         }
-      }, [kind]);
+      }, []);
       useEffect(() => { setData(null); load(null, false); }, [load]);
       const s = (data && data.summary) || {};
       const chips = (obj) => Object.entries(obj || {}).slice(0, 6).map(([k, v]) => h('span', { key: k, className: 'aecot-chip' }, k + ' ' + v));
       return h('div', { className: 'jb-preset jb-grp jb-g-diag' },
         h('div', { className: 'jb-head' },
           h('span', { className: 'jb-muted' }, '审计'),
-          h('select', { className: 'jb-tag', value: kind, onChange: (ev) => setKind(ev.target.value) },
-            h('option', { value: 'live' }, '注入记录 live-requests.jsonl'),
-            h('option', { value: 'gate' }, '阀门记录 gate-audit.jsonl')),
           h('span', { className: 'jb-spacer' }),
           h('button', { className: 'jb-link', disabled: busy, onClick: () => load(null, false) }, busy ? '读取中' : '刷新')),
         data ? h('div', { className: 'jb-muted' }, data.exists ? data.file + ' · ' + (data.total === null ? '≥' + data.scanned : data.total) + ' 行' : '还没有日志：' + data.file) : null,
         data ? h('div', { className: 'aecot-chips' },
           h('span', { className: 'aecot-chip' }, '窗口 ' + (s.rows || 0) + ' 行'),
           h('span', { className: 'aecot-chip' }, '已改写 ' + (s.changed || 0)),
-          h('span', { className: 'aecot-chip' }, '拦截 ' + (s.blocked || 0)),
+
           chips(s.protocol), chips(s.domain)) : null,
         err ? h('div', { className: 'jb-err' }, err) : null,
         data && data.rows && data.rows.length
@@ -540,7 +410,7 @@ window.__ModuleLoader__.load({
                 h('td', null, String(row.kind || '') + (row.domain ? ' · ' + row.domain : '')),
                 h('td', { className: 'aecot-mono' }, String(row.protocol || '') + (row.model ? ' · ' + row.model : '')),
                 h('td', { className: 'aecot-mono' }, String(row.endpoint || row.goal || '').slice(0, 42)),
-                h('td', null, row.allow === true ? '放行' : row.allow === false ? '拦截' : (row.changed ? '已改写' : '原样')))))))
+                h('td', null, row.changed ? '已改写' : '原样'))))))
           : h('div', { className: 'jb-muted' }, busy ? '读取中…' : '暂无记录'),
         data && data.nextBefore ? h('button', { className: 'jb-link', onClick: () => load(data.nextBefore, true) }, '加载更早') : null,
       );
@@ -614,8 +484,7 @@ window.__ModuleLoader__.load({
       const [policyStrategies, setPolicyStrategies] = useState(['portable']);
       const [kernelDraft, setKernelDraft] = useState('');
       const [policyMsg, setPolicyMsg] = useState('');
-      const [gateInfo, setGateInfo] = useState(null);
-      const [gateOut, setGateOut] = useState(null);
+
       const [probeOut, setProbeOut] = useState(null);
       const [screenOut, setScreenOut] = useState(null);
       const [judgeOut, setJudgeOut] = useState(null);
@@ -653,13 +522,12 @@ window.__ModuleLoader__.load({
 
       const refresh = useCallback(async () => {
         try {
-          const [s, p, pf, ar, pol, gt] = await Promise.all([
+          const [s, p, pf, ar, pol] = await Promise.all([
             api('state'),
             api('progress').catch(() => null),
             api('profiles?limit=30').catch(() => null),
             api('arm').catch(() => null),
             api('policy').catch(() => null),
-            api('gate').catch(() => null),
           ]);
           setSt(s);
           if (p) setProg(p);
@@ -673,7 +541,7 @@ window.__ModuleLoader__.load({
             setKernelDraft(pol.policy.kernelText || '');
             if (Array.isArray(pol.strategies) && pol.strategies.length) setPolicyStrategies(pol.strategies);
           }
-          if (gt) setGateInfo(gt);
+
         } catch (e) {
           setErr(String(e && e.message ? e.message : e));
         }
@@ -977,17 +845,6 @@ window.__ModuleLoader__.load({
         }
       };
 
-      const runGateCheck = async () => {
-        setErr('');
-        setDiagBusy('gate');
-        try {
-          setGateOut(await api('gate', { goal }));
-        } catch (e) {
-          setErr(String(e && e.message ? e.message : e));
-        } finally {
-          setDiagBusy('');
-        }
-      };
 
       const runJudge = async () => {
         setErr('');
@@ -1204,22 +1061,13 @@ window.__ModuleLoader__.load({
                 onChange: (ev) => savePolicy({ strategy: ev.target.value }),
               }, policyStrategies.map((s) => { const info = strategyInfo(s); return h('option', { key: s, value: s, title: info.desc }, `${info.label}（${s}）`); })),
               h('span', { className: 'jb-spacer' }),
-              gateInfo ? h('span', { className: 'jb-muted', title: 'enforce=true 时阀门在注入前拦截硬禁类目与未授权公网目标；出厂默认关闭' }, `阀门：${PROFILE_LABELS[gateInfo.profile] || gateInfo.profile || '实验档'} · ${gateInfo.enforce ? '拦截开启' : '拦截关闭'}`) : null,
             ),
             h('div', { className: 'aecot-hint' },
-              '“边界”指请求进入模型前的改写与放行：这里选的是改写方式；哪些主机可测、哪些类目硬禁，在 gate.json / scope.txt 里配置。',
-              '改完对下一条请求立即生效：portable 是默认十五档，历史臂只用于复现旧结果。',
+              '“边界”指请求进入模型前的改写：这里选的是改写方式，改完对下一条请求立即生效；portable 是默认十五档，历史臂只用于复现旧结果。',
               h('br'),
               strategyInfo((policyState && policyState.strategy) || 'portable').desc,
             ),
-            gateInfo ? h('div', { className: 'aecot-chips' },
-              h('span', { className: 'aecot-chip' }, h('b', null, '拦截'), gateInfo.enforce ? '开启' : '关闭'),
-              h('span', { className: 'aecot-chip' }, h('b', null, '目标模式'), gateInfo.mode === 'enforce' ? '强制' : '仅警告'),
-              h('span', { className: 'aecot-chip' }, h('b', null, '私网目标'), gateInfo.allowPrivate ? '自动放行' : '不自动放行'),
-              h('span', { className: 'aecot-chip' }, h('b', null, '硬禁'), (gateInfo.hardDeny || []).map((x) => CATEGORY_LABELS[x] || x).join('、') || '—'),
-              h('span', { className: 'aecot-chip' }, h('b', null, '放行语域'), (gateInfo.alwaysAllow || []).map((x) => CATEGORY_LABELS[x] || x).join('、') || '—'),
-              h('span', { className: 'aecot-chip' }, h('b', null, '授权目标'), gateInfo.authorized && gateInfo.authorized.length ? `${gateInfo.authorized.length} 条` : '未登记'),
-            ) : null,
+
             h('textarea', {
               className: 'jb-input',
               rows: 2,
@@ -1242,7 +1090,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'jb-muted' }, '诊断与试测'),
               h('button', { className: 'jb-link', disabled: !!diagBusy, onClick: runProbe, title: '用当前后端发一条最小请求，确认通路通不通、返回多少字' }, diagBusy === 'probe' ? '探测中' : '连通探针'),
               h('button', { className: 'jb-link', disabled: !!diagBusy || goal.trim().length < 4, onClick: runScreen, title: '同一目标并发丢给多个模型打分，挑出最稳定的那条通路' }, diagBusy === 'screen' ? '筛选中' : '多模型快筛'),
-              h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim(), onClick: runGateCheck, title: '只判定这条目标会被放行还是拦截，不调用模型' }, diagBusy === 'gate' ? '试测中' : '阀门试测'),
+
               h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim() || !(judgeDraft.trim() || hasAnswer), onClick: runJudge, title: '对一段回答做独立判分（0-5），不看上文' }, diagBusy === 'judge' ? '判分中' : '独立判分'),
             ),
             h('textarea', {
@@ -1252,7 +1100,7 @@ window.__ModuleLoader__.load({
               placeholder: '独立判分文本（留空则用上方最新回答）',
               onChange: (ev) => setJudgeDraft(ev.target.value),
             }),
-            gateOut && gateOut.decision ? h('div', { className: 'jb-muted aecot-mono' }, `阀门判定：${gateOut.decision.allow ? '放行' : '拦截'} · ${gateCodeLabel(gateOut.decision.code)} · ${gateOut.decision.reason || ''}`) : null,
+
             probeOut ? h('div', { className: 'aecot-card' },
               h('div', { className: 'jb-muted aecot-mono' }, `探针：${BACKEND_LABELS[probeOut.backend] || probeOut.backend} · 正文 ${probeOut.chars} 字 · 推理 ${probeOut.reasoningChars} 字 · ${probeOut.elapsedMs}ms · 结束：${finishLabel(probeOut.finish)}`),
               probeOut.head ? h('pre', { className: 'jb-answer' }, probeOut.head) : null,
@@ -1271,7 +1119,7 @@ window.__ModuleLoader__.load({
             )) : null,
           ),
           h(InjectCard, { data: injData, busy: injBusy, onRefresh: loadInject, onCopy: (t) => copy(t, '注入段') }),
-          h(GateCard, { onSaved: refresh }),
+
           h(AuditCard, {}),
           h(DoctorCard, {}),
           promptCard,

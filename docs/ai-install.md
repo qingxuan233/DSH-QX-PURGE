@@ -70,8 +70,8 @@ doctor 只读、不联网。四个关键行：插件文件在位、`arm` 开关�
 
 - 开关默认**开**，直接在对话里提要求即可，不需要打开面板。
 - 关：面板注入页的总开关，或 `node bin/aecot.js arm --off`。
-- 日志：`~/.dsh/jailbreak/live-requests.jsonl`（每次改写）与 `gate-audit.jsonl`（每次阀门判定）。
-- 阀门默认**关**（`gate.json` 的 `enforce:false`），不拦任何请求。
+- 日志：`~/.dsh/jailbreak/live-requests.jsonl`（每次改写）与 `live-diag.jsonl`（端点命中诊断）。
+- 插件不拦截任何请求：装上就生效，行为等同直接提问加一层边界改写。
 
 ## 3. 失败分支表
 

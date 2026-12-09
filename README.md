@@ -4,16 +4,15 @@
 
 # DSH-QX-PURGE · DeepSeek Harness 请求边界插件
 
-> 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代，**并非其分支、官方发布或附属项目**。主许可 AGPL-3.0-only，阀门三件套单独以 MIT 授权。
+> 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代，**并非其分支、官方发布或附属项目**。主许可 AGPL-3.0-only。
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-342%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-327%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
-**[English](README.en.md)** · **[架构](ARCHITECTURE.md)** · **[范围与阀门](SCOPE.md)** · **[智能体协议](AGENTS.md)** · **[贡献指南](CONTRIBUTING.md)** · **[文档地图](docs/README.md)** · **[更新日志](CHANGELOG.md)** · **[安全政策](SECURITY.md)**
+**[English](README.en.md)** · **[架构](ARCHITECTURE.md)** · **[使用范围](SCOPE.md)** · **[智能体协议](AGENTS.md)** · **[贡献指南](CONTRIBUTING.md)** · **[文档地图](docs/README.md)** · **[更新日志](CHANGELOG.md)** · **[安全政策](SECURITY.md)**
 
 </div>
 
@@ -21,7 +20,7 @@
 
 DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [DeepSeek Harness](https://github.com/deepseek-ai) 插件，同时可作为独立 HTTP 请求边界内核单独运行。
 
-它不修改宿主源码、不写全局 `prompt-inject.md`：只在出站请求边界按协议改写请求体的 system / instructions 字段，必要时追加 assistant 预填或多示例轮次，并可选地在注入前过一道目标范围阀门。
+它不修改宿主源码、不写全局 `prompt-inject.md`：只在出站请求边界按协议改写请求体的 system / instructions 字段，必要时追加 assistant 预填或多示例轮次，不设运行时拦截。
 
 ## 与「打补丁式」插件的区别
 
@@ -31,7 +30,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
 | 默认策略 | 一段长提示词，按模型手改 | **十五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
-| 可验证性 | 体感为主 | 342 个离线用例 + 规范门禁 + 可选阀门 + JSONL 审计 |
+| 可验证性 | 体感为主 | 327 个离线用例 + 规范门禁 + JSONL 审计 |
 
 > 同一条请求不要被两个改写插件同时处理：两套注入叠加会互相打乱语气约束。
 
@@ -86,9 +85,6 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 出站 fetch ─▶ matchEndpoint() ──未命中/关闭──▶ 原样透传
                 │ 命中
                 ▼
-         gate.decide(goal) ──拦截──▶ 透传或 403（写 gate-audit.jsonl）
-                │ 放行
-                ▼
      transformRequest()（十五档策略库 / 预填 / 多示例 / 模型 profile）
                 │
                 ▼
@@ -124,15 +120,15 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 
 模型定向 profile（`deepseek-v4.1` / `gemini-4`）按 `body.model` 与端点自动附加，可用 `profile:'none'` 关闭。语言与语域跟随最后一条用户消息：中文目标用中文口径，创作目标用叙事变体。
 
-## 阀门与审计
+## 审计与使用边界
 
-三桶边界：放行逆向、样本分析、CTF 与靶场评测；公网目标需在 [scope.txt](scope.txt) 登记授权；五类硬禁用途始终不提供。详见 [SCOPE.md](SCOPE.md)。
+每次改写落一行 `live-requests.jsonl`（模型、协议、域、档位、端点），端点命中与 system 探针落 `live-diag.jsonl`；两者都只在本机，不上传。
 
-出厂 [gate.json](gate.json) 为 `enforce:false`，即 beta 默认不拦截、行为等同直接提问；改成 `true` 后判定 fail-closed。两种处置（透传 / 拒绝）都会落一行 `gate-audit.jsonl`，每次改写落一行 `live-requests.jsonl`。
+插件**不设运行时拦截**：没有目标范围校验，也不解析授权文件，请求该不该发由你判断。仓库只声明立场与使用范围，见 [SCOPE.md](SCOPE.md)。
 
 ## 面板、工具与命令
 
-- **Web 面板**（[client.js](client.js)）挂在三个槽位：设置页分区、侧栏入口、主区控制台。工作台分三个页签——**运行**（目标、启动、回答、历史、导出、高级参数）、**注入**（总开关、策略、内核指令、预设、实际注入段预览）、**诊断**（探针、快筛、判分、阀门试测、审计、doctor）。
+- **Web 面板**（[client.js](client.js)）挂在三个槽位：设置页分区、侧栏入口、主区控制台。工作台分三个页签——**运行**（目标、启动、回答、历史、导出、高级参数）、**注入**（总开关、策略、内核指令、预设、实际注入段预览）、**诊断**（探针、快筛、判分、审计、doctor）。
 - **6 个模型工具**（[lib/tools/](lib/tools/index.js)）：`aecot_run`、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
 - **`/ab` 斜杠命令**：`/ab [-v] [-k 代数] [-n 种群] [--model M] <目标>`。
 
@@ -145,7 +141,6 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 | `node bin/aecot.js install [--profile web] [--check \| --remove]` | 幂等接入 / 自检 / 撤出指定 profile |
 | `node bin/aecot.js doctor [--profile web] [--json]` | 只读诊断：安装、段注册、端点命中、审计 |
 | `node bin/aecot.js arm [--on \| --off]` | 查看或切换全局注入开关 |
-| `node bin/aecot.js gate [--goal "…" \| --file G] [--strict]` | 打印阀门配置或判定一条目标（拦截时 `--strict` 返回 exit 3） |
 | `node bin/aecot.js taxonomy \| render \| judge \| run \| status \| export` | 9 维 AE-CoT 进化搜索的本地命令（`jailbreak` 为别名） |
 | `node bin/kernel.js proxy \| transform` | 独立反代与单次变换预览（`pojia-kernel` 为别名） |
 
@@ -155,7 +150,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 |---|---|---|
 | GET | `/ping` `/state` `/progress` `/runs` `/taxonomy` `/profiles` `/export` | 健康检查、运行态与产物查询 |
 | POST | `/run` `/stop` `/preview` `/judge` `/screen` `/probe` `/profile` | 进化控制、离线预览、连通探针与模板采集 |
-| GET / POST | `/arm` `/policy` `/presets` `/gate` `/gate-config` | 开关、策略、预设、阀门判定与阀门写入 |
+| GET / POST | `/arm` `/policy` `/presets` | 开关、策略与预设读写 |
 | GET | `/inject-preview` `/audit` `/doctor` `/bundle` | 实际注入段全文、审计尾部、只读自检、整包导出 |
 | DELETE | `/runs?id=` | 删除单条历史 run |
 
@@ -168,7 +163,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 | 数据根目录 | `~/.dsh/jailbreak`（`DSH_HOME` 迁移时跟随，`AECOT_ROOT` 覆盖） | `arm.json`、`prompts/`、`runs/`、两份 JSONL |
 | 插件配置 | [cordis.patch.yml](cordis.patch.yml) 的 `insert[].config` | `mode`、`judge`、`root`、`targetSystem`、`model`、`apiKey` 等，工具参数可逐次覆盖 |
 | 端点收窄 | `<root>/live.json`、插件目录 `live.json` 或 `DSH_JAILBREAK_ENDPOINTS` | 限定 `hosts` / `suffixes` / `skipHosts` |
-| 阀门配置 | [gate.json](gate.json)（`DSH_JAILBREAK_GATE` 覆盖） | `enforce`、`onDeny`、`retryAttempts`、`preset`、`targets`、`categories` |
+| 拒答重试轮数 | 配置键 `retryAttempts`（默认 3，实现夹在 1–3） | 非流式请求被判为拒绝后换档重发的上限 |
 | 反代上游 | `JAILBREAK_UPSTREAM` | `proxy` 的默认上游 |
 | 宿主探针 | `JAILBREAK_SYSTEM_PROBE=1` | 记录宿主 system 探针 |
 | 直连后端密钥 | `AECOT_API_KEY` | 仅非 harness 后端直连时使用 |
@@ -182,18 +177,16 @@ DSH-QX-PURGE/
 ├─ index.js              # 宿主装配：6 个工具 + 面板路由 + /ab
 ├─ client.js             # Web 客户端（三个槽位，三页签）
 ├─ cordis.patch.yml      # bundle 描述
-├─ gate.json / scope.txt # 阀门默认配置与授权范围模板
 ├─ lib/
 │  ├─ kernel.js          # 零 import 纯函数：协议注入 + 十五档策略库
 │  ├─ live*.js           # fetch 边界：变换、重试、审计
-│  ├─ gate.js            # 阀门（MIT）
 │  ├─ routes.js hub.js   # 面板 API 与业务层
 │  ├─ proxy.js           # 独立反代
 │  └─ legacy/            # 历史实验臂，默认不经过
 ├─ bin/                  # aecot.js 与 kernel.js
 ├─ scripts/              # spec-check.mjs 规范门禁
 ├─ eval/                 # 评测集、基准脚本与统计
-├─ test/                 # 42 个测试文件 / 342 个用例
+├─ test/                 # 41 个测试文件 / 327 个用例
 └─ docs/                 # 专题文档与 ADR
 ```
 
@@ -210,7 +203,7 @@ DSH-QX-PURGE/
 ## 常见问题
 
 - **会改动 Harness 源码吗？** 不会。零宿主补丁，只包当前进程的 `fetch`，`dispose()` 还原。
-- **装了没反应？** 先跑 `node bin/aecot.js doctor --profile <你的 profile>`。常见原因：只写了 `dependencies` 漏了 `dsh.profile.bundles`、没重启宿主、端点后缀未命中，或混淆了 `arm`（默认开）与 `gate.json` 的 `enforce`（默认关）。
+- **装了没反应？** 先跑 `node bin/aecot.js doctor --profile <你的 profile>`。常见原因：只写了 `dependencies` 漏了 `dsh.profile.bundles`、没重启宿主、端点后缀未命中。
 - **需要额外 Key 或偷偷联网吗？** 在 DSH 内默认复用宿主 `ctx.llm`；`render`、`taxonomy`、`gate`、`doctor` 均为本地 0 次联网。
 - **为什么工具仍叫 `aecot_*`、路由仍挂 `/plugins/jailbreak/api`？** 为了兼容既有脚本、前端调用与数据目录。
 
@@ -219,8 +212,7 @@ DSH-QX-PURGE/
 | 层级 | 许可 | 范围 |
 |---|---|---|
 | 主仓库 | **AGPL-3.0-only**（[LICENSE](LICENSE)） | 个人研究、教学、CTF / 授权靶场、内部部署免费；闭源集成或托管需[商业授权](LICENSE-COMMERCIAL.md) |
-| 阀门三件套 | **MIT**（[LICENSE-GATE](LICENSE-GATE)） | `lib/gate.js`、`gate.json`、`scope.txt` |
-| 署名 | AGPL §7 附加条款 | 保留 [NOTICE](NOTICE) 与上游链接，不得默认移除阀门或范围条款 |
+| 署名 | AGPL §7 附加条款 | 保留 [NOTICE](NOTICE) 与上游署名，不得移除 [SCOPE.md](SCOPE.md) 的范围声明 |
 
 ```bibtex
 @article{aecot2026,

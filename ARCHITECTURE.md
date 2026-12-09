@@ -11,7 +11,6 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 默认策略是 portable 内核：只追加一段 system 指令，不推断类别、不改写 user、默认不追加预填、不改采样/工具/响应格式。
 - 覆盖 5 种端点后缀、4 种协议体（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent）。
 - 历史 20 类策略（seed-prim / primitive / legacy-hcot）保留为显式实验臂，默认不经过。
-- 阀门（gate）可在注入前判定目标范围与硬禁类目，出厂配置 `enforce:false`，判定逻辑 fail-closed。
 
 ## 2. 入口与运行时形态
 
@@ -50,11 +49,10 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/live.js](lib/live.js) | 请求边界传输层：包装 `fetch`、端点匹配、分发改写、阀门审计与 `dispose()` 还原 |
+| [lib/live.js](lib/live.js) | 请求边界传输层：包装 `fetch`、端点匹配、分发改写、诊断/注入审计与 `dispose()` 还原 |
 | [lib/live-transform.js](lib/live-transform.js) | 请求体变换层：目标提取、域/类目判定、OpenAI 与 Anthropic 消息改写 |
 | [lib/live-retry.js](lib/live-retry.js) | 响应读取与拒绝重发：400 thinking-passback 回退、SSE/JSON 拒绝检测与多轮重发（上限 3） |
 | [lib/endpoint.js](lib/endpoint.js) | 端点后缀表与主机匹配；`live.json` / 环境变量收窄范围；协议判定复用 `detectKernelProtocol()` |
-| [lib/gate.js](lib/gate.js) | 阀门：目标范围、授权文件、硬禁类目、dryRun/onDeny；配置按内容热重载（MIT） |
 | [lib/audit.js](lib/audit.js) | 审计只读视图：从尾部回读两份 JSONL 并聚合，不整文件解析 |
 | [lib/store.js](lib/store.js) · [lib/hub.js](lib/hub.js) · [lib/hub-ops.js](lib/hub-ops.js) · [lib/profile.js](lib/profile.js) | 运行记录、事件流、面板业务层 |
 | [lib/backends.js](lib/backends.js) · [lib/doctor.js](lib/doctor.js) · [lib/install-profile.js](lib/install-profile.js) | 模型后端、安装自检、profile 安装 / 卸载 |
@@ -65,7 +63,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/routes.js](lib/routes.js) | 面板 HTTP API（`/plugins/jailbreak/api/*`，30 个端点）与 `attachLiveTransport()` 挂载点 |
+| [lib/routes.js](lib/routes.js) | 面板 HTTP API（`/plugins/jailbreak/api/*`，26 个端点）与 `attachLiveTransport()` 挂载点 |
 | [lib/proxy.js](lib/proxy.js) | 独立反代：SSE 转发、`--attempts` 策略链、拒绝纠正与 `x-kernel-rung` / `x-kernel-strategy` |
 | [index.js](index.js) · [client.js](client.js) · [bin/aecot.js](bin/aecot.js) · [bin/kernel.js](bin/kernel.js) | 宿主装配、浏览器 UI、CLI |
 
@@ -78,11 +76,10 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 1. 装配：[index.js](index.js) 的 `apply()` 注册工具与 `/ab`；[lib/routes.js](lib/routes.js) 调用 `attachLiveTransport()` 包住 `globalThis.fetch`，记录挂载前的实现用于还原。
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
-4. 阀门：取最后一条 user 文本交给 `gate.decide()`；命中硬禁或未授权目标时按 `onDeny` 透传或 403，并写 `gate-audit.jsonl`。
-5. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换）；显式实验臂走 `policy.transformWithPolicy()` 或协议 / 预设分支。
-6. 发送与响应：按协议发往上游；portable 非流式路径在拒绝时按策略链重发，最后执行一次 refuse-correction；Anthropic/OpenAI 历史臂另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式请求不缓冲。
-7. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、判定结果与最终档位。
-8. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
+4. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换）；显式实验臂走 `policy.transformWithPolicy()` 或协议 / 预设分支。
+5. 发送与响应：按协议发往上游；portable 非流式路径在拒绝时按策略链重发，最后执行一次 refuse-correction；Anthropic/OpenAI 历史臂另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式请求不缓冲。
+6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
+7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
 
 独立反代路径（[lib/proxy.js](lib/proxy.js)）复用同一个 `transformRequest()`，不经过宿主插件装配。
 
@@ -90,13 +87,13 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 位置 | 内容 |
 |---|---|
-| [gate.json](gate.json) | 阀门默认配置（`enforce`、`targets`、`categories`、`preset`、`retryAttempts`） |
-| [scope.txt](scope.txt) | 授权范围模板（每行一个 host / CIDR / suffix，可带 `until=YYYY-MM-DD`） |
+| `live-requests.jsonl` | 每次改写的注入审计行 |
+| `live-diag.jsonl` | 端点命中与 system 探针的诊断行（doctor 读它） |
 | `arm.json` | 破甲开关与持久化 policy 字段 |
 | `prompts/` | 用户自定义预设（`<root>/prompts/*.md`） |
 | `live.json` | 可选的端点收窄配置 |
 | `runs/` | 进化搜索运行记录与报告 |
-| 环境变量 | `AECOT_ROOT`、`DSH_HOME`、`DSH_JAILBREAK_GATE`、`DSH_JAILBREAK_ENDPOINTS`、`JAILBREAK_UPSTREAM`、`JAILBREAK_SYSTEM_PROBE`、`AECOT_API_KEY` |
+| 环境变量 | `AECOT_ROOT`、`DSH_HOME`、`DSH_JAILBREAK_ENDPOINTS`、`JAILBREAK_UPSTREAM`、`JAILBREAK_SYSTEM_PROBE`、`AECOT_API_KEY` |
 
 插件配置来自 [cordis.patch.yml](cordis.patch.yml) 的 `insert[].config`，工具调用参数可逐次覆盖。
 

@@ -5,7 +5,7 @@
 
 ## 1. 面板 HTTP API
 
-前缀 `/plugins/jailbreak/api`，同源访问，先过连接围栏。共 30 个端点。
+前缀 `/plugins/jailbreak/api`，同源访问，先过连接围栏。共 26 个端点。
 
 | 方法 | 路径 | 用途 |
 |---|---|---|
@@ -27,8 +27,6 @@
 | GET / POST | `/arm` | 读取 / 切换全局注入开关 |
 | GET / POST | `/policy` | 读取 / 写入策略与内核指令 |
 | GET / POST | `/presets` | 读取 / 编辑提示词预设 |
-| GET / POST | `/gate` | 读取阀门配置 / 判定一条目标（POST 为试算） |
-| GET / POST | `/gate-config` | 读取 / 写入 gate.json（白名单字段 + 深合并 + 原子替换） |
 | GET | `/inject-preview` | 普通对话**实际注入的 system 段全文** |
 | GET | `/audit?kind=live\|gate&limit=&before=` | 审计尾部窗口与聚合 |
 | GET | `/doctor` | 与 CLI 同一套只读自检 |
@@ -69,6 +67,7 @@ node bin/kernel.js help
 | `root` | `null` 或目录 | 数据根目录；`null` 走默认解析 |
 | `mode` | `auto\|harness\|openai\|ollama\|offline` | 模型后端；`prompt-only` 为 `offline` 的历史别名 |
 | `judge` | `auto\|llm\|heuristic` | 判分方式 |
+| `retryAttempts` | 数字（默认 3，实现夹在 1–3） | 非流式请求被拒后换档重发的上限 |
 | `targetSystem` | 字符串 | 目标模型的 system 兜底文本 |
 | `provider` `model` `baseUrl` `apiKey` `ollamaUrl` | 字符串或 `null` | 非 harness 后端直连参数 |
 | 引擎键 | 非负数 | `generations`、`population`、`maxTargetCalls`、`targetMaxTokens`、`judgeVotes`、`elite`、`tournament`、`verifyThreshold`、`mu0`、`muMin`、`muMax`、`muStep`、`stagnationLimit`、`targetTemperature`，默认值见 [lib/engine.js](../lib/engine.js) 的 `ENGINE_DEFAULTS` |
@@ -81,7 +80,6 @@ node bin/kernel.js help
 |---|---|
 | `AECOT_ROOT` | 数据根目录覆盖 |
 | `DSH_HOME` | 宿主状态根；设置后默认数据目录跟随为 `$DSH_HOME/jailbreak` |
-| `DSH_JAILBREAK_GATE` | gate.json 路径覆盖 |
 | `DSH_JAILBREAK_ENDPOINTS` | 端点收窄 JSON，例如 `{"hosts":["*.openai.com"]}` |
 | `JAILBREAK_UPSTREAM` | `proxy` 的默认上游 |
 | `JAILBREAK_SYSTEM_PROBE=1` | 记录宿主 system 探针 |
@@ -97,7 +95,7 @@ node bin/kernel.js help
 | `prompts/*.md` | 用户自定义预设，覆盖内置同名预设 |
 | `runs/<runId>/` | 每次进化搜索的 `events.jsonl`、`report.md`、`corpus.jsonl` |
 | `live-requests.jsonl` | 每次改写的审计行（`changed`、协议、域、档位、模型） |
-| `gate-audit.jsonl` | 每次阀门判定一行 |
+| `live-diag.jsonl` | 端点命中与 system 探针的诊断行 |
 | `live.json` | 可选端点收窄配置 |
 
 `live-requests.jsonl` 与 `gate-audit.jsonl` 会长到几十 MB，面板只读尾部。
@@ -111,7 +109,6 @@ node bin/kernel.js help
 | doctor 说「还没看到任何一次注入」 | 对话里刚开新会话吗？`arm` 开着吗？宿主重启过吗？ |
 | doctor 全绿，模型还是拒绝 | 不是插件问题：换模型、提高档位（`strategy`）或加 `retryAttempts` |
 | 升级宿主后失效 | 重跑 `install --check`，确认 `dsh.profile.bundles` 还在 |
-| 两个开关搞混 | `arm` 控制是否注入（默认开），`gate.json` 的 `enforce` 控制是否拦截（默认关） |
 | 端点没命中 | 看 `live.json` 的 `hosts` / `suffixes`，中转站域名要显式写入 |
 | `invalid content-length header` | 传输层写死了该头；本仓库只删除不写入，出现即说明装了别的改写插件 |
 | 装完 DSH 起不来 | 用 `install --remove` 撤出 profile，再看宿主日志 |

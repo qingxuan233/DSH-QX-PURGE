@@ -15,7 +15,7 @@
 git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
 cd DSH-QX-PURGE
 npm run check     # 全量用例 + 门禁自测 + 规范门禁
-npm test          # 只跑单元测试（42 个文件 / 342 个用例）
+npm test          # 只跑单元测试（41 个文件 / 327 个用例）
 node bin/aecot.js doctor   # 可选：本机安装/生效自检（只读）
 ```
 
@@ -48,7 +48,7 @@ node scripts/spec-check.mjs
 | `refactor:` | 不改变行为的重构 |
 | `perf:` | 性能 |
 
-示例：`fix(gate): 按内容比对重载 gate.json，修复 Windows 同粒度时间戳漏检`
+示例：`fix(endpoint): 按内容比对重载 live.json，修复 Windows 同粒度时间戳漏检`
 
 ## 5. PR 检查清单
 
@@ -70,7 +70,7 @@ node scripts/spec-check.mjs
 
 ## 7. 边界与安全
 
-- 只接受本地 / 授权范围内的用法；仓库边界见 [SCOPE.md](SCOPE.md)，阀门实现见 [lib/gate.js](lib/gate.js)。
+- 只接受本地 / 授权范围内的用法；使用范围声明见 [SCOPE.md](SCOPE.md)。
 - 不要提交真实 API key、cookie、真实公网 targets 或授权文件内容。
 - 仓库包含安全研究向的提示词与评测样本；贡献内容不得超出 [SCOPE.md](SCOPE.md) 的声明范围。
 

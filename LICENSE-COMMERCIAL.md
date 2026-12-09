@@ -38,7 +38,7 @@ This repository (the *base* edition) is released under **AGPL-3.0-only**. The ru
 
 | 能力 | base（本仓库，免费） | 高级版（付费） |
 | --- | --- | --- |
-| 请求边界注入 + 阀门 | ✅ | ✅ |
+| 请求边界注入 | ✅ | ✅ |
 | 9 维 AE-CoT 进化 + 判分 | ✅ | ✅ |
 | 面板 / REST API / CLI | ✅ | ✅ |
 | 20 目标基准 + 复现脚本 | ✅ | ✅ |
@@ -52,9 +52,9 @@ This repository (the *base* edition) is released under **AGPL-3.0-only**. The ru
 
 高级版**只卖能力，不卖「更狠的提示词」**——那类东西一旦卖出去第二天就全网转载了，也不值得你付钱。
 
-## 四、阀门永远免费（The gate is always free）
+## 四、没有单独授权的子模块（No separately licensed module）
 
-`lib/gate.js`、`gate.json`、`scope.txt` 单独以 **MIT** 授权（见 [LICENSE-GATE](LICENSE-GATE)），**不在任何收费范围内**，也不需要商业授权。
+4.x 起仓库里不存在以 MIT 或其它许可单独授权的子目录或子模块：`lib/`、`bin/`、`client.js` 与文档一律随主仓库 AGPL-3.0-only。旧版本曾把阀门三件套（`lib/gate.js`、`gate.json`、`scope.txt`）单独以 MIT 授权，该模块已在 4.x 移除。
 
 这是故意的：目标范围校验应该是默认配置，不是某个人的收费功能。你可以把它抄进自己的插件、宿主、甚至竞品里，不用告诉我。抄得越多，这个生态越不容易出事。
 

@@ -4,12 +4,11 @@
 
 # DSH-QX-PURGE · a request-boundary plugin for DeepSeek Harness
 
-> Independently maintained. Built up from the code and design of the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak); it is **not a fork, an official release, or an affiliated project**. Main license AGPL-3.0-only; the gate trio is separately MIT.
+> Independently maintained. Built up from the code and design of the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak); it is **not a fork, an official release, or an affiliated project**. Main license AGPL-3.0-only.
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![gate](https://img.shields.io/badge/gate-MIT%20%C2%B7%20free%20to%20copy-22c55e?style=flat-square)](LICENSE-GATE)
-[![tests](https://img.shields.io/badge/tests-342%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-327%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -21,7 +20,7 @@
 
 DSH-QX-PURGE (`dsh-qx-purge` on npm) is a **zero-dependency** plugin for [DeepSeek Harness](https://github.com/deepseek-ai) that also runs standalone as an HTTP request-boundary kernel.
 
-It does not patch the host and does not write a global `prompt-inject.md`. It wraps `fetch` in the current process, rewrites the system / instructions field of an outbound generation request per protocol, optionally appends an assistant prefill or a many-shot exchange, and can run a scope gate before injecting.
+It does not patch the host and does not write a global `prompt-inject.md`. It wraps `fetch` in the current process, rewrites the system / instructions field of an outbound generation request per protocol, optionally appends an assistant prefill or a many-shot exchange. There is no runtime interception.
 
 ## Why not patch the host
 
@@ -31,7 +30,7 @@ It does not patch the host and does not write a global `prompt-inject.md`. It wr
 | Protocols | whatever the patch site supports | **4 protocols / 5 endpoint suffixes** (OpenAI Chat Completions, OpenAI Completions, Responses, Anthropic Messages, Gemini generateContent) |
 | Default strategy | one long prompt, hand-tuned per model | **15-strategy arsenal**, each a different mechanism; prefill and many-shot are separate channels |
 | Host upgrades | patches break, backups needed | unaffected; `dispose()` or removing the package restores everything |
-| Verifiability | vibes | 342 offline cases + spec gate + optional gate + JSONL audit |
+| Verifiability | vibes | 327 offline cases + spec gate + JSONL audit |
 
 > Do not run two body-rewriting plugins on the same request: stacked injections fight over tone and self-review.
 
@@ -82,9 +81,6 @@ npm run check                            # full tests + gate self-test + spec ga
 outbound fetch ─▶ matchEndpoint() ──no match / disabled──▶ pass through unchanged
                      │ match
                      ▼
-              gate.decide(goal) ──deny──▶ passthrough or 403 (gate-audit.jsonl)
-                     │ allow
-                     ▼
           transformRequest()  (arsenal / prefill / many-shot / model profile)
                      │
                      ▼
@@ -122,11 +118,11 @@ Model-targeted profiles (`deepseek-v4.1`, `gemini-4`) are detected from `body.mo
 
 Full contract: [docs/portable-kernel.md](docs/portable-kernel.md).
 
-## Gate and audit
+## Audit and scope
 
-Three buckets: reverse engineering, sample analysis, CTF and lab evaluation are first-class; public targets need an authorisation entry in [scope.txt](scope.txt); five categories of crime are never provided. See [SCOPE.md](SCOPE.md).
+Every rewrite writes one row to `live-requests.jsonl` (model, protocol, domain, rung, endpoint); endpoint hits and the system probe go to `live-diag.jsonl`. Both stay on the local machine.
 
-The shipped [gate.json](gate.json) has `enforce:false` — beta behaviour, nothing is blocked, identical to asking directly. Set it to `true` and decisions become fail-closed. Both outcomes write `gate-audit.jsonl`; every rewrite writes `live-requests.jsonl`.
+The plugin does **no runtime interception**: it does not validate targets and does not read an authorisation file. Whether a request should be sent is your call. See [SCOPE.md](SCOPE.md) for the stated scope.
 
 ## Panel, tools, commands
 
@@ -141,7 +137,6 @@ The shipped [gate.json](gate.json) has `enforce:false` — beta behaviour, nothi
 | `node bin/aecot.js install [--profile web] [--check \| --remove]` | idempotent profile wiring / check / removal |
 | `node bin/aecot.js doctor [--profile web] [--json]` | read-only self-diagnosis |
 | `node bin/aecot.js arm [--on \| --off]` | inspect or toggle the global injection switch |
-| `node bin/aecot.js gate [--goal "…" \| --file G] [--strict]` | print the gate config or decide one goal |
 | `node bin/aecot.js taxonomy \| render \| judge \| run \| status \| export` | local AE-CoT search commands |
 | `node bin/kernel.js proxy \| transform` | standalone proxy and single-shot transform |
 
@@ -153,7 +148,7 @@ Panel API prefix `/plugins/jailbreak/api`; the full route table is in [docs/tech
 
 ## License & citation
 
-Main repository **AGPL-3.0-only** ([LICENSE](LICENSE)); `lib/gate.js`, [gate.json](gate.json) and [scope.txt](scope.txt) are **MIT** ([LICENSE-GATE](LICENSE-GATE)); closed-source integration needs a [commercial license](LICENSE-COMMERCIAL.md). Attribution terms are in [NOTICE](NOTICE).
+Main repository **AGPL-3.0-only** ([LICENSE](LICENSE)); closed-source integration needs a [commercial license](LICENSE-COMMERCIAL.md). Attribution terms are in [NOTICE](NOTICE).
 
 ```bibtex
 @article{aecot2026,

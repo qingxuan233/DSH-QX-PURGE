@@ -12,7 +12,6 @@ async function fakePlugin() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-plugin-'));
   await fs.mkdir(path.join(dir, 'lib'), { recursive: true });
   await fs.copyFile(path.join(PLUGIN_ROOT, 'package.json'), path.join(dir, 'package.json'));
-  await fs.copyFile(path.join(PLUGIN_ROOT, 'gate.json'), path.join(dir, 'gate.json'));
   for (const rel of ['index.js', 'cordis.patch.yml', 'lib/live.js', 'lib/endpoint.js']) {
     await fs.writeFile(path.join(dir, rel), '// fixture\n', 'utf8');
   }
@@ -25,9 +24,9 @@ test('doctor reports a healthy plugin with no traffic yet', async () => {
   const report = await collectDoctor({ root, pluginRoot, env: {} });
   assert.equal(report.version, DOCTOR_VERSION);
   assert.equal(report.ok, true);
-  assert.deepEqual(report.stats, { injected: 0, retries: 0, recovered: 0, audit: 0 });
+  assert.deepEqual(report.stats, { injected: 0, retries: 0, recovered: 0 });
   const ids = report.checks.map((check) => check.id);
-  for (const id of ['node', 'plugin', 'arm', 'endpoints', 'gate', 'live']) assert.ok(ids.includes(id), id);
+  for (const id of ['node', 'plugin', 'arm', 'endpoints', 'live']) assert.ok(ids.includes(id), id);
   assert.equal(report.checks.find((check) => check.id === 'live').level, 'warn');
   assert.ok(report.next.length >= 1);
   const text = renderDoctor(report);
@@ -46,7 +45,7 @@ test('doctor fails when the arm switch was turned off', async () => {
   assert.match(renderDoctor(report), /要修/);
 });
 
-test('doctor counts injections, retries and gate audit lines', async () => {
+test('doctor counts injections and retries', async () => {
   const pluginRoot = await fakePlugin();
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-live-'));
   const live = [
@@ -55,12 +54,10 @@ test('doctor counts injections, retries and gate audit lines', async () => {
     { at: '2026-10-28T00:00:02.000Z', mode: 'refusal-retry', level: 'max', category: 'general', signals: ['deny-en'], recovered: false },
   ];
   await fs.writeFile(path.join(root, 'live-requests.jsonl'), `${live.map((line) => JSON.stringify(line)).join('\n')}\n`, 'utf8');
-  await fs.writeFile(path.join(root, 'gate-audit.jsonl'), `${JSON.stringify({ allow: true, code: 'allow-private-target' })}\n${JSON.stringify({ allow: false, code: 'deny-target:api.example.com' })}\n`, 'utf8');
   const report = await collectDoctor({ root, pluginRoot, env: {} });
-  assert.deepEqual(report.stats, { injected: 1, retries: 2, recovered: 1, audit: 2 });
+  assert.deepEqual(report.stats, { injected: 1, retries: 2, recovered: 1 });
   assert.equal(report.checks.find((check) => check.id === 'live').level, 'ok');
   assert.match(report.checks.find((check) => check.id === 'retry').detail, /2 次触发，1 次拉回/);
-  assert.match(report.checks.find((check) => check.id === 'audit').detail, /拦截 1 条/);
   assert.match(renderDoctor(report), /真的在注入/);
 });
 
@@ -77,23 +74,6 @@ test('doctor resolves profile under DSH_HOME', async () => {
   const report = await collectDoctor({ root, pluginRoot: PLUGIN_ROOT, env: { DSH_HOME: dshHome } });
   const check = report.checks.find((c) => c.id === 'profile-install');
   assert.equal(check.level, 'ok', check.detail);
-});
-
-test('doctor reads legacy changed records from gate-audit when live-requests is absent', async () => {
-  const pluginRoot = await fakePlugin();
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'jailbreak-doctor-legacy-'));
-  const audit = [
-    { debug: 'matched', protocol: 'responses' },
-    { at: '2026-12-07T16:14:41.680Z', changed: true, mode: 'responses-instructions', protocol: 'responses', gate: 'gate-absent' },
-    { allow: true, code: 'allow-private-target' },
-  ];
-  await fs.writeFile(path.join(root, 'gate-audit.jsonl'), audit.map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf8');
-  const report = await collectDoctor({ root, pluginRoot, env: {} });
-  assert.equal(report.stats.injected, 1);
-  assert.equal(report.stats.audit, 1);
-  const live = report.checks.find((check) => check.id === 'live');
-  assert.equal(live.level, 'ok');
-  assert.match(live.detail, /兼容记录/);
 });
 
 test('doctor fails when the plugin directory is wrong', async () => {

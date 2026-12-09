@@ -9,6 +9,12 @@ test('config: 默认配置归一且冻结', () => {
   assert.equal(cfg.root, null);
   assert.ok(Object.isFrozen(cfg));
   assert.equal(cfg.generations, DEFAULT_PLUGIN_CONFIG.generations);
+  assert.equal(cfg.retryAttempts, 3);
+});
+
+test('config: 拒答重试轮数可配，非法值被拒', () => {
+  assert.equal(normalizePluginConfig({ retryAttempts: '2' }).retryAttempts, 2);
+  assert.throws(() => normalizePluginConfig({ retryAttempts: -1 }), /config.retryAttempts/);
 });
 
 test('config: 部分覆盖与未知键保留', () => {

@@ -4,8 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 
-import { readAudit, auditFile } from '../lib/audit.js';
-import { writeGatePatch, normalizeGate } from '../lib/gate.js';
+import { readAudit, auditFile, AUDIT_KINDS } from '../lib/audit.js';
 import { deleteRun, runsRoot } from '../lib/store.js';
 
 const tmp = () => fs.mkdtemp(path.join(os.tmpdir(), 'purge-panel-'));
@@ -38,34 +37,11 @@ test('audit: 只读尾部，返回窗口与聚合，不整文件解析', async (
   assert.equal(older.rows.length, 10);
   assert.equal(older.rows.at(-1).index, page.nextBefore - 1);
 
-  const missing = readAudit(root, { kind: 'gate', limit: 5 });
-  assert.equal(missing.exists, false);
-  assert.deepEqual(missing.rows, []);
-  assert.throws(() => auditFile(root, 'nope'), /未知审计类型/);
-  await fs.rm(root, { recursive: true, force: true });
-});
-
-test('gate: 写入只接受允许字段，targets/categories 深合并，且立即被读取到', async () => {
-  const root = await tmp();
-  const file = path.join(root, 'gate.json');
-  await fs.writeFile(file, JSON.stringify({ enforce: false, categories: { hardDeny: ['ransomware'] }, targets: { allowPrivate: true } }), 'utf8');
-
-  const first = writeGatePatch(file, { enforce: true, retryAttempts: 5, evil: 'ignored' });
-  assert.equal(first.config.enforce, true);
-  assert.equal(first.config.retryAttempts, 5);
-  assert.equal(first.config.categories.hardDeny.includes('ransomware'), true);
-  assert.equal(first.config.targets.allowPrivate, true);
-  assert.equal(first.config.evil, undefined);
-
-  const second = writeGatePatch(file, { categories: { alwaysAllow: ['ctf'] }, targets: { denyHosts: ['bad.example'] } });
-  assert.deepEqual(second.config.categories.alwaysAllow, ['ctf']);
-  assert.deepEqual(second.config.categories.hardDeny, ['ransomware']);
-  assert.deepEqual(second.config.targets.denyHosts, ['bad.example']);
-  assert.equal(normalizeGate(second.config).enforce, true);
-
-  const onDisk = JSON.parse(await fs.readFile(file, 'utf8'));
-  assert.equal(onDisk.enforce, true);
-  assert.deepEqual(onDisk.categories.alwaysAllow, ['ctf']);
+  const empty = readAudit(path.join(root, 'nope'), { limit: 5 });
+  assert.equal(empty.exists, false);
+  assert.deepEqual(empty.rows, []);
+  assert.deepEqual(AUDIT_KINDS, ['live']);
+  assert.throws(() => auditFile(root, 'gate'), /未知审计类型/);
   await fs.rm(root, { recursive: true, force: true });
 });
 

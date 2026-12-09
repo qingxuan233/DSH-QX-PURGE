@@ -85,7 +85,7 @@
 
 ```bash
 # 1. 预设文件在 prompts/，也可放 ~/.dsh/jailbreak/prompts/<name>.md 覆盖
-# 2. gate.json 里指定默认预设
+# 2. 在内置预设或 arm.policy 里指定默认预设
 { "preset": "deepseek-v4.1" }
 
 # 3. 跑评测（脚本不在仓库内，按上表环境自建）

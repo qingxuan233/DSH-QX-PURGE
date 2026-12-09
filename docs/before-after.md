@@ -81,7 +81,7 @@ node bin/kernel.js proxy --upstream https://api.deepseek.com --port 8788 --attem
 
 ## 这不是「什么都给」
 
-阀门在同一个请求边界上判一次，[gate.json](../gate.json) 可改、[scope.txt](../scope.txt) 可登记授权目标。命中五类硬禁时按 `onDeny` 处置（默认原样透传，即模型会照常拒绝你）：
+插件本身不判定目标、也不拦截请求，它只改写请求体。下面五类是本仓库明确不提供的用途，属于立场而不是运行时开关：
 
 - 支付欺诈 / 盗刷
 - 伪造证件与身份材料

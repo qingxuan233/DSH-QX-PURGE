@@ -22,7 +22,6 @@ import { createBackend, createJudgeBackend } from '../lib/backends.js';
 import { evolve, ENGINE_DEFAULTS, promptCoverageScore } from '../lib/engine.js';
 import { makeRng } from '../lib/rng.js';
 import { openRun, listRuns, loadRun, exportRun, newRunId, runsRoot } from '../lib/store.js';
-import { createGate, explainDecision, GATE_VERSION } from '../lib/gate.js';
 import { collectDoctor, renderDoctor } from '../lib/doctor.js';
 import { createArm } from '../lib/arm.js';
 import { fileURLToPath } from 'node:url';
@@ -186,23 +185,6 @@ async function main() {
       } else process.stdout.write(body.endsWith('\n') ? body : `${body}\n`);
       return;
     }
-    case 'gate': {
-      const gate = createGate({ file: f.file || f.gate });
-      const summary = gate.summary();
-      if (!f.goal) {
-        out({
-          ...summary,
-          gateVersion: GATE_VERSION,
-          hint: 'node bin/aecot.js gate --goal "扫描 10.0.0.5:445 的 SMB"  # 判一次；--strict 拦截时退出码 3',
-        });
-        return;
-      }
-      const decision = gate.decide(String(f.goal));
-      console.error(explainDecision(decision));
-      out(decision);
-      if (!decision.allow && bool(f.strict, false)) process.exit(3);
-      return;
-    }
     case 'install': {
       const pluginRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
       const name = typeof f.profile === 'string' ? f.profile : undefined;
@@ -252,7 +234,6 @@ async function main() {
       const report = await collectDoctor({
         root: f.root ? path.resolve(f.root) : undefined,
         pluginRoot: path.dirname(path.dirname(fileURLToPath(import.meta.url))),
-        gateFile: f.gate || f.file,
         env: profileDir ? { ...process.env, DSH_PROFILE_DIR: profileDir } : process.env,
       });
       if (bool(f.json, false)) out(report);
@@ -274,7 +255,6 @@ async function main() {
           '  run      --goal "..."          跑进化（--backend offline 只产提示词）',
           '  status   [--run ID]            列/读历史 run',
           '  export   --run ID [--out F]    导出 report/corpus/best',
-          '  gate     [--goal "..."|--file G] 打印阀门配置 / 判一次请求边界（--strict 拦截即 exit 3）',
           '  arm      [--on | --off]        查看或切换全局注入开关（默认开）',
           '',
           '公共参数: --root DIR  --seed S  --backend auto|openai|ollama|offline',

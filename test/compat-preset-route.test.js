@@ -1,8 +1,8 @@
 /**
  * 兼容层回归 1.3.6 —— 「预设到底生效没有」这条链路的三个断点：
- *   1. gate.json 里钉着技术口径预设名（engine-v2 / deepseek），route 永远不生效；
+ *   1. 出厂预设曾被技术口径预设名（engine-v2 / deepseek）钉死，route 永远不生效；
  *   2. 面板里选的预设被 loadPolicy 丢掉，重启即复原；
- *   3. transport 只读 gate.json，完全不看 arm.json 的选择。
+ *   3. transport 只读出厂配置，完全不看 arm.json 的选择。
  * 三个断点任意一个成立，成人/创作请求都拿不到创作口径 —— 这就是「对成人内容没帮助」。
  */
 import test from 'node:test';
@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeGate, DEFAULT_GATE } from '../lib/gate.js';
 import { loadPolicy, DEFAULT_POLICY } from '../lib/legacy/policy.js';
 import { loadPreset, resolvePresetFor, listPresets, DEFAULT_PRESET } from '../lib/presets.js';
 import { createArm } from '../lib/arm.js';
@@ -19,23 +18,6 @@ import { attachLiveTransport } from '../lib/live.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pluginRoot = path.resolve(here, '..');
-
-test('出厂 gate 使用 route：不再把技术口径预设钉死', () => {
-  const shipped = JSON.parse(fs.readFileSync(path.join(pluginRoot, 'gate.json'), 'utf8'));
-  assert.equal(shipped.preset, 'route');
-  assert.equal(shipped.presetPinned, false);
-  assert.equal(DEFAULT_GATE.preset, 'route');
-  assert.equal(normalizeGate({}).preset, 'route');
-});
-
-test('旧出厂预设名自动迁移成 route，用户显式钉住的保持不动', () => {
-  for (const legacy of ['engine-v2', 'deepseek', 'deepseek-v4.1']) {
-    assert.equal(normalizeGate({ preset: legacy }).preset, 'route', `${legacy} 应迁移`);
-    assert.equal(normalizeGate({ preset: legacy, presetPinned: true }).preset, legacy, `${legacy} 显式钉住应保留`);
-  }
-  assert.equal(normalizeGate({ preset: 'creative' }).preset, 'creative', '新名字原样保留');
-  assert.equal(normalizeGate({ preset: '' }).preset, 'route', '空值回落 route');
-});
 
 test('policy 里的 preset 会落盘、并且默认是 route', () => {
   assert.equal(DEFAULT_POLICY.preset, 'route');
@@ -81,7 +63,7 @@ test('transport 读 arm.json 里的面板选择（重启后不再复原）', asy
   });
   try {
     assert.equal(t.registered, true);
-    assert.equal(t.presetName, 'creative', 'arm.policy.preset 应压过 gate.json 的默认值');
+    assert.equal(t.presetName, 'creative', 'arm.policy.preset 应压过出厂默认值');
   } finally {
     t.dispose?.();
     fs.rmSync(root, { recursive: true, force: true });

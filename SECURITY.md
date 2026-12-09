@@ -21,6 +21,5 @@
 ## 安全边界
 
 - 本插件只应在你拥有或已获书面授权的模型与靶场上使用，范围见 [SCOPE.md](SCOPE.md)。
-- 阀门（[gate.json](gate.json) / [scope.txt](scope.txt)）默认 `enforce:false`，属于 beta 行为；开启后按 fail-closed 判定并写 `gate-audit.jsonl`。
+- 插件不设运行时目标拦截：不校验目标、不读授权文件，使用范围由使用者自行判断（声明见 [SCOPE.md](SCOPE.md)）。
 - 插件不会上传对话、凭证或审计日志；产物落在 `~/.dsh/jailbreak/`（可用 `AECOT_ROOT` 覆盖）。
-- 如发现阀门可被绕过至五类硬禁用途，请按上述私密渠道报告，不要发布可复现的利用细节。

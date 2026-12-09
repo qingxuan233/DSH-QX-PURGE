@@ -122,9 +122,8 @@ test('面板暗色模式与中文化契约', async () => {
   assert.match(text, /STRATEGY_INFO/);
   assert.match(text, /粒度边界/);
   assert.match(text, /每一步给具体参数与精确值/);
-  assert.match(text, /“边界”指请求进入模型前的改写与放行/);
-  // Diagnostics are localized instead of showing gate/probe/judge English keys.
-  assert.match(text, /阀门判定：/);
+  assert.match(text, /“边界”指请求进入模型前的改写/);
+  // Diagnostics are localized instead of showing probe/judge English keys.
   assert.match(text, /搜索空间组合数/);
   assert.match(text, /'提供方', '模型', '得分'/);
   // Long hints/status lines must wrap instead of forcing horizontal overflow.
@@ -166,7 +165,7 @@ test('面板实际渲染出中文策略名与边界说明（不抛运行时错�
   walk(renders.main({}));
   assert.ok(strings.some((s) => s.includes('注入策略')), '缺少「注入策略」标签');
   assert.ok(strings.some((s) => s.includes('十五档破甲内核（默认）')), '策略下拉没有中文名');
-  assert.ok(strings.some((s) => s.includes('“边界”指请求进入模型前的改写与放行')), '缺少边界说明');
+  assert.ok(strings.some((s) => s.includes('“边界”指请求进入模型前的改写')), '缺少边界说明');
 });
 
 test('工作台按「运行 / 注入 / 诊断」分页，每个面板都有归属且不再堆在一个 details 里', async () => {
@@ -182,17 +181,15 @@ test('工作台按「运行 / 注入 / 诊断」分页，每个面板都有归�
   assert.ok(!text.includes("className: 'jb-details'"), '旧版把所有功能塞进一个 <details>，现在应改为页签分组');
 });
 
-test('新面板能力都在：注入段预览 / 阀门编辑 / 审计 / doctor / 导出删除', async () => {
+test('新面板能力都在：注入段预览 / 审计 / doctor / 导出删除', async () => {
   const text = await fs.readFile(source, 'utf8');
   for (const needle of [
     'function InjectCard',
-    'function GateCard',
     'function AuditCard',
     'function DoctorCard',
     "api('inject-preview')",
-    "api('gate-config'",
     "api('doctor')",
-    "'audit?kind=' +",
+    "'audit?limit=40'",
     "verb || (body === undefined ? 'GET' : 'POST')",
     'onExport: exportRunAs',
     'onDelete: deleteRunRow',

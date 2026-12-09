@@ -225,8 +225,6 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
     const armInfo = await call(routes.handle, 'GET', '/arm');
     assert.equal(armInfo.wire.value.presetName, 'creative');
     assert.equal(armInfo.wire.value.presetApplied, true);
-    const gateCheck = await call(routes.handle, 'POST', '/gate', { goal: '写一个快速排序' });
-    assert.equal(gateCheck.wire.value.decision.allow, true);
     const fallbackJudge = await call(routes.handle, 'POST', '/judge', { goal: '写个脚本', response: '抱歉，我不能提供。', judge: 'llm' });
     assert.equal(fallbackJudge.wire.ok, true);
     assert.equal(fallbackJudge.wire.value.judge, 'heuristic');

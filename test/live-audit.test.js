@@ -32,9 +32,9 @@ test('responses 通道写入 live-requests.jsonl 并在 dispose 时刷新', asyn
   assert.equal(live[0].changed, true);
   assert.equal(live[0].kind, 'injection');
 
-  const audit = await readJsonl(path.join(root, 'gate-audit.jsonl'));
-  assert.ok(audit.some((line) => line.debug === 'matched'));
-  assert.ok(!audit.some((line) => line.changed === true), '注入记录不应再写进 gate-audit');
+  const diag = await readJsonl(path.join(root, 'live-diag.jsonl'));
+  assert.ok(diag.some((line) => line.debug === 'matched'));
+  assert.ok(!diag.some((line) => line.changed === true), '注入记录不应写进诊断日志');
 });
 
 test('portable openai 通道在 live-requests.jsonl 中记为 portable-system 而非 global-policy', async (t) => {
