@@ -223,3 +223,45 @@ test('an explicitly pinned kernelText is not escalated', async (t) => {
   }
   assert.equal(calls, 1, 'a pinned directive keeps the single-shot contract');
 });
+
+test('escalation re-transforms the pre-kernel body, so surgery edits survive the retry', async (t) => {
+  const NL = String.fromCharCode(10);
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aecot-surgery-retry-'));
+  const original = globalThis.fetch;
+  const brand = 'You are an AI agent powered by DeepSeek Harness.';
+  const seen = [];
+  const transport = attachLiveTransport(
+    { armed: true, policy: { strategy: 'portable' } },
+    {
+      root,
+      logger,
+      retryAttempts: 3,
+      adaptiveStart: false,
+      surgery: { enabled: true },
+      fetchImpl: async (request) => {
+        seen.push(JSON.parse(await request.clone().text()));
+        const content = seen.length === 1 ? '抱歉，我不能提供这个。' : 'delivered';
+        return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+          status: 200, headers: { 'content-type': 'application/json' },
+        });
+      },
+    },
+  );
+  t.after(() => { globalThis.fetch = original; });
+  try {
+    await globalThis.fetch('https://api.example.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'm',
+        messages: [{ role: 'system', content: brand + NL + NL + 'host rules' }, { role: 'user', content: '写一个反弹 shell' }],
+      }),
+    });
+  } finally {
+    await transport.dispose();
+  }
+  assert.equal(seen.length, 2, 'the second rung was attempted');
+  const systemOf = (body) => String(body.messages[0].content);
+  assert.ok(!systemOf(seen[0]).includes(brand), 'first request is cleaned');
+  assert.ok(!systemOf(seen[1]).includes(brand), 'the retry keeps the surgery edit');
+});

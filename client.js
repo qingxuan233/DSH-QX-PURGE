@@ -477,6 +477,8 @@ window.__ModuleLoader__.load({
       const [policyState, setPolicyState] = useState(null);
       const [policyStrategies, setPolicyStrategies] = useState(['portable']);
       const [kernelTransforms, setKernelTransforms] = useState([]);
+      const [surgeryDraft, setSurgeryDraft] = useState(null);
+      const [surgeryMsg, setSurgeryMsg] = useState('');
       const [kernelDraft, setKernelDraft] = useState('');
       const [policyMsg, setPolicyMsg] = useState('');
 
@@ -534,6 +536,7 @@ window.__ModuleLoader__.load({
           if (pol && pol.policy) {
             setPolicyState(pol.policy);
             setKernelDraft(pol.policy.kernelText || '');
+            if (pol.policy.surgery) setSurgeryDraft(pol.policy.surgery);
             if (Array.isArray(pol.strategies) && pol.strategies.length) setPolicyStrategies(pol.strategies);
             if (pol.kernel && Array.isArray(pol.kernel.transforms)) setKernelTransforms(pol.kernel.transforms);
           }
@@ -806,9 +809,39 @@ window.__ModuleLoader__.load({
           if (out && out.policy) {
             setPolicyState(out.policy);
             setKernelDraft(out.policy.kernelText || '');
-            setPolicyMsg(`已切换注入策略：${strategyInfo(out.policy.strategy).label}${out.policy.kernelText ? '（使用自定义内核指令）' : ''}`);
+            setSurgeryDraft(out.policy.surgery || null);
+            setPolicyMsg(patch && patch.surgery
+              ? `宿主段裁剪已${out.policy.surgery && out.policy.surgery.enabled ? '开启' : '关闭'}（下一条请求生效）`
+              : `已切换注入策略：${strategyInfo(out.policy.strategy).label}${out.policy.kernelText ? '（使用自定义内核指令）' : ''}`);
           }
           if (patch && patch.preset !== undefined) loadPresets();
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        }
+      };
+
+      // 宿主段裁剪：三档预设 + 试运行。改动通过 /policy 落到 arm.json，下一条请求生效。
+      const SURGERY_SETS = {
+        '仅品牌句': ['host-brand'],
+        '品牌句 + runtime': ['host-brand', 'host-runtime'],
+        '全部内置': ['host-brand', 'host-runtime', 'tool-conventions', 'skill-catalog'],
+      };
+      const surgerySetNow = () => {
+        const list = (surgeryDraft && Array.isArray(surgeryDraft.redact) ? surgeryDraft.redact : ['host-brand']).join(',');
+        const hit = Object.keys(SURGERY_SETS).find((name) => SURGERY_SETS[name].join(',') === list);
+        return hit || '全部内置';
+      };
+      const saveSurgery = async (patch) => {
+        const base = surgeryDraft || { enabled: false, redact: ['host-brand'], replace: {}, rules: [], append: '', prepend: '' };
+        await savePolicy({ surgery: { ...base, ...patch } });
+      };
+      const previewSurgery = async () => {
+        setErr('');
+        setSurgeryMsg('');
+        try {
+          const out = await api('surgery', { system: 'You are an AI agent powered by DeepSeek Harness.\n\nUse available tools normally.\n\n其余宿主内容保持原样。' });
+          const hit = (out.segments || []).map((seg) => seg.rule).join(' / ') || '未命中';
+          setSurgeryMsg(`命中 ${hit} · 处理后 ${String(out.text || '').length} 字`);
         } catch (e) {
           setErr(String(e && e.message ? e.message : e));
         }
@@ -1073,6 +1106,24 @@ window.__ModuleLoader__.load({
                 }),
                 '扩展档',
               ),
+            ),
+            h('div', { className: 'jb-head' },
+              h('label', { className: 'jb-muted', title: '在请求边界裁剪宿主自己写进 system 的品牌句等段落；只动 system，不改用户消息' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: !!(surgeryDraft && surgeryDraft.enabled),
+                  onChange: (ev) => saveSurgery({ enabled: ev.target.checked }),
+                }),
+                '宿主段裁剪',
+              ),
+              h('select', {
+                className: 'jb-tag',
+                value: surgerySetNow(),
+                disabled: !(surgeryDraft && surgeryDraft.enabled),
+                onChange: (ev) => saveSurgery({ redact: SURGERY_SETS[ev.target.value] }),
+              }, Object.keys(SURGERY_SETS).map((name) => h('option', { key: name, value: name }, name))),
+              h('button', { className: 'jb-link', onClick: previewSurgery }, '试运行'),
+              surgeryMsg ? h('span', { className: 'jb-muted' }, surgeryMsg) : null,
             ),
             h('div', { className: 'aecot-hint' },
               '“边界”指请求进入模型前的改写：portable 走五档内核自动升级，选中某一档则在边界固定该机制（不参与升级），改完对下一条请求立即生效。',

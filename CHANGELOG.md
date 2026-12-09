@@ -5,6 +5,16 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### v7：易用性、缺陷审计与四协议对齐
+- 修复：升级链、预填补救与拒绝纠正改用 `transformed.baseBody` 重新变换——此前用原始 `source`，手术结果在第一次重试时被丢掉。
+- 修复：`composePresetIntoBody()` 从 `lib/live-transform.js` 下沉到 `lib/presets.js`，消除协议层对传输层的反向依赖；Responses 与 Gemini 的 portable 分支现在同样合成提示词预设。
+- 修复：`/surgery` 预览与 doctor 读运行期生效配置（`arm.policy.surgery`），不再只读静态插件配置。
+- 修复：手术把 system 删空时报告与审计分离（`applied` 清空、`skipped: would-be-empty`）。
+- 新增：面板「注入 → 宿主段裁剪」开关、三档规则预设与试运行；配置写 `arm.policy.surgery`，下一条请求生效。
+- 新增：`/arm` 返回 `switches`（surgery / chain / softRetry / sniffChars / transform / extended / strategy）；doctor 新增「生效开关」检查项。
+- 新增：`pojia-kernel surgery --system <text> [--rules ...] [--append ...]` 离线预览。
+- 测试 369 条：补「重试保留手术结果」「运行期 surgery 持久化与类型收敛」「Responses/Gemini 预设合成」三条回归。
+
 ### 请求外科手术（v6 P1）
 - 新增 `lib/surgery.js`：纯函数、零 import、幂等，只作用于 system 通道。四条内置规则（`host-brand` 默认开，`host-runtime` / `tool-conventions` / `skill-catalog` 默认关）+ 自定义正则规则；支持删除、替换、追加、前置。
 - 四协议接入：`transformDeepseekBody` / `transformAnthropicRequest` 在 portable 分支先跑 surgery 再进内核；`transformResponsesBody` / `transformGeminiBody` 同步接入，并保持 string input 不被重排。

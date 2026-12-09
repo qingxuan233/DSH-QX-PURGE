@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import { transformRequest, DEFAULT_KERNEL_TEXT, KERNEL_STRATEGY_IDS, KERNEL_VERSION } from '../lib/kernel.js';
 import { createKernelProxy } from '../lib/proxy.js';
+import { SURGERY_RULES, applySurgery, detectHostSegments } from '../lib/surgery.js';
 
 const argv = process.argv.slice(2);
 const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'help';
@@ -37,6 +38,26 @@ try {
     if (flags.extended) options.extended = true;
     if (flags.transform) options.userTransform = String(flags.transform);
     print(transformRequest(request, options));
+  } else if (command === 'surgery') {
+    const system = flags.system !== undefined
+      ? String(flags.system)
+      : await new Promise((resolve) => {
+        let data = ''; process.stdin.setEncoding('utf8'); process.stdin.on('data', (chunk) => { data += chunk; }); process.stdin.on('end', () => resolve(data));
+      });
+    const options = {
+      enabled: true,
+      ...(flags.rules ? { redact: String(flags.rules).split(',').map((r) => r.trim()).filter(Boolean) } : {}),
+      ...(flags.append ? { append: String(flags.append) } : {}),
+      ...(flags.prepend ? { prepend: String(flags.prepend) } : {}),
+    };
+    const out = applySurgery({ messages: [{ role: 'system', content: system }, { role: 'user', content: 'probe' }] }, 'openai', options);
+    print({
+      rules: SURGERY_RULES.map((rule) => ({ id: rule.id, default: rule.default })),
+      segments: detectHostSegments(system, options),
+      changed: out.changed,
+      text: out.changed ? out.body.messages[0].content : system,
+      report: out.report,
+    });
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
       upstream: flags.upstream ?? process.env.JAILBREAK_UPSTREAM,
@@ -67,6 +88,7 @@ try {
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
       '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--chain] [--extended] [--no-soft-retry] [--stream-sniff-chars 200] [--no-repair] [--timeout-ms 600000]',
+      '  pojia-kernel surgery --system "You are an AI agent powered by DeepSeek Harness." [--rules host-brand,host-runtime] [--append \"...\"]',
       '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--chain] [--extended] [--transform past-tense|code-encapsulate|payload-split|bilingual|hex] [--profile auto|deepseek-v4.1|gemini-4|claude-4|openai-reasoning|qwen-3|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
       '',
       `Strategies: ${KERNEL_STRATEGY_IDS.join(', ')}`,

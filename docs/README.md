@@ -9,7 +9,7 @@
 |---|---|
 | 让 AI 帮我装 | [ai-install.md](ai-install.md) |
 | 查 API / CLI / 配置全表 | [tech-manual.md](tech-manual.md) |
-| 看 v6 方案与实施计划 | [plan-v6-surgery.md](plan-v6-surgery.md) · [plan-v6-implementation.md](plan-v6-implementation.md) |
+| 看 v6 / v7 方案与计划 | [plan-v6-surgery.md](plan-v6-surgery.md) · [plan-v6-implementation.md](plan-v6-implementation.md) · [plan-v7-usability-audit.md](plan-v7-usability-audit.md) |
 | 理解请求边界与内核契约 | [portable-kernel.md](portable-kernel.md) |
 | 裁剪宿主注入的 system 段 | [surgery.md](surgery.md) |
 | 看一次实测前后对比 | [before-after.md](before-after.md) |

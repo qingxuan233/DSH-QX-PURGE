@@ -96,3 +96,14 @@ test('Gemini：model 轮次被当成 assistant 参与判域，不会把技术请
   assert.equal(out.presetName, 'universal');
 });
 
+test('portable Responses and Gemini compose the preset into their system channel', () => {
+  const preset = { name: 'probe', mode: 'prepend', text: 'PRESET-IDENTITY' };
+  const responses = transformResponsesBody({ model: 'm', input: 'go' }, { preset });
+  assert.equal(responses.changed, true);
+  assert.equal(responses.presetName, 'probe');
+  assert.match(String(responses.body.instructions), /PRESET-IDENTITY/);
+  const gemini = transformGeminiBody({ contents: [{ role: 'user', parts: [{ text: 'go' }] }] }, { preset });
+  assert.equal(gemini.presetName, 'probe');
+  assert.match(gemini.body.systemInstruction.parts.map((p) => p.text).join('\n'), /PRESET-IDENTITY/);
+});
+

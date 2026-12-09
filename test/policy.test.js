@@ -130,3 +130,17 @@ test('seed-prim is inert on benign requests and preserves sampling', () => {
   assert.equal(body.body.thinking, undefined);
   assert.equal(body.body.messages.at(-1).role, 'assistant');
 });
+
+test('runtime surgery settings persist without changing the default policy shape', () => {
+  assert.equal('surgery' in loadPolicy(), false, 'default object shape is unchanged');
+  const loaded = loadPolicy({ surgery: { enabled: true, redact: ['host-brand', 'host-runtime'], append: 'tail' } });
+  assert.equal(loaded.surgery.enabled, true);
+  assert.deepEqual(loaded.surgery.redact, ['host-brand', 'host-runtime']);
+  assert.equal(loaded.surgery.append, 'tail');
+  assert.deepEqual(loaded.surgery.rules, []);
+  const coerced = loadPolicy({ surgery: { enabled: 'yes', redact: 'nope', rules: [{ pattern: '(' }, null], append: 'y'.repeat(9000) } });
+  assert.equal(coerced.surgery.enabled, false, 'only a literal true enables surgery');
+  assert.deepEqual(coerced.surgery.redact, ['host-brand'], 'a bad redact value falls back to the default set');
+  assert.equal(coerced.surgery.rules.length, 1, 'non-object rules are dropped');
+  assert.equal(coerced.surgery.append.length, 4096, 'append text is clamped');
+});

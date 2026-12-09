@@ -34,7 +34,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/surgery.js](lib/surgery.js) | 请求外科手术：在 system 通道裁剪/替换宿主注入段、追加或前置文本；纯函数、幂等、**默认关闭**，只动 system，不碰 user/assistant/tool 回合 |
+| [lib/surgery.js](lib/surgery.js) | 请求外科手术：在 system 通道裁剪/替换宿主注入段、追加或前置文本；纯函数、幂等、**默认关闭**，只动 system，不碰 user/assistant/tool 回合。运行期由 `arm.policy.surgery` 覆盖静态配置 |
 | [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、发布五档 `KERNEL_STRATEGIES` + 扩展档 `KERNEL_EXTENSIONS`（每档带 `family`）、`selectEscalationChain()` 族间链、`USER_TRANSFORMS` 表征变换、五种模型定向 profile、`detectSoftRefusal()`、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
 | [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验，非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system / instructions） |

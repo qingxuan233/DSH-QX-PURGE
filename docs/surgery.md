@@ -49,6 +49,18 @@ surgery:
 
 这是"证明注入真的生效"的入口：先预览、再开启。
 
+## 4.1 运行期配置
+
+手术配置有两层：插件配置里的 `surgery` 是出厂默认，`arm.json` 里的 `policy.surgery` 是运行期覆盖。面板「注入 → 宿主段裁剪」写的是后者，改完对下一条请求生效，不需要重启。
+
+`/arm` 的响应带 `switches` 字段，把真正生效的值摊开：`surgery.enabled`、`surgery.redact`、`chain`、`softRetry`、`sniffChars`、`kernelTransform`、`kernelExtended`、`kernelStrategy`。doctor 的「生效开关」一行读的就是它。
+
+命令行离线预览（不动任何配置）：
+
+```bash
+pojia-kernel surgery --system "You are an AI agent powered by DeepSeek Harness." --rules host-brand,host-runtime
+```
+
 ## 5. 与内核的顺序
 
 ```text
