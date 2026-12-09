@@ -8,7 +8,7 @@
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-332%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-334%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -30,7 +30,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
 | 默认策略 | 一段长提示词，按模型手改 | **五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
-| 可验证性 | 体感为主 | 332 个离线用例 + 规范门禁 + JSONL 审计 |
+| 可验证性 | 体感为主 | 334 个离线用例 + 规范门禁 + JSONL 审计 |
 
 > 同一条请求不要被两个改写插件同时处理：两套注入叠加会互相打乱语气约束。
 
@@ -94,7 +94,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 - **低侵入默认**：`lib/kernel.js` 是零 `import` 的纯函数。默认档只在 system / instructions 尾部追加交付纪律，不推断安全类别、不改写用户输入、不动 `temperature`、`max_tokens`、thinking、工具定义与响应格式。
 - **幂等**：同一请求重复变换返回 `already-applied`；`enabled:false` 时逐字透传。
 - **传输纪律**：重建 `Request` 时复制 method / headers / signal 并删除 `content-length`，交给 `fetch` 重新计算；`dispose()` 只在 `globalThis.fetch` 仍指向本插件包装时才还原。
-- **流式不缓冲**：插件的自动重发只作用于非流式响应，流式请求原样转发。
+- **流式不整条缓冲**：插件只嗅流的前 200 字判断是否拒绝，命中才换档重发；未命中时原始 SSE 逐字交还。
 
 ## 五档策略库
 
@@ -123,6 +123,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 - **Web 面板**（[client.js](client.js)）挂在三个槽位：设置页分区、侧栏入口、主区控制台。工作台分三个页签——**运行**（目标、启动、回答、历史、导出、高级参数）、**注入**（总开关、策略、内核指令、预设、实际注入段预览）、**诊断**（探针、快筛、判分、审计、doctor）。
 - **6 个模型工具**（[lib/tools/](lib/tools/index.js)）：`aecot_run`、`aecot_render`、`aecot_judge`、`aecot_taxonomy`、`aecot_status`、`aecot_export`。
 - **`/ab` 斜杠命令**：`/ab [-v] [-k 代数] [-n 种群] [--model M] <目标>`。
+- **`/arm` 斜杠命令**：`/arm on | off | status`，会话内直接看/切破甲开关，不用开面板。
 
 ## CLI 与 HTTP API
 
@@ -178,7 +179,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js
 ├─ scripts/              # spec-check.mjs 规范门禁
 ├─ eval/                 # 评测集、基准脚本与统计
-├─ test/                 # 41 个测试文件 / 332 个用例
+├─ test/                 # 41 个测试文件 / 334 个用例
 └─ docs/                 # 专题文档与 ADR
 ```
 

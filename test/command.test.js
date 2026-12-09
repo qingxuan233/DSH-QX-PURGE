@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseAbArgs, runAb } from '../index.js';
+import { parseAbArgs, runAb, runArmCommand } from '../index.js';
 
 /** 假 hub：start 立刻返回，progress 依次给出 running → done。 */
 function fakeHub(final) {
@@ -105,4 +105,30 @@ test('runAb：AbortSignal 中断时立即停止 hub 并退出轮询', async () =
   assert.equal(stopped, true);
   assert.equal(res.kind, 'error');
   assert.ok(Date.now() - started < 350, 'AbortSignal 应立即唤醒而不是干等 700ms 轮询');
+});
+
+test('/arm：无参看状态，on/off 真正切换，未知参数报错', async () => {
+  const calls = [];
+  const arm = {
+    policy: { strategy: 'portable', preset: 'route' },
+    file: '/tmp/arm.json',
+    armed: false,
+    async ready() {},
+    async set(on) { calls.push(on); this.armed = on; return on; },
+  };
+  const status = await runArmCommand(arm, { rawInput: '' });
+  assert.equal(status.kind, 'success');
+  assert.match(status.text, /OFF/);
+  assert.match(status.text, /portable/);
+
+  const on = await runArmCommand(arm, { rawInput: 'on' });
+  assert.match(on.text, /ON/);
+  const off = await runArmCommand(arm, { rawInput: 'off' });
+  assert.match(off.text, /OFF/);
+  assert.deepEqual(calls, [true, false]);
+
+  const bad = await runArmCommand(arm, { rawInput: 'maybe' });
+  assert.equal(bad.kind, 'error');
+  const none = await runArmCommand(null, { rawInput: '' });
+  assert.equal(none.kind, 'error');
 });

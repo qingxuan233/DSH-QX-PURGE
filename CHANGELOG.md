@@ -5,13 +5,19 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 结构性迭代：流式升级链 + 会话内开关
+- **流式请求进入升级链**：此前 `source.stream === true` 直接短路，而 DSH 对话几乎都是流式——等于五档策略库在日常使用里永远停在档 0。现在 `readAnswer()` 支持「只读前 200 字」的 SSE 嗅探：前缀被判为拒绝才丢弃该流、按策略链换档重发；未命中时原始流逐字交还，不缓冲整条回答。`retryAttempts: 1` 可关闭。
+- 新增 `/arm on|off|status` 斜杠命令：会话内直接看/切破甲开关与当前策略、预设，不用为了关插件去开面板或记 CLI。
+- 流式路径同样写 `kernel-escalation` 审计行；被丢弃的响应体会显式 cancel，避免连接悬挂。
+- 文档同步：流式行为的描述从「原样转发」改为「前缀嗅探 + 命中才重发」。
+
 ### 全面检查：路径与数据目录的越权修复
 - `deleteRun(root, '.')` 曾会把整个 `<root>/runs` 目录删掉（`path.resolve(base, '.')` 等于 base，越界守卫被绕过）。现在 runId 走统一白名单 `assertRunId()`：字母/数字开头、拒绝 `.`、`..`、结尾点与含分隔符的名字，再由 `runDirOf()` 确认解析结果落在 `runs/` 之下。
 - `loadRun()` / `exportRun()` 此前完全不校验 runId，`GET /export?id=../..` 可以读数据根之外的 `report.md`。两者现在走同一套校验。
 - `GET /runs`、`GET /profiles`、`GET /export`、`DELETE /runs`、`POST /profile` 不再接受调用方传来的 `root`：HTTP 层一律用配置解析出的数据根，CLI/工具的 `--root` 不受影响。
 - `arm.json` 改为临时文件 + rename 原子替换，避免写一半被截断后开关状态丢失。
 - 文档更正：反代 `--attempts` 上限在策略库收敛为五档后是 10（原写 30）。
-- 新增回归用例：runId 白名单（`test/panel-api.test.js`）、HTTP 层 root 参数忽略（`test/hub.test.js`）、旧策略名迁移（`test/arm.test.js`）。
+- 新增回归用例：runId 白名单（`test/panel-api.test.js`）、HTTP 层 root 参数忽略（`test/hub.test.js`）、旧策略名迁移（`test/arm.test.js`）、流式升级与 `/arm`（`test/live-escalation.test.js`、`test/command.test.js`）。
 - `aecot arm --on/--off` 之前不 await 异步切换，打印的是切换前的旧值、且进程可能在落盘前退出；现在等落盘完成再输出。
 - `arm.json` 里残留的旧策略名（如 `seed-core`）会在加载时迁回 `portable`：此前面板下拉显示 portable、实际却走旧路径，是最典型的「设置不生效」错觉。
 

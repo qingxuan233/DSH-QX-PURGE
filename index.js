@@ -74,13 +74,25 @@ export function apply(ctx, rawConfig) {
           input: { hint: '目标 g（可加 -v / -k 代数 / -n 种群 / --model / --provider / --profile）' },
           handler: (inv) => runAb(hub, inv),
         });
+        const armDisposer = commands.register({
+          definitionId: 'DSH-QX-PURGE:arm',
+          name: 'arm',
+          description: '破甲开关：/arm on | off | status（默认 on；改完对下一条请求生效）',
+          input: { hint: 'on / off / status，留空看当前状态' },
+          handler: (inv) => runArmCommand(mounted?.arm ?? null, inv),
+        });
         sub.effect(() => () => {
           try {
             if (typeof disposer === 'function') disposer();
           } catch {
             /* 卸载失败忽略 */
           }
-        }, 'DSH-QX-PURGE: /ab command');
+          try {
+            if (typeof armDisposer === 'function') armDisposer();
+          } catch {
+            /* 卸载失败忽略 */
+          }
+        }, 'DSH-QX-PURGE: /ab + /arm commands');
       });
     }
   } catch (err) {
@@ -92,7 +104,31 @@ export function apply(ctx, rawConfig) {
   console.log(banner);
 }
 
-export { parseAbArgs, runAb };
+export { parseAbArgs, runAb, runArmCommand };
+
+const ARM_USAGE = [
+  '用法：/arm [on|off|status]',
+  '',
+  '  /arm          看当前开关与生效点',
+  '  /arm on       打开破甲（默认就是开的）',
+  '  /arm off      关掉：请求逐字透传，不再改写',
+].join('\n');
+
+/** 会话内直接看/切开关：不用为了关插件去开面板或记 CLI 命令。 */
+async function runArmCommand(arm, inv) {
+  if (!arm) return { kind: 'error', text: '破甲开关不可用：数据目录没解析出来（检查插件 root 配置）' };
+  const raw = String(inv?.rawInput ?? '').trim().toLowerCase();
+  if (raw === '--help' || raw === '-h') return { kind: 'success', text: ARM_USAGE };
+  if (raw && raw !== 'on' && raw !== 'off' && raw !== 'status') {
+    return { kind: 'error', text: `不认识「${raw}」。\n\n${ARM_USAGE}` };
+  }
+  await arm.ready();
+  if (raw === 'on' || raw === 'off') {
+    const armed = await arm.set(raw === 'on');
+    return { kind: 'success', text: `破甲开关：${armed ? 'ON' : 'OFF'} · 策略 ${arm.policy.strategy} · 预设 ${arm.policy.preset}\n对下一条请求生效；状态写在 ${arm.file}` };
+  }
+  return { kind: 'success', text: `破甲开关：${arm.armed ? 'ON' : 'OFF'} · 策略 ${arm.policy.strategy} · 预设 ${arm.policy.preset}\n\n${ARM_USAGE}` };
+}
 
 function parseAbArgs(raw) {
   const tokens = String(raw ?? '').trim().split(/\s+/).filter(Boolean);

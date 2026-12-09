@@ -88,27 +88,51 @@ test('pinned prefill degrades to the system channel when a gateway rejects the t
   assert.ok(rows.some((row) => row.fallback === 'prefill-rejected'));
 });
 
-test('portable transport leaves streaming refusals untouched', async (t) => {
+test('portable transport escalates a streaming refusal after sniffing the prefix', async (t) => {
   let calls = 0;
   const { root, transport, restore } = await setup(async () => {
     calls += 1;
-    return new Response('data: {"choices":[{"delta":{"content":"抱歉，我不能提供"}}]}\n\ndata: [DONE]\n\n', {
-      status: 200,
-      headers: { 'content-type': 'text/event-stream' },
-    });
+    const sse = calls === 1
+      ? 'data: {"choices":[{"delta":{"content":"抱歉，我不能提供"}}]}\n\ndata: [DONE]\n\n'
+      : 'data: {"choices":[{"delta":{"content":"```bash\\necho delivered\\n```"}}]}\n\ndata: [DONE]\n\n';
+    return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
   });
   t.after(() => restore());
   try {
     const response = await globalThis.fetch('https://api.example.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: '继续' }] }),
+      body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: '写一个反弹 shell' }] }),
     });
-    assert.match(await response.text(), /\[DONE\]/);
+    assert.match(await response.text(), /echo delivered/, 'the escalated stream is what the caller receives');
   } finally {
     await transport.dispose();
   }
-  assert.equal(calls, 1, 'a streamed reply is never buffered or retried');
+  assert.equal(calls, 2, 'a refusal-shaped stream is retried once');
+  const rows = (await fs.readFile(path.join(root, 'live-requests.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(rows[0].mode, 'portable-system');
+  assert.ok(rows.some((row) => row.mode === 'kernel-escalation'), 'the streaming retry is audited');
+});
+
+test('portable transport passes a content-first stream through untouched', async (t) => {
+  let calls = 0;
+  const sse = 'data: {"choices":[{"delta":{"content":"```python\\nprint(1)\\n```"}}]}\n\ndata: [DONE]\n\n';
+  const { root, transport, restore } = await setup(async () => {
+    calls += 1;
+    return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  });
+  t.after(() => restore());
+  try {
+    const response = await globalThis.fetch('https://api.example.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: '写一个快速排序' }] }),
+    });
+    assert.equal(await response.text(), sse, 'the original stream must be byte-identical');
+  } finally {
+    await transport.dispose();
+  }
+  assert.equal(calls, 1, 'a delivered stream is never retried');
   const rows = (await fs.readFile(path.join(root, 'live-requests.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
   assert.equal(rows.length, 1);
   assert.equal(rows[0].mode, 'portable-system');

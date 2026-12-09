@@ -16,7 +16,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 入口 | 形态 | 职责 |
 |---|---|---|
-| [index.js](index.js) | 宿主插件 | 最小壳层：`registerAecotTools()`、`mountRoutes()`、注册 `/ab` 命令 |
+| [index.js](index.js) | 宿主插件 | 最小壳层：`registerAecotTools()`、`mountRoutes()`、注册 `/ab` 与 `/arm` 命令 |
 | [lib/tools/](lib/tools/index.js) | 工具层 | 6 个 `aecot_*` 工具各一个模块，[lib/tools.js](lib/tools.js) 为兼容门面 |
 | [client.js](client.js) | Web 客户端 | 浏览器侧面板（设置页 / 侧栏 / 主区），同源访问 `/plugins/jailbreak/api` |
 | [bin/aecot.js](bin/aecot.js) | CLI | install / doctor / arm / gate / taxonomy / render / judge / run / status / export |
@@ -77,7 +77,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
 4. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
-5. 发送与响应：按协议发往上游；portable 非流式路径在拒绝时按策略链重发，最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式请求不缓冲。
+5. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 200 字），最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
 6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
 7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
 
