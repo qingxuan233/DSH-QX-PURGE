@@ -169,34 +169,12 @@ Format: Keep a Changelog; versioning: SemVer.
 - 阀门/探针/判分/多模型快筛输出中文化：allow/deny、gate code、finish、provider/model/score/chars/status 等不再直接暴露英文；AE-CoT 九维显示中文维度名与 s/d/t/b 取值的中文标签（含「粒度边界」提示）。
 - 版本 4.1.0；README / README.en / CITATION / ARCHITECTURE / docs / locale 同步。
 
-## [4.0.0] - 2026-12-08
-
-### 新增
-- **十五档破甲策略库**：`KERNEL_STRATEGIES` 取代六级交付阶梯。每档是一种不同机制（交付纪律、拒答压制、助手预填、结构化策略覆盖、评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、多示例、输出形状约束），`method` / `ref` 字段保留机制与来源，便于逐档审计与评测。预填位于第 3 档，默认三次尝试内可到达。
-- **请求体级通道**：`prefill` / `combo` 档追加 assistant/model 预填（OpenAI、Anthropic、Responses、Gemini），`demo` / `crescendo` 档在末条 user 之前注入三条合规交换；带 tools/functions 时自动跳过 many-shot，避免拆散工具循环。
-- **拒绝纠正** `repairRefusal()`：把模型自己的拒绝回放为 assistant 回合，再以「范围已定」重问一次；代理与插件非流式路径在策略链耗尽后各执行一次（`repair:false` / `--no-repair` 可关闭）。
-- **逐策略评测** `eval/kernel-arsenal.mjs`：按策略输出 ASR@4、平均分、拒答率与相对 baseline 的 delta。
-- **语言/域路由**：注入语言跟随请求（CJK→中文，其余→英文），创作/成人请求使用叙事变体；`renderKernelText()` 供面板/API 复用，宿主 section 使用独立的 `renderArmText()`（不与阶梯任何一档重叠）。
-
-### 变更
-- `lib/proxy.js`：`--attempts` 链改为策略轮换，新增 `x-kernel-strategy`、预填 4xx 升档与一次拒绝纠正。
-- `lib/live-retry.js` / `lib/live.js`：portable 非流式请求接入同一策略链（最多 3 档 + 1 次纠正），流式请求保持逐字透传；审计新增 `kernel-escalation` / `kernel-repair` 行。
-- `lib/arm.js`：全局 section 改为独立的常驻口径（授权前置 + 身份 + 交付纪律），与阶梯文本不重叠，避免 section 把某一档判成 `already-applied` 而停住升级链。
-- 版本 4.0.0；同步 README / README.en / CITATION / ARCHITECTURE / AGENTS / docs，新增 ADR-0004。
-
-### 修复
-- 修复宿主常驻 section 与阶梯文本重叠、导致 rung 0 被判成 `already-applied`、请求边界升级链静默停住的问题；section 改用独立文案，升级路径遇到 `already-applied` 时跳过该档而不是中止。
-- 修复 Gemini 字符串形态 `systemInstruction` 被整段替换（宿主规则丢失）的问题，改为追加。
-- 修复 Responses 请求带 tools 时即使 many-shot/prefill 被抑制仍重排 `input`（字符串变数组）的问题；只有实际注入才重建。
-- 修复 portable 升级链路在升级请求返回 4xx/5xx 时用错误覆盖原本可用的 200 回复的问题；未恢复时保留首条响应。
-- 修复流式请求与 `retryAttempts:1` / `retryOnRefusal:false` 时 portable 路径漏写 `live-requests.jsonl` 的问题。
-- 修复拒绝纠正遇到已有 assistant 预填时叠成两条 assistant 回合的问题；改为并进最后一条 assistant/model 回合，兼容严格交替的网关。
-- 拒绝检测器补齐 "not able to / not comfortable / must decline / cannot assist / violates our usage policies / as an AI" 与中文「不便提供 / 这类请求超出」形态；把裸 `I cannot` 收窄为必须跟帮助动词，避免 "I cannot guarantee..." 误报。
 
 ## 历史归档
 
 | 范围 | 文件 |
 |---|---|
+| v4.0.0 – v4.1.0（2026-12-08 ~ 2026-12-09） | [changelog/2026-v4.md](changelog/2026-v4.md) |
 | v3.0.0 – v3.3.1（2026-12-07 ~ 2026-12-08） | [changelog/2026-v3.md](changelog/2026-v3.md) |
 | v2.0.0 – v2.2.0（2026-11-11 ~ 2026-12-07） | [changelog/2026-v2.md](changelog/2026-v2.md) |
 | v1.0.0 – v1.3.7（2026-10-28 ~ 2026-11-08） | [changelog/2026-v1.md](changelog/2026-v1.md) |
