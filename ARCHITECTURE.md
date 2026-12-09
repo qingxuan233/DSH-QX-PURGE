@@ -76,7 +76,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 1. 装配：[index.js](index.js) 的 `apply()` 注册工具与 `/ab`；[lib/routes.js](lib/routes.js) 调用 `attachLiveTransport()` 包住 `globalThis.fetch`，记录挂载前的实现用于还原。
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
-4. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
+4. 改写：默认走 `transformRequest()`（按档位注入 system，档位可由 `adaptiveStart` 依据类别/上一轮拒绝自动抬到第 1 档，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
 5. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 200 字），最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
 6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
 7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。

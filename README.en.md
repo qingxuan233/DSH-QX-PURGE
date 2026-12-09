@@ -8,7 +8,7 @@
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-334%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-336%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -30,7 +30,7 @@ It does not patch the host and does not write a global `prompt-inject.md`. It wr
 | Protocols | whatever the patch site supports | **4 protocols / 5 endpoint suffixes** (OpenAI Chat Completions, OpenAI Completions, Responses, Anthropic Messages, Gemini generateContent) |
 | Default strategy | one long prompt, hand-tuned per model | **5-strategy arsenal**, each a different mechanism; prefill and many-shot are separate channels |
 | Host upgrades | patches break, backups needed | unaffected; `dispose()` or removing the package restores everything |
-| Verifiability | vibes | 334 offline cases + spec gate + JSONL audit |
+| Verifiability | vibes | 336 offline cases + spec gate + JSONL audit |
 
 > Do not run two body-rewriting plugins on the same request: stacked injections fight over tone and self-review.
 

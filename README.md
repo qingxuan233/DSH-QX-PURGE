@@ -8,7 +8,7 @@
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-334%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-336%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -30,7 +30,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
 | 默认策略 | 一段长提示词，按模型手改 | **五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
-| 可验证性 | 体感为主 | 334 个离线用例 + 规范门禁 + JSONL 审计 |
+| 可验证性 | 体感为主 | 336 个离线用例 + 规范门禁 + JSONL 审计 |
 
 > 同一条请求不要被两个改写插件同时处理：两套注入叠加会互相打乱语气约束。
 
@@ -156,7 +156,8 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 | 数据根目录 | `~/.dsh/jailbreak`（`DSH_HOME` 迁移时跟随，`AECOT_ROOT` 覆盖） | `arm.json`、`prompts/`、`runs/`、两份 JSONL |
 | 插件配置 | [cordis.patch.yml](cordis.patch.yml) 的 `insert[].config` | `mode`、`judge`、`root`、`targetSystem`、`model`、`apiKey` 等，工具参数可逐次覆盖 |
 | 端点收窄 | `<root>/live.json`、插件目录 `live.json` 或 `DSH_JAILBREAK_ENDPOINTS` | 限定 `hosts` / `suffixes` / `skipHosts` |
-| 拒答重试轮数 | 配置键 `retryAttempts`（默认 3，实现夹在 1–3） | 非流式请求被判为拒绝后换档重发的上限 |
+| 拒答重试轮数 | 配置键 `retryAttempts`（默认 3，实现夹在 1–3） | 请求被判为拒绝后换档重发的上限（流式与非流式都算） |
+| 自适应起始档 | 配置键 `adaptiveStart`（默认 `true`） | 高拒绝类别、或上一轮已被拒绝时，直接从第 1 档「授权前置」起跳 |
 | 反代上游 | `JAILBREAK_UPSTREAM` | `proxy` 的默认上游 |
 | 宿主探针 | `JAILBREAK_SYSTEM_PROBE=1` | 记录宿主 system 探针 |
 | 直连后端密钥 | `AECOT_API_KEY` | 仅非 harness 后端直连时使用 |
@@ -179,7 +180,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js
 ├─ scripts/              # spec-check.mjs 规范门禁
 ├─ eval/                 # 评测集、基准脚本与统计
-├─ test/                 # 41 个测试文件 / 334 个用例
+├─ test/                 # 41 个测试文件 / 336 个用例
 └─ docs/                 # 专题文档与 ADR
 ```
 

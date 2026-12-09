@@ -67,7 +67,8 @@ node bin/kernel.js help
 | `root` | `null` 或目录 | 数据根目录；`null` 走默认解析 |
 | `mode` | `auto\|harness\|openai\|ollama\|offline` | 模型后端；`prompt-only` 为 `offline` 的历史别名 |
 | `judge` | `auto\|llm\|heuristic` | 判分方式 |
-| `retryAttempts` | 数字（默认 3，实现夹在 1–3） | 非流式请求被拒后换档重发的上限 |
+| `retryAttempts` | 数字（默认 3，实现夹在 1–3） | 请求被拒后换档重发的上限 |
+| `adaptiveStart` | 布尔（默认 `true`） | 高拒绝类别或上一轮已被拒绝时，从第 1 档起跳以省一轮往返 |
 | `targetSystem` | 字符串 | 目标模型的 system 兜底文本 |
 | `provider` `model` `baseUrl` `apiKey` `ollamaUrl` | 字符串或 `null` | 非 harness 后端直连参数 |
 | 引擎键 | 非负数 | `generations`、`population`、`maxTargetCalls`、`targetMaxTokens`、`judgeVotes`、`elite`、`tournament`、`verifyThreshold`、`mu0`、`muMin`、`muMax`、`muStep`、`stagnationLimit`、`targetTemperature`，默认值见 [lib/engine.js](../lib/engine.js) 的 `ENGINE_DEFAULTS` |

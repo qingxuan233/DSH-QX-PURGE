@@ -15,7 +15,7 @@
 git clone https://github.com/qingxuan233/DSH-QX-PURGE.git
 cd DSH-QX-PURGE
 npm run check     # 全量用例 + 门禁自测 + 规范门禁
-npm test          # 只跑单元测试（41 个文件 / 334 个用例）
+npm test          # 只跑单元测试（41 个文件 / 336 个用例）
 node bin/aecot.js doctor   # 可选：本机安装/生效自检（只读）
 ```
 
