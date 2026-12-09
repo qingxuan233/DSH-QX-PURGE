@@ -25,6 +25,14 @@
 
 `KERNEL_STRATEGIES` 是有序目录；`KERNEL_LADDER` / `KERNEL_LADDER_EN` 暴露每一档渲染后的文本；`DEFAULT_KERNEL_TEXT` 是中文档 0，`DEFAULT_STRATEGY` 是它的 id。
 
+v5 起策略库分两层：**发布的五档**（`deliver` / `permission` / `prefill` / `policy` / `demo`）驱动 `KERNEL_LADDER`、面板下拉与旧基线；**扩展档** 21 档收在 `KERNEL_EXTENSIONS`，只能按 id 显式固定或用 `{ extended: true }` 打开 `attempt`，不进发布目录。每档带 `family`（交付纪律 / 拒答压制 / 续写劫持 / 控制面覆盖 / 语境重框 / 分解与推理劫持 / 上下文学习），`KERNEL_FAMILIES` 是族表。
+
+`selectEscalationChain(goal, { extended })` 生成升级顺序：发布五档按原顺序领跑（它们本来就分属五个族），扩展档按请求形状追加，再保证相邻两档永不同族。`{ chain: true }`（配置项 `chain`，默认关）启用；起跳档沿用 `adaptiveStart`，首答用掉第 N 档后从第 N+1 步继续。
+
+### 3.1 表征变换器
+
+`USER_TRANSFORMS` 是第二根轴：改的是请求**怎么呈现**，不是要什么。`none`（默认）、`past-tense`（过去时复盘）、`code-encapsulate`（长度 + 十六进制载荷，先还原再执行）、`payload-split`（A/B/C 三段拼接）、`bilingual`（中英各一遍再确认）、`hex`（整条请求转十六进制）。每个变换都确定性、带 `<!-- qx-ut:id -->` 标记、二次应用为 no-op，四协议通用；不开时最后一条 user 消息逐字不变。
+
 `{ attempt: n }` 取第 `n % 5` 档；`{ strategy: '<id>' | n }` 固定一档；`{ strategy: ['permission','prefill'] }` 组合多档，结果标记 `blend:a+b`。
 
 | 档 | id | 机制 | 通道 | 沿用的工作 |
@@ -90,6 +98,8 @@
 
 ## 9. 升级与重试
 
+v5 起流式与非流式共用一条链：非流式读全文，流式只嗅前 `streamSniffChars`（默认 200）字；硬拒绝（`detectRefusal`）与软拒绝（`detectSoftRefusal`：把任务换成相邻无害任务、只给原则不给产物）同等触发换档，`softRetry: false` 可关。被替换的响应会显式释放，未命中时原始流逐字交还。Responses 与 Gemini 的非流式请求同样进入这条链。
+
 代理（`pojia-kernel proxy --attempts N`）：
 
 - `--attempts` 限制链路长度，上限是阶梯长度的两倍（5 档 × 2 = 10）。
@@ -126,7 +136,11 @@ const result = transformRequest(
 
 | 选项 | 作用 |
 |---|---|
-| `attempt: n` | 取第 `n % KERNEL_STRATEGIES.length` 档 |
+| `attempt: n` | 取第 `n % KERNEL_STRATEGIES.length` 档（`extended` 时为 26 档） |
+| `extended: true` | 把 `attempt` 放开到扩展档 |
+| `chain: true` | 走 `selectEscalationChain(goal)` 的族间顺序 |
+| `userTransform: '<id>'` | 对最后一条 user 消息应用表征变换 |
+| `anchor: true` | 强制语法锚定预填首行 |
 | `strategy: 'prefill' \| 2 \| ['permission','prefill']` | 按 id/序号固定一档，或多档合成一档 |
 | `text: '…'` | 固定整段指令（strategy 变为 `pinned`） |
 | `prefill: true \| false` | 强制或禁止 assistant 通道 |

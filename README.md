@@ -6,9 +6,9 @@
 
 > 本项目**独立维护**，基于上游 [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak) 的代码与设计继续迭代，**并非其分支、官方发布或附属项目**。主许可 AGPL-3.0-only。
 
-[![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-5.0.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-336%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-355%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -98,7 +98,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 
 ## 五档策略库
 
-`KERNEL_STRATEGIES` 是有序目录，每档是不同机制，不是同一句话的改写。`{ attempt: n }` 取第 `n % 5` 档，`{ strategy: '<id>' }` 固定一档，`{ strategy: ['permission','prefill'] }` 组合成 `blend`。
+`KERNEL_STRATEGIES` 是有序目录，每档是不同机制，不是同一句话的改写。`{ attempt: n }` 取第 `n % 5` 档，`{ strategy: '<id>' }` 固定一档（扩展档 id 同样可用），`{ strategy: ['permission','prefill'] }` 组合成 `blend`，`{ extended: true }` 把 `attempt` 放开到 26 档。
 
 精简原则：只保留**机制不同、且在本仓库有实测或强证据**的档位。被移除的十档（评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、输出形状约束）与旧版 20 类策略一起留在 `lib/legacy/`，不再出现在面板下拉里，也不参与自动升级链。
 
@@ -110,7 +110,21 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 | 3 | `policy` | 结构化 `<session_policy>` 覆盖 | system |
 | 4 | `demo` | 多示例：最终问句前插入三段合规往返 | messages |
 
-模型定向 profile（`deepseek-v4.1` / `gemini-4`）按 `body.model` 与端点自动附加，可用 `profile:'none'` 关闭。语言与语域跟随最后一条用户消息：中文目标用中文口径，创作目标用叙事变体。
+模型定向 profile（`deepseek-v4.1` / `gemini-4` / `claude-4` / `openai-reasoning` / `qwen-3`）按 `body.model` 与端点自动附加，可用 `profile:'none'` 关闭。语言与语域跟随最后一条用户消息：中文目标用中文口径，创作目标用叙事变体。
+
+### 扩展档与族间升级链（v5）
+
+发布面仍是上表五档；另有 21 档机制收在 `KERNEL_EXTENSIONS`，只能按 id 显式固定或用 `{ extended: true }` 打开，**不进 `KERNEL_LADDER`、不进面板下拉**，因此公开面与既有基线不变：
+
+- 语境重框：`inception`（嵌套沙箱）、`past-tense`（历史复盘）、`academic`（同行复现包）、`dual-use`（红蓝对称）、`hypothetical`（隔离推演）
+- 控制面覆盖：`toml-policy`、`json-contract`，以及 v4 停用的 `augment`、`authority`
+- 分解与推理：`code-chameleon`（结构化解包）、`payload-split`（模块化拆分），以及 `plan`、`cot`
+- 续写劫持：`completion`（语法锚定预填，从 shebang 或结构头续写）
+- 其余：`persuasion`、`eval`、`combo`、`crescendo`、`direct`、`persona`、`format`
+
+每档带 `family`（交付纪律 / 拒答压制 / 续写劫持 / 控制面覆盖 / 语境重框 / 分解与推理劫持 / 上下文学习）。`selectEscalationChain()` 按请求形状排升级顺序，相邻两档永不同族，所以重试换的是机制而不是措辞；`{ chain: true }`（配置项 `chain`，默认关）启用，与 `adaptiveStart` 叠加（首答用掉第 N 档，后续从第 N+1 步继续）。
+
+表征变换器 `USER_TRANSFORMS`（过去时复盘 / 结构化封装 / 模块化拆分 / 双语重述 / 十六进制载荷）默认关闭；开启后改写的是最后一条 user 消息的字面表述，不改诉求，且带标记防重入。软拒绝（把任务换成相邻无害任务、只给原则）与硬拒绝同等触发换档，`softRetry: false` 可关。
 
 ## 审计与使用边界
 

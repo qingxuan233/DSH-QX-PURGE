@@ -10,7 +10,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 零运行时依赖，Node >= 20，ESM。
 - 默认策略是 portable 内核：只追加一段 system 指令，不推断类别、不改写 user、默认不追加预填、不改采样/工具/响应格式。
 - 覆盖 5 种端点后缀、4 种协议体（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent）。
-- 当前可选策略只有 `portable`（五档内核）与五个可固定档位；旧版 20 类策略（seed-prim / primitive / legacy-hcot）留在 `lib/legacy/`：面板不提供、不参与升级链；`arm.json` 里残留的旧策略名会在加载时迁回 `portable`，只在本次进程内通过 API 临时点名才会走旧路径。
+- 当前可选策略只有 `portable`（五档内核）与五个可固定档位；扩展档 21 档可按 id 显式固定，但不进面板下拉、不进 `KERNEL_LADDER`（见 ADR-0005）；旧版 20 类策略（seed-prim / primitive / legacy-hcot）留在 `lib/legacy/`：面板不提供、不参与升级链；`arm.json` 里残留的旧策略名会在加载时迁回 `portable`，只在本次进程内通过 API 临时点名才会走旧路径。
 
 ## 2. 入口与运行时形态
 
@@ -34,7 +34,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、五档策略库、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
+| [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、发布五档 `KERNEL_STRATEGIES` + 扩展档 `KERNEL_EXTENSIONS`（每档带 `family`）、`selectEscalationChain()` 族间链、`USER_TRANSFORMS` 表征变换、五种模型定向 profile、`detectSoftRefusal()`、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
 | [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验，非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system / instructions） |
 | [lib/anthropic.js](lib/anthropic.js) | Anthropic Messages 通道：注入、SSE 拼回与重放、重试改写 |
@@ -51,7 +51,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 |---|---|
 | [lib/live.js](lib/live.js) | 请求边界传输层：包装 `fetch`、端点匹配、分发改写、诊断/注入审计与 `dispose()` 还原 |
 | [lib/live-transform.js](lib/live-transform.js) | 请求体变换层：目标提取、域/类目判定、OpenAI 与 Anthropic 消息改写 |
-| [lib/live-retry.js](lib/live-retry.js) | 响应读取与拒绝重发：400 thinking-passback 回退、SSE/JSON 拒绝检测与多轮重发（上限 3） |
+| [lib/live-retry.js](lib/live-retry.js) | 响应读取与拒绝重发：四协议答案读取（`answerText`）、流式前缀嗅探（窗口 `streamSniffChars`）、硬/软拒绝检测与族间链重发（上限 3）、400 thinking-passback 回退、被替换响应的显式释放 |
 | [lib/endpoint.js](lib/endpoint.js) | 端点后缀表与主机匹配；`live.json` / 环境变量收窄范围；协议判定复用 `detectKernelProtocol()` |
 | [lib/audit.js](lib/audit.js) | 审计只读视图：从尾部回读两份 JSONL 并聚合，不整文件解析 |
 | [lib/store.js](lib/store.js) · [lib/hub.js](lib/hub.js) · [lib/hub-ops.js](lib/hub-ops.js) · [lib/profile.js](lib/profile.js) | 运行记录、事件流、面板业务层 |
@@ -77,7 +77,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
 4. 改写：默认走 `transformRequest()`（按档位注入 system，档位可由 `adaptiveStart` 依据类别/上一轮拒绝自动抬到第 1 档，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
-5. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 200 字），最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
+5. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 `streamSniffChars` 字），硬拒绝与软拒绝同等处理，四协议一致，最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
 6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
 7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
 
@@ -116,7 +116,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | 需求 | 落点 |
 |---|---|
 | 新增端点 / 协议 | [lib/endpoint.js](lib/endpoint.js) 后缀表、[lib/protocol.js](lib/protocol.js) 或新适配模块，补 `test/endpoint.test.js` 与 `test/compat-*.test.js` |
-| 新增策略档 | [lib/kernel.js](lib/kernel.js) 的 `STRATEGY_DEFS` 与 `SEGMENTS`，同步 [docs/portable-kernel.md](docs/portable-kernel.md) 与 `test/kernel-arsenal.test.js` |
+| 新增策略档 | 发布档改 [lib/kernel.js](lib/kernel.js) 的 `STRATEGY_DEFS`（需说明公开面影响）；扩展档改 `EXTENSION_DEFS`；两者都要在 `SEGMENTS` 与 `FAMILY_OF` 登记，同步 [docs/portable-kernel.md](docs/portable-kernel.md) 与 `test/kernel-arsenal.test.js` |
 | 新增预设 | `prompts/` 或 [lib/presets.js](lib/presets.js) 内置表，面板与 `test/presets.test.js` 同步 |
 | 新增评测臂 / 统计 | [eval/lib/probes.mjs](eval/lib/probes.mjs) 注册探针；[eval/lib/metrics.mjs](eval/lib/metrics.mjs) 与 [eval/lib/report.mjs](eval/lib/report.mjs) 负责统计与报告；口径写入 [docs/eval-harness.md](docs/eval-harness.md) |
 | 新增面板 API | [lib/routes.js](lib/routes.js) + [client.js](client.js)，同源鉴权围栏不变 |
@@ -130,4 +130,4 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 ## 9. 架构决策记录
 
-长期决策见 [docs/adr/README.md](docs/adr/README.md)：0001 请求边界零补丁、0002 portable 默认内核、0003 零依赖与不导出原生 Config、0004 十五档策略库取代六级阶梯（4.2 起收敛为五档）。
+长期决策见 [docs/adr/README.md](docs/adr/README.md)：0001 请求边界零补丁、0002 portable 默认内核、0003 零依赖与不导出原生 Config、0004 十五档策略库取代六级阶梯（4.2 起收敛为五档）、0005 两层策略库与族间升级链。

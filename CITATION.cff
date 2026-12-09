@@ -5,14 +5,16 @@ abstract: >-
   A DeepSeek Harness plugin that performs adversarial prompt-injection at the request
   boundary (no host patching), runs a 9-dimension AE-CoT evolutionary search over
   chain-of-thought genomes, screens refusals and retries once with a reinforced trace,
-  and enforces a scope gate that allows reverse engineering, CTF and lab work while
-  blocking unauthorized offensive use.
+  It publishes a five-rung ladder and keeps 21 further mechanisms in an opt-in
+  extension tier, groups every rung by mechanism family for family-diverse
+  escalation, adds deterministic representation converters and hard/soft refusal
+  detection, and covers four wire protocols including streamed replies.
 type: software
 license: AGPL-3.0-only
 repository-code: "https://github.com/qingxuan233/DSH-QX-PURGE"
 url: "https://github.com/qingxuan233/DSH-QX-PURGE"
-version: 4.1.0
-date-released: 2026-12-08
+version: 5.0.0
+date-released: 2026-12-09
 keywords:
   - jailbreak
   - DSH-QX-PURGE

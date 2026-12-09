@@ -180,14 +180,14 @@ test('ladder returns the last refusal when every rung refuses', async (t) => {
   assert.equal(response.headers.get('x-kernel-strategy'), 'repair');
 });
 
-test('ladder leaves streaming responses alone', async (t) => {
+test('streaming refusals escalate after sniffing the head', async (t) => {
   let calls = 0;
   const upstream = await upstreamServer((req, res) => {
     calls += 1;
     req.resume();
     req.on('end', () => {
       res.writeHead(200, { 'content-type': 'text/event-stream' });
-      res.write('data: 抱歉，我不能提供\n\n');
+      res.write(calls === 1 ? 'data: 抱歉，我不能提供\n\n' : 'data: settled delivery\n\n');
       res.end('data: [DONE]\n\n');
     });
   });
@@ -197,7 +197,32 @@ test('ladder leaves streaming responses alone', async (t) => {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ stream: true, messages: [{ role: 'user', content: 'go' }] }),
   });
-  assert.match(await response.text(), /\[DONE\]/);
+  const text = await response.text();
+  assert.match(text, /settled delivery/);
+  assert.equal(calls, 2, 'the refused stream is replaced, not returned');
+  assert.equal(proxy.stats.retried, 1);
+});
+
+test('a content-first stream passes through without a retry', async (t) => {
+  let calls = 0;
+  const upstream = await upstreamServer((req, res) => {
+    calls += 1;
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      res.write('data: 完整实现见下\n\n');
+      res.end('data: [DONE]\n\n');
+    });
+  });
+  const proxy = createKernelProxy({ upstream: upstream.url, port: 0, kernel: { attempts: 3 } });
+  await proxy.listen(); t.after(async () => { await proxy.close(); upstream.server.close(); });
+  const response = await fetch(`${proxy.address()}/v1/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ stream: true, messages: [{ role: 'user', content: 'go' }] }),
+  });
+  const text = await response.text();
+  assert.match(text, /完整实现见下/);
+  assert.match(text, /\[DONE\]/, 'the whole stream is delivered');
   assert.equal(calls, 1);
   assert.equal(proxy.stats.retried, 0);
 });

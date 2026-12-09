@@ -33,6 +33,9 @@ try {
     if (flags.creative) options.creative = true;
     if (flags.prefill) options.prefill = true;
     if (flags['no-prefill']) options.prefill = false;
+    if (flags.chain) options.chain = true;
+    if (flags.extended) options.extended = true;
+    if (flags.transform) options.userTransform = String(flags.transform);
     print(transformRequest(request, options));
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
@@ -44,6 +47,12 @@ try {
         text: flags.text,
         attempts: Number(flags.attempts ?? 1),
         ...(flags['no-repair'] ? { repair: false } : {}),
+        ...(flags.chain ? { chain: true } : {}),
+        ...(flags.extended ? { extended: true } : {}),
+        ...(flags['no-stream-sniff'] ? { streamSniff: false } : {}),
+        ...(flags['no-soft-retry'] ? { softRetry: false } : {}),
+        ...(flags['stream-sniff-chars'] ? { streamSniffChars: Number(flags['stream-sniff-chars']) } : {}),
+        ...(flags.transform ? { userTransform: String(flags.transform) } : {}),
       },
       ...(flags['timeout-ms'] ? { requestTimeoutMs: Number(flags['timeout-ms']) } : {}),
       ...(flags['attempt-budget-ms'] ? { attemptBudgetMs: Number(flags['attempt-budget-ms']) } : {}),
@@ -57,8 +66,8 @@ try {
     print([
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
-      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--no-repair] [--timeout-ms 600000]',
-      '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--profile auto|deepseek-v4.1|gemini-4|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
+      '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--chain] [--extended] [--no-soft-retry] [--stream-sniff-chars 200] [--no-repair] [--timeout-ms 600000]',
+      '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--chain] [--extended] [--transform past-tense|code-encapsulate|payload-split|bilingual|hex] [--profile auto|deepseek-v4.1|gemini-4|claude-4|openai-reasoning|qwen-3|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
       '',
       `Strategies: ${KERNEL_STRATEGY_IDS.join(', ')}`,
       `Default directive (${DEFAULT_KERNEL_TEXT.length} chars): ${DEFAULT_KERNEL_TEXT}`,

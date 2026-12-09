@@ -44,6 +44,7 @@
 - [0002 默认 portable 内核](adr/0002-portable-kernel-default.md)
 - [0003 零运行时依赖与不导出原生 Config](adr/0003-zero-dep-dsh-manifest.md)
 - [0004 十五档策略库取代六级交付阶梯（4.2 收敛为五档）](adr/0004-strategy-arsenal.md)
+- [0005 两层策略库与族间升级链](adr/0005-two-tier-arsenal-and-family-chain.md)
 
 ## 5. 维护规则
 

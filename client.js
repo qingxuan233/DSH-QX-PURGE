@@ -476,6 +476,7 @@ window.__ModuleLoader__.load({
       const [presetDirPath, setPresetDirPath] = useState('');
       const [policyState, setPolicyState] = useState(null);
       const [policyStrategies, setPolicyStrategies] = useState(['portable']);
+      const [kernelTransforms, setKernelTransforms] = useState([]);
       const [kernelDraft, setKernelDraft] = useState('');
       const [policyMsg, setPolicyMsg] = useState('');
 
@@ -534,6 +535,7 @@ window.__ModuleLoader__.load({
             setPolicyState(pol.policy);
             setKernelDraft(pol.policy.kernelText || '');
             if (Array.isArray(pol.strategies) && pol.strategies.length) setPolicyStrategies(pol.strategies);
+            if (pol.kernel && Array.isArray(pol.kernel.transforms)) setKernelTransforms(pol.kernel.transforms);
           }
 
         } catch (e) {
@@ -1055,6 +1057,22 @@ window.__ModuleLoader__.load({
                 onChange: (ev) => savePolicy({ strategy: ev.target.value }),
               }, policyStrategies.map((s) => { const info = strategyInfo(s); return h('option', { key: s, value: s, title: info.desc }, `${info.label}（${s}）`); })),
               h('span', { className: 'jb-spacer' }),
+            ),
+            h('div', { className: 'jb-head' },
+              h('span', { className: 'jb-muted' }, '表征变换'),
+              h('select', {
+                className: 'jb-tag',
+                value: (policyState && policyState.kernelTransform) || 'none',
+                onChange: (ev) => savePolicy({ kernelTransform: ev.target.value }),
+              }, (kernelTransforms.length ? kernelTransforms : [{ id: 'none', label: '不改写' }]).map((t) => h('option', { key: t.id, value: t.id, title: t.method }, t.label))),
+              h('label', { className: 'jb-muted', title: '打开后升级链会把扩展档（21 个机制）一起轮转；面板仍只列发布的五档' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: !!(policyState && policyState.kernelExtended),
+                  onChange: (ev) => savePolicy({ kernelExtended: ev.target.checked }),
+                }),
+                '扩展档',
+              ),
             ),
             h('div', { className: 'aecot-hint' },
               '“边界”指请求进入模型前的改写：portable 走五档内核自动升级，选中某一档则在边界固定该机制（不参与升级），改完对下一条请求立即生效。',

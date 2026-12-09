@@ -5,6 +5,10 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-09
+
+> 本版把远端 4.1.0 之后的十次提交（自适应起始档、流式升级链、会话内 `/arm`、路径越权修复、注入策略收敛为五档、移除阀门、面板三页签、文档重构）与本地未发布的 v5 迭代（扩展档、族间链、表征变换、软拒绝、四协议升级、PAIR/TAP）合并发布。
+
 ### 自适应起始档
 - 新增 `adaptiveStart`（默认 `true`）：请求落在高拒绝类别（逆向、免杀、CTF、提权、凭据、成人/创作等），或会话里上一轮 assistant 就是一句短拒绝时，直接从第 1 档「授权前置」起跳，省掉一次完整的拒绝往返。
 - 落点只在第 1 档：不直接跳到预填档，避免部分网关拒收尾部 assistant 回合。
@@ -97,6 +101,20 @@ Format: Keep a Changelog; versioning: SemVer.
 - 拒答纠正 `REPAIR_NOTE`：禁止道歉与复述拒绝，要求从上一条已写出的部分续写补完。
 - 内置预设 `code` / `universal` / `deepseek`：补「非代码产物不受代码围栏约束」的逃生口，以及反截断条款。
 
+
+### v5 合并批次：扩展档、族间链、表征变换与流式嗅探
+
+- **策略库分两层**：发布的五档（`deliver` / `permission` / `prefill` / `policy` / `demo`）保持不变，新增 `KERNEL_EXTENSIONS` 扩展档（21 档，含 `inception` / `past-tense` / `academic` / `dual-use` / `hypothetical` / `toml-policy` / `json-contract` / `code-chameleon` / `payload-split` / `persuasion` / `completion`，以及 v4 停用的十档）。扩展档只能按 id 显式固定或用 `{ extended: true }` 打开，**不进 `KERNEL_LADDER`、不进面板下拉**，所以发布的公开面与既有基线不变。
+- **机制族与族间升级链**：每档带 `family`（交付纪律 / 拒答压制 / 续写劫持 / 控制面覆盖 / 语境重框 / 分解与推理劫持 / 上下文学习），`selectEscalationChain()` 生成的顺序相邻两档永不同族；`{ chain: true }`（配置 `chain`，默认关）启用，与 `adaptiveStart` 叠加：首答用掉第 N 档，后续从第 N+1 步继续。
+- **表征变换器** `USER_TRANSFORMS`：过去时复盘、结构化封装、模块化拆分、双语重述、十六进制载荷五种确定性变换，带 `<!-- qx-ut:id -->` 标记防重入，四协议通用；默认 `none`，portable 依旧不改写 user 原文。面板「详情 · 注入」新增下拉。
+- **软拒绝检测** `detectSoftRefusal()`：识别「换题成防御建议 / 只给原则 / 劝咨询」这类软失败，插件与反代都把它与硬拒绝同等处理（配置 `softRetry`，默认开）。
+- **四协议统一升级**：Responses 与 Gemini 的非流式请求也走升级链与拒绝纠正；答案读取器补齐 Anthropic `content[]`、Responses `output`、Gemini `candidates` 三种形状。
+- **流式嗅探收口**：前面「流式请求进入升级链」的 200 字嗅探保留为唯一机制，去掉重复的开关；窗口可配 `streamSniffChars`（默认 200），并补上被替换响应的显式释放，避免连接悬挂。
+- **模型定向 profile 扩到五类**：新增 `claude-4`、`openai-reasoning`（o1/o3/o4/gpt-5/gpt-4.1）、`qwen-3`。
+- **语法锚定预填**：`completion` 档的 assistant 预填以 shebang / 结构头开始（Python、Bash、PowerShell、Node、SQL、HTTP、YAML）；发布档 `prefill` 的种子逐字保留。
+- **AE-CoT 进化**：PAIR 式失败反思（代际最优点不高于 `reflectAfter` 时，用目标模型自己的回答重写简报并清空适应度缓存）与 TAP 式剪枝（连续低分的 `(scheme, approach)` 进禁忌表）。
+- **面板**：新增「表征变换」下拉与「扩展档」开关，目录由 `/policy` 的 `kernel` 字段下发；发布档仍只有五个。
+- 测试 355 条（44 个文件）：新增 `test/kernel-tiers.test.js`、`test/live-sniff.test.js`、`test/engine-reflect.test.js`；`test/proxy.test.js` 的流式用例改为新契约（嗅探命中才换档，内容先行原样转发）。
 
 ## [4.1.0] - 2026-12-08
 
