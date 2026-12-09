@@ -5,6 +5,17 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 请求外科手术（v6 P1）
+- 新增 `lib/surgery.js`：纯函数、零 import、幂等，只作用于 system 通道。四条内置规则（`host-brand` 默认开，`host-runtime` / `tool-conventions` / `skill-catalog` 默认关）+ 自定义正则规则；支持删除、替换、追加、前置。
+- 四协议接入：`transformDeepseekBody` / `transformAnthropicRequest` 在 portable 分支先跑 surgery 再进内核；`transformResponsesBody` / `transformGeminiBody` 同步接入，并保持 string input 不被重排。
+- 配置 `surgery` 在 apply 前 fail-fast：未知规则 id、不可编译正则、超过 8KB 的追加文本、非布尔开关都抛带键名的 `TypeError`。
+- 新增 `POST /plugins/jailbreak/api/surgery` 预览端点：返回会命中的规则、被删原文摘要与处理后文本，作为“证明注入生效”的入口。
+- `live-requests.jsonl` 的 mode 带 `+surgery` 后缀并记录命中规则。
+
+### 门禁对齐 Agent-Harness v3.5
+- `scripts/spec-check.mjs` 新增 SIZE（Markdown < 64KB、活跃文档 ≤ 300 行）、NAME（kebab-case，标准大写名与 `prompts/` 预设名豁免）、SKILL（agentskills 前言契约）、EMOJI（活跃规范禁装饰性 emoji），并把 LINK 扩展为拒绝页内锚点与临时目录链接、CHANGELOG 限制已发布版本 ≤ 8 段。检查项从 14 组增加到 18 组。
+- `scripts/spec-check.test.mjs` 补 5 条反例：超长/超大文件、非 kebab 文件名、锚点与 temp 链接、缺失 SKILL 前言、活跃文档 emoji（快照豁免）。
+
 ## [5.0.0] - 2026-12-09
 
 > 本版把远端 4.1.0 之后的十次提交（自适应起始档、流式升级链、会话内 `/arm`、路径越权修复、注入策略收敛为五档、移除阀门、面板三页签、文档重构）与本地未发布的 v5 迭代（扩展档、族间链、表征变换、软拒绝、四协议升级、PAIR/TAP）合并发布。

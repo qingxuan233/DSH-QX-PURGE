@@ -3,7 +3,13 @@
  * scripts/spec-check.mjs -- repository spec gate (zero-dependency ESM).
  *
  * Checks: FILES / VERSION / CHANGELOG / TEST / ENTRY / DEPS / DSH_PLUGIN /
- * KERNEL / TRANSPORT / MODULE / DOCS / ORPHAN / LINK / HYGIENE.
+ * KERNEL / TRANSPORT / MODULE / DOCS / ORPHAN / LINK / HYGIENE / SIZE / NAME /
+ * SKILL / EMOJI.
+ *
+ * The SIZE / NAME / LINK / SKILL / EMOJI classes follow the Agent-Harness v3.5
+ * gate contract: every Markdown file stays under 64KB, active docs stay under
+ * 300 lines, file names are kebab-case, in-page anchor links are rejected,
+ * SKILL.md carries agentskills frontmatter, and active specs carry no emoji.
  * Exit codes: 0 pass, 1 errors, 3 skipped (unverified).
  * Error lines are prefixed with [CATEGORY] so they can be grepped.
  */
@@ -34,6 +40,26 @@ const LINK_DOCS = ['AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'SECURITY.
 const DOC_HYGIENE_SKIP = new Set([]);
 const LINK_WARN_DOCS = new Set(['README.md', 'README.en.md']);
 
+/** Agent-Harness v3.5 gate contract. */
+const MAX_FILE_BYTES = 65536;
+const ACTIVE_DOC_MAX_LINES = 300;
+const CHANGELOG_MAX_VERSIONS = 8;
+const STANDARD_UPPER = new Set([
+  'README.md', 'README.en.md', 'CHANGELOG.md', 'AGENTS.md', 'ARCHITECTURE.md',
+  'CONTRIBUTING.md', 'SECURITY.md', 'SCOPE.md', 'LICENSE', 'NOTICE',
+  'LICENSE-COMMERCIAL.md', 'LICENSE-GATE', 'SKILL.md', 'CITATION.cff',
+  // Platform-fixed names: GitHub reads these exact spellings.
+  'PULL_REQUEST_TEMPLATE.md', 'ISSUE_TEMPLATE.md', 'CODE_OF_CONDUCT.md',
+]);
+const KEBAB_MD = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+/** Snapshots and legal text are exempt from the active-doc rules. */
+const ARCHIVE_MD = /^(?:changelog\/|docs\/internal\/)/;
+/** `prompts/` holds preset payloads whose file names are user-facing identifiers. */
+const PRESET_MD = /^prompts\//;
+const LEGAL_MD = /^(?:LICENSE|NOTICE)/;
+
 const read = (root, rel) => {
   try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return null; }
 };
@@ -63,6 +89,24 @@ const listFilesDeep = (root, rel, suffix) => {
   return out;
 };
 const lineCount = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+
+/** Every Markdown file below `root`, as repo-relative posix paths. */
+function collectMarkdown(root) {
+  const out = [];
+  const walk = (dir) => {
+    let entries;
+    try { entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return; }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const child = dir ? dir + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'results') continue;
+        walk(child);
+      } else if (entry.isFile() && entry.name.endsWith('.md')) out.push(child);
+    }
+  };
+  walk('');
+  return out;
+}
 const result = () => ({ errors: [], warnings: [] });
 const fail = (r, cat, msg) => { r.errors.push('[' + cat + '] ' + msg); };
 const warn = (r, cat, msg) => { r.warnings.push('[' + cat + '] ' + msg); };
@@ -119,6 +163,9 @@ export function checkChangelogFormat(root = REPO_ROOT) {
     seen.add(m[1]);
   }
   if (!seen.size) fail(r, 'CHANGELOG', 'no released version heading');
+  if (seen.size > CHANGELOG_MAX_VERSIONS) {
+    fail(r, 'CHANGELOG', 'keeps ' + seen.size + ' released versions (limit ' + CHANGELOG_MAX_VERSIONS + '); archive older ones under changelog/');
+  }
   if (lineCount(text) > 200) warn(r, 'CHANGELOG', 'CHANGELOG.md exceeds 200 lines; consider archiving older releases');
   return r;
 }
@@ -318,7 +365,15 @@ export function checkLinks(root = REPO_ROOT) {
     const dir = path.dirname(path.join(root, doc));
     for (const m of text.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       const raw = m[1];
-      if (/^(?:https?:|mailto:|tel:|data:|#|javascript:)/i.test(raw)) continue;
+      if (/^#/.test(raw)) {
+        fail(r, 'LINK', doc + ' has an in-page anchor link ' + raw + ' (Agent-Harness forbids them)');
+        continue;
+      }
+      if (/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(raw)) continue;
+      if (/(?:^|\/)temp(?:\/|$)/.test(raw) || /^\/tmp\//.test(raw)) {
+        fail(r, 'LINK', doc + ' links into a temporary directory: ' + raw);
+        continue;
+      }
       const target = raw.split('#')[0];
       if (!target) continue;
       if (!fs.existsSync(path.resolve(dir, target))) {
@@ -377,6 +432,64 @@ export function checkGovernanceHygiene(root = REPO_ROOT) {
   return r;
 }
 
+/** [SIZE] Agent-Harness: Markdown under 64KB, active docs under 300 lines. */
+export function checkFileBudgets(root = REPO_ROOT) {
+  const r = result();
+  for (const rel of collectMarkdown(root)) {
+    const text = read(root, rel);
+    if (text === null) continue;
+    const bytes = Buffer.byteLength(text, 'utf8');
+    if (bytes >= MAX_FILE_BYTES) fail(r, 'SIZE', rel + ' is ' + bytes + ' bytes (limit ' + MAX_FILE_BYTES + '); split it');
+    if (ARCHIVE_MD.test(rel) || LEGAL_MD.test(path.posix.basename(rel))) continue;
+    const lines = lineCount(text);
+    if (lines > ACTIVE_DOC_MAX_LINES) fail(r, 'SIZE', rel + ' has ' + lines + ' lines (active doc limit ' + ACTIVE_DOC_MAX_LINES + '); split or archive it');
+  }
+  return r;
+}
+
+/** [NAME] Markdown file names are kebab-case, except the standard uppercase entries. */
+export function checkNaming(root = REPO_ROOT) {
+  const r = result();
+  for (const rel of collectMarkdown(root)) {
+    const base = path.posix.basename(rel);
+    if (STANDARD_UPPER.has(base) || PRESET_MD.test(rel) || KEBAB_MD.test(base)) continue;
+    fail(r, 'NAME', rel + ' is not kebab-case (use lower-case words joined by -)');
+  }
+  return r;
+}
+
+/** [SKILL] A SKILL.md must satisfy the agentskills frontmatter contract. */
+export function checkSkillContract(root = REPO_ROOT) {
+  const r = result();
+  for (const rel of collectMarkdown(root)) {
+    if (path.posix.basename(rel) !== 'SKILL.md') continue;
+    const text = read(root, rel) ?? '';
+    const front = text.match(/^---\n([\s\S]*?)\n---/);
+    if (!front) { fail(r, 'SKILL', rel + ' has no YAML frontmatter (agentskills.io spec)'); continue; }
+    const name = (front[1].match(/^name:\s*(.+)$/m) ?? [])[1];
+    const description = (front[1].match(/^description:\s*(.+)$/m) ?? [])[1];
+    const dir = path.posix.basename(path.posix.dirname(rel));
+    if (!name || !SKILL_NAME.test(name.trim()) || name.trim().length > 64) fail(r, 'SKILL', rel + ': invalid or missing frontmatter name');
+    else if (dir !== '.' && name.trim() !== dir) fail(r, 'SKILL', rel + ': frontmatter name must match its directory (' + dir + ')');
+    if (!description || description.trim().length < 8) fail(r, 'SKILL', rel + ': missing or too-short frontmatter description');
+  }
+  return r;
+}
+
+/** [EMOJI] Active specs carry no decorative emoji; snapshots and legal text are exempt. */
+export function checkEmojiHygiene(root = REPO_ROOT) {
+  const r = result();
+  for (const rel of collectMarkdown(root)) {
+    if (ARCHIVE_MD.test(rel) || LEGAL_MD.test(path.posix.basename(rel))) continue;
+    const text = read(root, rel);
+    if (text === null) continue;
+    text.split('\n').forEach((line, idx) => {
+      if (EMOJI_RE.test(line)) fail(r, 'EMOJI', rel + ':' + (idx + 1) + ' contains a decorative emoji');
+    });
+  }
+  return r;
+}
+
 const CHECKS = [
   ['FILES', checkRequiredFiles],
   ['VERSION', checkVersionSync],
@@ -392,6 +505,10 @@ const CHECKS = [
   ['ORPHAN', checkRootMarkdownIndexed],
   ['LINK', checkLinks],
   ['HYGIENE', checkGovernanceHygiene],
+  ['SIZE', checkFileBudgets],
+  ['NAME', checkNaming],
+  ['SKILL', checkSkillContract],
+  ['EMOJI', checkEmojiHygiene],
 ];
 
 export function runChecks(root = REPO_ROOT, options = {}) {

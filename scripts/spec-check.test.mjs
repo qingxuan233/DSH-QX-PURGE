@@ -14,6 +14,11 @@ import {
   checkModuleGraph,
   checkDocsIndex,
   checkGovernanceHygiene,
+  checkFileBudgets,
+  checkNaming,
+  checkSkillContract,
+  checkEmojiHygiene,
+  checkLinks,
   REPO_ROOT,
 } from './spec-check.mjs';
 
@@ -115,6 +120,67 @@ test('a hand-written content-length in live-retry.js is reported as TRANSPORT', 
   const dir = fixture({ 'lib/live-retry.js': "headers.set('content-length', '2');\n" });
   try {
     assert.ok(hasError(checkTransportGuard(dir), '[TRANSPORT]'));
+  } finally { cleanup(dir); }
+});
+
+test('an oversized or over-long markdown file is reported as SIZE', () => {
+  const long = Array.from({ length: 320 }, (_, i) => 'line ' + i).join('\n') + '\n';
+  const dir = fixture({ 'docs/long-guide.md': long, 'docs/big.md': 'x'.repeat(70000) });
+  try {
+    const out = checkFileBudgets(dir);
+    assert.ok(hasError(out, '[SIZE]'));
+    assert.equal(out.errors.filter((e) => e.startsWith('[SIZE]')).length >= 2, true);
+  } finally { cleanup(dir); }
+});
+
+test('a non kebab-case markdown file name is reported as NAME', () => {
+  const dir = fixture({ 'docs/BadName.md': 'x\n', 'docs/good-name.md': 'x\n', 'README.md': 'x\n' });
+  try {
+    const out = checkNaming(dir);
+    assert.ok(hasError(out, '[NAME]'));
+    assert.equal(out.errors.length, 1);
+  } finally { cleanup(dir); }
+});
+
+test('in-page anchor links and temp links are reported as LINK', () => {
+  const dir = fixture({
+    'AGENTS.md': 'see [top](#top)\n',
+    'ARCHITECTURE.md': 'see [tmp](temp/notes.md)\n',
+    'CONTRIBUTING.md': '# ok\n',
+    'SECURITY.md': '# ok\n',
+    'docs/README.md': '# docs\n',
+    'CHANGELOG.md': '## [Unreleased]\n\n## [1.0.0] - 2026-01-01\n',
+    'README.md': '# readme\n',
+    'README.en.md': '# readme\n',
+  });
+  try {
+    const out = checkLinks(dir);
+    assert.ok(out.errors.some((e) => e.includes('anchor link')));
+    assert.ok(out.errors.some((e) => e.includes('temporary directory')));
+  } finally { cleanup(dir); }
+});
+
+test('a SKILL.md without valid frontmatter is reported as SKILL', () => {
+  const dir = fixture({ 'skills/bad-skill/SKILL.md': '# no frontmatter\n' });
+  try {
+    assert.ok(hasError(checkSkillContract(dir), '[SKILL]'));
+    const ok = fixture({ 'skills/good-skill/SKILL.md': '---\nname: good-skill\ndescription: a valid description here\n---\n\nbody\n' });
+    try {
+      assert.equal(checkSkillContract(ok).errors.length, 0);
+    } finally { cleanup(ok); }
+  } finally { cleanup(dir); }
+});
+
+test('a decorative emoji in an active spec is reported as EMOJI but snapshots are exempt', () => {
+  const dir = fixture({
+    'docs/guide.md': 'a line with a rocket \u{1F680}\n',
+    'changelog/2026-v1.md': 'snapshot with a rocket \u{1F680}\n',
+    'LICENSE-COMMERCIAL.md': 'legal with a rocket \u{1F680}\n',
+  });
+  try {
+    const out = checkEmojiHygiene(dir);
+    assert.ok(hasError(out, '[EMOJI]'));
+    assert.equal(out.errors.length, 1);
   } finally { cleanup(dir); }
 });
 

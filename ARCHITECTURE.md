@@ -34,6 +34,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
+| [lib/surgery.js](lib/surgery.js) | 请求外科手术：在 system 通道裁剪/替换宿主注入段、追加或前置文本；纯函数、幂等、**默认关闭**，只动 system，不碰 user/assistant/tool 回合 |
 | [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、发布五档 `KERNEL_STRATEGIES` + 扩展档 `KERNEL_EXTENSIONS`（每档带 `family`）、`selectEscalationChain()` 族间链、`USER_TRANSFORMS` 表征变换、五种模型定向 profile、`detectSoftRefusal()`、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
 | [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验，非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system / instructions） |
@@ -76,10 +77,11 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 1. 装配：[index.js](index.js) 的 `apply()` 注册工具与 `/ab`；[lib/routes.js](lib/routes.js) 调用 `attachLiveTransport()` 包住 `globalThis.fetch`，记录挂载前的实现用于还原。
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
-4. 改写：默认走 `transformRequest()`（按档位注入 system，档位可由 `adaptiveStart` 依据类别/上一轮拒绝自动抬到第 1 档，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
-5. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 `streamSniffChars` 字），硬拒绝与软拒绝同等处理，四协议一致，最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
-6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
-7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
+4. 外科手术（可选，默认关）：`applySurgery()` 先清洗 system 通道——按规则表删除/替换宿主品牌句、runtime 说明或技能目录，再继续下一步；非纯文本 system 与不支持的协议直接跳过。
+5. 改写：默认走 `transformRequest()`（按档位注入 system，档位可由 `adaptiveStart` 依据类别/上一轮拒绝自动抬到第 1 档，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
+6. 发送与响应：按协议发往上游；portable 路径在拒绝时按策略链重发（非流式读全文，流式只嗅前 `streamSniffChars` 字），硬拒绝与软拒绝同等处理，四协议一致，最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式只在判定命中拒绝时才丢弃并重发，未命中时原始流逐字交还，不缓冲整条回答。
+7. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
+8. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
 
 独立反代路径（[lib/proxy.js](lib/proxy.js)）复用同一个 `transformRequest()`，不经过宿主插件装配。
 

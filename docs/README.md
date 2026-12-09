@@ -9,8 +9,9 @@
 |---|---|
 | 让 AI 帮我装 | [ai-install.md](ai-install.md) |
 | 查 API / CLI / 配置全表 | [tech-manual.md](tech-manual.md) |
-| 看 v6 迭代方案（未实现） | [plan-v6-surgery.md](plan-v6-surgery.md) |
+| 看 v6 方案与实施计划 | [plan-v6-surgery.md](plan-v6-surgery.md) · [plan-v6-implementation.md](plan-v6-implementation.md) |
 | 理解请求边界与内核契约 | [portable-kernel.md](portable-kernel.md) |
+| 裁剪宿主注入的 system 段 | [surgery.md](surgery.md) |
 | 看一次实测前后对比 | [before-after.md](before-after.md) |
 | 复现评测数字、算 pass@k | [eval-harness.md](eval-harness.md) |
 | 处理许可与商业授权 | [license.md](license.md) |
@@ -26,6 +27,7 @@
 | [license.md](license.md) | 治理 | AGPL-3.0-only + 商业授权的选型说明 |
 | [plan-v6-surgery.md](plan-v6-surgery.md) | 方案 | v6 提案：请求外科手术层与自适应编排（提议中，未实现） |
 | [portable-kernel.md](portable-kernel.md) | 规范 | 内核纯函数契约、五档策略库、预填 / 多示例通道与拒绝检测 |
+| [surgery.md](surgery.md) | 规范 | 请求外科手术：宿主 system 段的裁剪、替换与可验证预览 |
 | [tech-manual.md](tech-manual.md) | 手册 | 面板 API 全表、CLI、配置项、数据文件与排障 |
 
 ## 3. 历史记录（口径已冻结）
