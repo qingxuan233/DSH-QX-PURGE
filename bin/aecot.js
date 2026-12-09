@@ -219,8 +219,10 @@ async function main() {
     }
     case 'arm': {
       const arm = createArm({ root: root() });
-      if (bool(f.on, false)) arm.set(true);
-      else if (bool(f.off, false)) arm.set(false);
+      // set() 是异步的：不 await 会打印切换前的旧值，且进程可能在落盘前退出。
+      if (bool(f.on, false)) await arm.set(true);
+      else if (bool(f.off, false)) await arm.set(false);
+      await arm.ready();
       out({
         armed: arm.armed,
         file: arm.file,

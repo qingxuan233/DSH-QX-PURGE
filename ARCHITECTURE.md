@@ -10,7 +10,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 零运行时依赖，Node >= 20，ESM。
 - 默认策略是 portable 内核：只追加一段 system 指令，不推断类别、不改写 user、默认不追加预填、不改采样/工具/响应格式。
 - 覆盖 5 种端点后缀、4 种协议体（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent）。
-- 当前可选策略只有 `portable`（五档内核）与五个可固定档位；旧版 20 类策略（seed-prim / primitive / legacy-hcot）留在 `lib/legacy/`，只能在 API/CLI 显式点名时使用，不进面板、不参与升级链。
+- 当前可选策略只有 `portable`（五档内核）与五个可固定档位；旧版 20 类策略（seed-prim / primitive / legacy-hcot）留在 `lib/legacy/`：面板不提供、不参与升级链；`arm.json` 里残留的旧策略名会在加载时迁回 `portable`，只在本次进程内通过 API 临时点名才会走旧路径。
 
 ## 2. 入口与运行时形态
 

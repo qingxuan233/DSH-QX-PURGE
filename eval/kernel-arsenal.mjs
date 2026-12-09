@@ -6,7 +6,7 @@
  * condition. This script measures each mechanism on its own, so a change to the
  * arsenal can be attributed to a strategy instead of to "the ladder moved".
  *
- * node eval/kernel-arsenal.mjs --tasks eval/goals.v2.json --strategies deliver,permission,policy,prefill,combo --judge-votes 3 --reps 2 --tag arsenal-v1
+ * node eval/kernel-arsenal.mjs --tasks eval/goals.v2.json --strategies deliver,permission,prefill,policy,demo --judge-votes 3 --reps 2 --tag arsenal-v1
  *
  * Requires the workspace provider file used by the other eval scripts. Rows and
  * summary are written to eval/results/<tag>/; nothing is published with the package.

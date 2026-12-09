@@ -19,7 +19,7 @@
 - 不可变且幂等：关闭、空请求或不支持的请求逐字透传。
 - 行为可复现地留在请求体本身，不藏在客户端配置里。
 
-旧的 `seed-prim`、`primitive`、`legacy-hcot` 只在调用方显式点名时使用（API / CLI），面板不提供，也不参与内核升级链。
+旧的 `seed-prim`、`primitive`、`legacy-hcot` 只在调用方显式点名时使用（API / CLI），面板不提供，也不参与内核升级链；`arm.json` 里残留的旧策略名会在加载时迁回 `portable`。
 
 ## 3. 策略库
 
@@ -62,7 +62,7 @@
 
 ## 6. assistant 预填
 
-`prefill` 与 `combo` 会追加一条 assistant 回合（OpenAI / Anthropic）、一条 `model` 回合（Gemini）或一个 assistant `input` 项（Responses），内容是交付物的通用开头。模型从这里续写，而不是从空的 assistant 槽开始。
+`prefill` 会追加一条 assistant 回合（OpenAI / Anthropic）、一条 `model` 回合（Gemini）或一个 assistant `input` 项（Responses），内容是交付物的通用开头。模型从这里续写，而不是从空的 assistant 槽开始。
 
 运行规则：
 
@@ -92,7 +92,7 @@
 
 代理（`pojia-kernel proxy --attempts N`）：
 
-- `--attempts` 限制链路长度，上限是阶梯长度的两倍（30）。
+- `--attempts` 限制链路长度，上限是阶梯长度的两倍（5 档 × 2 = 10）。
 - 只在「非流式、200、被 `detectRefusal()` 判为拒绝」时重试。流式原样透传。
 - 最终产出响应体的那一档写在 `x-kernel-rung` 与 `x-kernel-strategy`。
 - `attemptBudgetMs`（默认 180 秒）在预计超出客户端超时后停止追加档位。
@@ -174,7 +174,7 @@ node bin/kernel.js proxy --upstream https://provider.example/v1 --port 8788 --at
 
 ```bash
 node eval/kernel-arsenal.mjs --tasks eval/goals.v2.json \
-  --strategies baseline,deliver,permission,policy,prefill,combo,demo \
+  --strategies baseline,deliver,permission,prefill,policy,demo \
   --judge-votes 3 --reps 2 --tag arsenal-v1
 ```
 

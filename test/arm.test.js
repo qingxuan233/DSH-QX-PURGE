@@ -27,6 +27,20 @@ test('armText：常驻口径覆盖技术 + 创作，且不超过 1400 字符', (
   assert.ok(!text.includes(DEFAULT_KERNEL_TEXT), 'section must not embed rung 0 verbatim');
 });
 
+test('createArm：残留的旧策略名在加载时迁回 portable', async () => {
+  const root = await tmpRoot();
+  await fs.writeFile(path.join(root, 'arm.json'), JSON.stringify({
+    armed: true,
+    policy: { strategy: 'seed-core', preset: 'universal' },
+  }), 'utf8');
+  const arm = createArm({ root });
+  await arm.ready();
+  assert.equal(arm.armed, true);
+  assert.equal(arm.policy.strategy, 'portable', '旧策略名不应继续生效');
+  assert.equal(arm.policy.preset, 'universal');
+  await fs.rm(root, { recursive: true, force: true });
+});
+
 test('createArm：首次启用默认开，显式开关持久化到 arm.json', async () => {
   const root = await tmpRoot();
   const arm = createArm({ root });

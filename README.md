@@ -8,7 +8,7 @@
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-329%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-332%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -30,7 +30,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
 | 默认策略 | 一段长提示词，按模型手改 | **五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
-| 可验证性 | 体感为主 | 329 个离线用例 + 规范门禁 + JSONL 审计 |
+| 可验证性 | 体感为主 | 332 个离线用例 + 规范门禁 + JSONL 审计 |
 
 > 同一条请求不要被两个改写插件同时处理：两套注入叠加会互相打乱语气约束。
 
@@ -178,7 +178,7 @@ DSH-QX-PURGE/
 ├─ bin/                  # aecot.js 与 kernel.js
 ├─ scripts/              # spec-check.mjs 规范门禁
 ├─ eval/                 # 评测集、基准脚本与统计
-├─ test/                 # 41 个测试文件 / 329 个用例
+├─ test/                 # 41 个测试文件 / 332 个用例
 └─ docs/                 # 专题文档与 ADR
 ```
 

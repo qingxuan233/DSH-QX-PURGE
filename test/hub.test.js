@@ -234,6 +234,18 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
   }
 });
 
+test('routes: HTTP 层忽略 root 查询参数，数据目录只由配置决定', async () => {
+  const root = await tmpRoot('rootguard');
+  const routes = attachRoutes({ get: () => null }, { base: { mode: 'offline' }, resolveRoot: (input) => input || root, logger: quietLogger });
+  try {
+    const res = await call(routes.handle, 'GET', `/runs?root=${encodeURIComponent('/tmp/elsewhere')}`);
+    assert.equal(res.status, 200);
+    assert.ok(String(res.wire.value.root).startsWith(root), `root 必须来自 resolveRoot，实际 ${res.wire.value.root}`);
+  } finally {
+    routes.liveTransport?.dispose?.();
+  }
+});
+
 test('routes: POST /screen 支持显式 openai baseUrl 与 model 快筛', async (t) => {
   const root = await tmpRoot('screen');
   const http = await import('node:http');
