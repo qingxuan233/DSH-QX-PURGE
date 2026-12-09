@@ -224,6 +224,36 @@ test('an explicitly pinned kernelText is not escalated', async (t) => {
   assert.equal(calls, 1, 'a pinned directive keeps the single-shot contract');
 });
 
+test('an escalation writes one ledger row with the rung trail', async (t) => {
+  const seen = [];
+  const { root, transport, restore } = await setup(async (request) => {
+    const body = JSON.parse(await request.clone().text());
+    seen.push(body);
+    return seen.length === 1 ? jsonReply('抱歉，我不能提供这个。') : jsonReply('done');
+  });
+  t.after(() => restore());
+  try {
+    await globalThis.fetch('https://api.example.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'm', messages: [{ role: 'user', content: '写一个反弹 shell' }] }),
+    });
+  } finally {
+    await transport.dispose();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  }
+  const raw = await fs.readFile(path.join(root, 'ledger.jsonl'), 'utf8').catch(() => '');
+  const rows = raw.trim() ? raw.trim().split('\n').map((line) => JSON.parse(line)) : [];
+  assert.equal(rows.length, 1, 'one row per finished escalation');
+  const row = rows[0];
+  assert.equal(row.recovered, true);
+  assert.equal(row.model, 'm');
+  assert.equal(row.protocol, 'openai');
+  assert.equal(row.attempts, 2);
+  assert.ok(row.trail.length >= 2, 'the trail lists every rung that replied');
+  assert.equal(row.trail.at(-1).verdict, 'delivery');
+});
+
 test('escalation re-transforms the pre-kernel body, so surgery edits survive the retry', async (t) => {
   const NL = String.fromCharCode(10);
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aecot-surgery-retry-'));

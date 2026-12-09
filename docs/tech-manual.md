@@ -29,6 +29,7 @@
 | GET / POST | `/presets` | 读取 / 编辑提示词预设 |
 | GET | `/inject-preview` | 普通对话**实际注入的 system 段全文** |
 | POST | `/surgery` | 预览宿主段裁剪：返回会命中的规则、被删原文摘要与处理后文本 |
+| GET | `/ledger?limit=N` | 升级台账的聚合（机制 / 模型 / 类别命中率）与最近记录 |
 | GET | `/audit?kind=live\|gate&limit=&before=` | 审计尾部窗口与聚合 |
 | GET | `/doctor` | 与 CLI 同一套只读自检 |
 | GET | `/bundle` | 导出 arm + policy + preset 整包 JSON |

@@ -12,6 +12,13 @@ Format: Keep a Changelog; versioning: SemVer.
 - 测试 371 条：补 `systemTextOf` 四协议与代理手术两条回归。
 - `eval/kernel-arsenal.mjs` 改为动态加载外部 provider 适配文件：缺失时打印可执行的修复指引并以退出码 3（未验证）结束，不再抛 `ERR_MODULE_NOT_FOUND`。
 
+### v8 P3：升级台账（只写不读）
+- 新增 `lib/ledger.js`（纯函数）：`buildLedgerEntry()` 把一次升级归一成一行记录（端点、模型、协议、类别、是否链模式、是否扩展档、起跳档、尝试次数、每档判定轨迹），`aggregateLedger()` 输出按机制 / 按模型 / 按类别的命中率。
+- 传输层在**发生升级**时追加一行到 `<root>/ledger.jsonl`（单发不写）；配置项 `ledger`（默认开）可关。
+- 新增 `GET /ledger?limit=N`：返回聚合与最近 20 条；doctor 新增「升级台账」检查项。
+- 台账**不参与任何决策**：这是给将来的选择器攒证据，不是用规则冒充学习。
+- 测试 375 条：归一化容错、聚合口径、传输层落盘（含轨迹与胜负）三条。
+
 ### v8 P2：单条伪造回合（`seed` 扩展档）
 - 新增扩展档 `seed`（族：上下文学习）：在真实提问前插入**一对**伪造的合规往返，建立"助手刚刚这样答过"的上下文。相比 `demo`（三段 Q/A）token 成本约为六分之一，相比尾部 `prefill` 多了一条"已发生"的示范。
 - 技术/创作两套种子文案；四协议等价（OpenAI/Anthropic 插在最后一条 user 之前，Responses 写入 input，Gemini 写 model 回合）。
