@@ -168,3 +168,35 @@ test('面板实际渲染出中文策略名与边界说明（不抛运行时错�
   assert.ok(strings.some((s) => s.includes('十五档破甲内核（默认）')), '策略下拉没有中文名');
   assert.ok(strings.some((s) => s.includes('“边界”指请求进入模型前的改写与放行')), '缺少边界说明');
 });
+
+test('工作台按「运行 / 注入 / 诊断」分页，每个面板都有归属且不再堆在一个 details 里', async () => {
+  const text = await fs.readFile(source, 'utf8');
+  assert.match(text, /const TABS = Object\.freeze\(\[/);
+  assert.match(text, /\{ id: 'console', label: '运行'/);
+  assert.match(text, /\{ id: 'inject', label: '注入'/);
+  assert.match(text, /\{ id: 'diag', label: '诊断'/);
+  // 每个可折叠面板都必须挂到一个页签上，否则同一控件会在三页里重复出现
+  const groups = (text.match(/jb-g-(?:console|inject|diag)/g) || []).length;
+  assert.ok(groups >= 9, `页签分组标签过少：${groups}`);
+  assert.match(text, /\.jb-tabbed\[data-tab="console"\] \.jb-g-console/, '缺少页签显隐规则');
+  assert.ok(!text.includes("className: 'jb-details'"), '旧版把所有功能塞进一个 <details>，现在应改为页签分组');
+});
+
+test('新面板能力都在：注入段预览 / 阀门编辑 / 审计 / doctor / 导出删除', async () => {
+  const text = await fs.readFile(source, 'utf8');
+  for (const needle of [
+    'function InjectCard',
+    'function GateCard',
+    'function AuditCard',
+    'function DoctorCard',
+    "api('inject-preview')",
+    "api('gate-config'",
+    "api('doctor')",
+    "'audit?kind=' +",
+    "verb || (body === undefined ? 'GET' : 'POST')",
+    'onExport: exportRunAs',
+    'onDelete: deleteRunRow',
+  ]) {
+    assert.ok(text.includes(needle), `client.js 缺少 ${needle}`);
+  }
+});

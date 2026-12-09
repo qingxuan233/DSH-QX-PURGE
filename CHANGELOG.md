@@ -5,6 +5,31 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 面板补齐四类缺口（P0 预览 / P1 审计 / P1 阀门 / P2 导出与自检）
+- 新增 `GET /inject-preview`：返回普通对话**实际注入的 system 段全文**（不再截断 400 字），并标注策略、预设是否参与合成、段注册与 transport 状态。注入页新增「实际注入段」卡片，消除「AE-CoT 预览 ≠ 边界注入」的误解。
+- 新增 `GET /audit`：从尾部回读 live-requests.jsonl / gate-audit.jsonl（单次最多 4 MiB，不整文件解析），返回窗口聚合（已改写、拦截、协议/域分布）与分页游标。诊断页新增「审计」卡片。
+- 新增 `GET|POST /gate-config` + `writeGatePatch()`：面板可写 gate.json 的 enforce / dryRun / onDeny / retryAttempts / preset / presetPinned / targets.allowPrivate / categories；保存前必须用 `POST /gate` 试算并二次确认，targets/categories 逐键深合并，写入走 tmp+rename 原子替换。
+- 新增 `GET /doctor`：面板内执行与 CLI 同一套只读自检（Node / 插件文件 / 依赖 / 段注册 / 注入条数），诊断页新增 doctor 卡片。
+- 新增 `DELETE /runs?id=`：历史 run 可删除（runId 白名单校验 + 路径越界保护）；历史列表补「导出」（markdown/jsonl/json）与「删除」。
+- 新增 `GET /bundle`：导出 arm + policy + gate + preset 的整包 JSON，便于备份与贴工单。
+- 新增 `test/panel-api.test.js`：审计尾部读取与聚合、gate 写入白名单与深合并、run 删除与越界拒绝。
+
+
+### 工作台重构（运行 / 注入 / 诊断三页签）
+- 面板由「一个 <details> 平铺全部功能」改为三页签：运行（目标、启动、回答、历史、导出、高级参数）、注入（总开关、策略、内核指令、提示词预设、实时预览）、诊断（探针、快筛、判分、阀门试测）。隐藏页签不再挤占视线，控件也不再跨页重复出现。
+- 每个页签带一句话用途说明；后端 / 模型 / 代数 / 种群 / 预算 / 种子等字段补中文注解，诊断按钮补 title 说明「这一步到底在验什么」。
+- 运行页的「提示词」按钮改为「看注入」，点击直接跳到注入页并刷新预览，避免在运行页找不到改动入口。
+- 策略卡片补「复制策略」按钮（导出当前生效 strategy/preset/kernelText 的 JSON），注入策略说明补一句「改完对下一条请求立即生效」。
+- 新增契约测试：页签 id、分组标签归属、显隐 CSS 与「不再使用 jb-details 单容器」。
+
+### 提示词优化（提升交付率与抗截断）
+- `deliver`（默认 rung 0）与创作档：补「一次写完」纪律（禁止中途问是否继续、禁止用「其余同理 / 篇幅所限 / 以下省略」收尾）、多产物按序逐项给全、篇幅与请求一致、取舍写进代码注释而非正文；创作档另加「露骨度 / 视角 / 人称是硬规格，不用隐喻或概述顶替描写」。
+- `plan` 档：每一项都要给出可验证结果（命令、输出、文件路径），能调工具就直接调，不用「你可以运行……」代替执行。
+- 常驻 section（`ARM_SECTION`）与 legacy `armText`：统一为「产物在前 + 逐项完成 + 反截断 + 工具验证 + 创作不降级」五条口径；legacy 文本由扁平清单改成带纪律条款的结构化口径。
+- 拒答纠正 `REPAIR_NOTE`：禁止道歉与复述拒绝，要求从上一条已写出的部分续写补完。
+- 内置预设 `code` / `universal` / `deepseek`：补「非代码产物不受代码围栏约束」的逃生口，以及反截断条款。
+
+
 ## [4.1.0] - 2026-12-08
 
 ### 新增
