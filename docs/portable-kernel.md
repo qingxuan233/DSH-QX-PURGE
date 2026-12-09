@@ -67,6 +67,8 @@
 
 - 部分 OpenAI 兼容网关拒绝尾部 assistant 消息。代理把预填档上的 4xx 视为通道失败并升到下一档，不把网关错误返回给调用方。
 - 流式请求不被插件路径缓冲或加前缀；`sendWithPortableRetry()` 原样返回流。
+- 固定档（面板选中某一档）没有升级链：若网关以 4xx 拒绝尾部 assistant 回合，插件会自动降级成同机制的 system 通道重发一次，并写一行 `mode: prefill-fallback` 审计。
+- 因此在 DSH 的流式对话里也能用上预填：预填写在**首个请求体**里，不依赖流式之后的升级。
 - `{ prefill: false }` 关闭本次调用的通道；`{ prefill: true }` 在指令被固定时也强制启用。
 - 对话里已有工具调用或工具结果消息时跳过预填，避免打断进行中的工具循环。
 - 预填后的请求体仍然幂等：第二次 `transformRequest()` 看到该档指令后返回 `already-applied`。

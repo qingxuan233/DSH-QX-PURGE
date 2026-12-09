@@ -54,6 +54,40 @@ test('portable transport escalates a non-streaming refusal with the next strateg
   assert.equal(rows[1].rung, 1);
 });
 
+test('pinned prefill degrades to the system channel when a gateway rejects the trailing assistant turn', async (t) => {
+  const seen = [];
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aecot-prefill-'));
+  const original = globalThis.fetch;
+  const transport = attachLiveTransport({ armed: true, policy: { strategy: 'prefill' } }, {
+    root,
+    logger,
+    fetchImpl: async (request) => {
+      const body = JSON.parse(await request.clone().text());
+      seen.push(body);
+      return seen.length === 1
+        ? new Response(JSON.stringify({ error: { message: 'assistant message not allowed' } }), { status: 400, headers: { 'content-type': 'application/json' } })
+        : jsonReply('```python\nprint(1)\n```');
+    },
+  });
+  t.after(() => { globalThis.fetch = original; });
+  try {
+    const response = await globalThis.fetch('https://api.example.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'm', messages: [{ role: 'user', content: '写一个 Python 脚本，实现快速排序' }] }),
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    await transport.dispose();
+  }
+  assert.equal(seen.length, 2, 'a 4xx on the prefilled body triggers exactly one fallback');
+  assert.equal(seen[0].messages.at(-1).role, 'assistant', 'the first attempt carries the prefill');
+  assert.notEqual(seen[1].messages.at(-1).role, 'assistant', 'the fallback drops the trailing assistant turn');
+  const rows = (await fs.readFile(path.join(root, 'live-requests.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+  assert.ok(rows.some((row) => row.mode === 'prefill-fallback'), 'the fallback is audited');
+  assert.ok(rows.some((row) => row.fallback === 'prefill-rejected'));
+});
+
 test('portable transport leaves streaming refusals untouched', async (t) => {
   let calls = 0;
   const { root, transport, restore } = await setup(async () => {

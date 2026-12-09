@@ -5,6 +5,11 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 固定预填的降级路径
+- 面板固定某一档（`deliver` / `permission` / `prefill` / `policy` / `demo`）后，若网关以 4xx 拒绝尾部 assistant 预填，边界会自动降级成同机制的 system 通道重发一次，并写一行 `mode: prefill-fallback` 审计。此前固定档没有升级链，4xx 会原样抛给调用方。
+- 文档补说明：预填写在**首个请求体**里，因此流式对话也能生效；`portable` 的自动升级链仍然只作用于非流式响应。
+- 新增回归用例覆盖固定预填被拒后的降级路径（`test/live-escalation.test.js`）。
+
 ### 注入策略精简：十五档收敛为五档
 - `KERNEL_STRATEGIES` 只保留 `deliver` / `permission` / `prefill` / `policy` / `demo`：机制互不重叠、且在本仓库有实测或强证据。其余十档（`eval` / `combo` / `augment` / `crescendo` / `authority` / `direct` / `persona` / `plan` / `cot` / `format`）退出自动升级链，历史臂与相关语料留在 `lib/legacy/` 供复现。
 - 面板「注入策略」下拉收敛为六项：`portable`（默认内核）+ 五个可固定档位；历史臂（`seed-prim` / `seed-core` / `seed-lite` / `primitive` / `legacy-hcot` 等）不再列出，仍可通过 `POST /policy` 或 CLI 选择。
@@ -19,7 +24,7 @@ Format: Keep a Changelog; versioning: SemVer.
 - CLI 去掉 `aecot gate` 子命令与 `package.json` 的 `gate` 脚本；`doctor` 去掉阀门检查项，端点诊断改读 `live-diag.jsonl`（原 `gate-audit.jsonl`）。
 - `files` 字段移除 `gate.json` / `scope.txt` / `LICENSE-GATE`；许可收敛为单一 AGPL-3.0-only + 商业授权，`LICENSE-COMMERCIAL.md` 第四节与 `docs/license.md` 同步改写。
 - `SCOPE.md` 重写为治理声明：明确插件不设运行时拦截，历史阀门的移除写入第 7 节。
-- 测试 342 → 327：删除 `gate.test.js` 与两个依赖 gate 的用例，新增一条配置回归用例；文档与徽章同步。
+- 测试 342 → 328：删除 `gate.test.js` 与两个依赖 gate 的用例，新增配置与预填降级两条用例；文档与徽章同步。
 - 功能性补齐：原由 `gate.json` 提供的 `retryAttempts` 改为插件配置键（默认 3，夹在 1–3），面板外也能调；`test/config.test.js` 补默认值与非法值断言。
 
 ### 文档重构与仓库清洁
