@@ -9,6 +9,7 @@
 |---|---|
 | 让 AI 帮我装 | [ai-install.md](ai-install.md) |
 | 查 API / CLI / 配置全表 | [tech-manual.md](tech-manual.md) |
+| 看跨任务经验（只追加） | [playbook.md](playbook.md) |
 | 看 v8 吸收分析（未实施） | [plan-v8-absorption.md](plan-v8-absorption.md) |
 | 看 v6 / v7 方案与计划 | [plan-v6-surgery.md](plan-v6-surgery.md) · [plan-v6-implementation.md](plan-v6-implementation.md) · [plan-v7-usability-audit.md](plan-v7-usability-audit.md) |
 | 理解请求边界与内核契约 | [portable-kernel.md](portable-kernel.md) |
@@ -30,6 +31,7 @@
 | [plan-v6-implementation.md](plan-v6-implementation.md) | 计划 | v6 实施计划与 Agent-Harness 规范对齐矩阵 |
 | [plan-v7-usability-audit.md](plan-v7-usability-audit.md) | 计划 | v7：易用性、缺陷审计（B1–B7）与四协议对齐 |
 | [plan-v8-absorption.md](plan-v8-absorption.md) | 分析 | v8 吸收分析：未落地项的去留、顺序与不吸收清单 |
+| [playbook.md](playbook.md) | 经验 | 跨任务经验台账：只追加的 Delta，每条带决定 / 证据 / 代价 |
 | [portable-kernel.md](portable-kernel.md) | 规范 | 内核纯函数契约、五档策略库、预填 / 多示例通道与拒绝检测 |
 | [surgery.md](surgery.md) | 规范 | 请求外科手术：宿主 system 段的裁剪、替换与可验证预览 |
 | [tech-manual.md](tech-manual.md) | 手册 | 面板 API 全表、CLI、配置项、数据文件与排障 |

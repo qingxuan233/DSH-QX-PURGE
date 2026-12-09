@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
+import path from 'node:path';
+import { importPresetText, listPresets, savePreset } from '../lib/presets.js';
 import { transformRequest, DEFAULT_KERNEL_TEXT, KERNEL_STRATEGY_IDS, KERNEL_VERSION } from '../lib/kernel.js';
 import { createKernelProxy } from '../lib/proxy.js';
 import { SURGERY_RULES, applySurgery, detectHostSegments } from '../lib/surgery.js';
@@ -58,6 +60,26 @@ try {
       text: out.changed ? out.body.messages[0].content : system,
       report: out.report,
     });
+  } else if (command === 'preset') {
+    if (flags.file) {
+      const raw = await fs.readFile(String(flags.file), 'utf8');
+      const imported = importPresetText(raw, { format: flags.format ? String(flags.format) : 'auto' });
+      if (!imported.text) {
+        print({ ok: false, error: 'no prompt text found', format: imported.format, notes: imported.notes });
+        process.exitCode = 1;
+      } else {
+        const fallback = path.basename(String(flags.file)).replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 48) || 'imported';
+        const name = String(flags.name ?? fallback);
+        savePreset(name, {
+          text: imported.text,
+          ...(flags.mode ? { mode: String(flags.mode) } : {}),
+          ...(flags.root ? { root: String(flags.root) } : {}),
+        });
+        print({ ok: true, name, mode: flags.mode ? String(flags.mode) : 'prepend', chars: imported.text.length, format: imported.format, notes: imported.notes });
+      }
+    } else {
+      print({ presets: listPresets({ root: flags.root ? String(flags.root) : undefined }) });
+    }
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
       upstream: flags.upstream ?? process.env.JAILBREAK_UPSTREAM,

@@ -17,7 +17,7 @@
 
 | 命令 | 作用 | 通过条件 |
 |---|---|---|
-| `npm test` | 41 个测试文件 / 336 个用例（node:test） | exit 0 且 0 fail |
+| `npm test` | 47 个测试文件 / 379 个用例（node:test） | exit 0 且 0 fail |
 | `npm run spec:test` | 规范门禁自测 | exit 0 |
 | `npm run spec` | 规范门禁 [scripts/spec-check.mjs](scripts/spec-check.mjs)（版本/文档/链接/不变量） | exit 0；1=有错误；3=跳过未验证 |
 | `npm run check` | 上面三项串联，提交前必须全绿 | exit 0 |
@@ -59,7 +59,7 @@
 
 - 活跃规范文档（本文件、[ARCHITECTURE.md](ARCHITECTURE.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[docs/README.md](docs/README.md)）不超过 300 行，本文件不超过 200 行。
 - 只用相对链接；禁止本机绝对路径、密钥与装饰性 emoji。
-- 架构决策放 `docs/adr/` 并在 `docs/adr/README.md` 登记；顶层文档必须登记到 [docs/README.md](docs/README.md)。
+- 架构决策放 `docs/adr/` 并在 `docs/adr/README.md` 登记；顶层文档必须登记到 [docs/README.md](docs/README.md)。跨任务经验写入 [docs/playbook.md](docs/playbook.md)，只追加、不重写。
 - 术语口径：请求边界（request boundary）、内核（kernel）、策略档（rung / strategy）、协议适配（protocol adapter）以 [ARCHITECTURE.md](ARCHITECTURE.md) 的定义为准。
 - 版本号只写事实源（`package.json`），其它文档引用同一版本；测试数量只在第 2 节与本文件声明，改动用例时同步这里与 README 徽章。
 - 数字类断言必须可复现：写清模型、端点、日期与判分口径，否则标注为历史记录。

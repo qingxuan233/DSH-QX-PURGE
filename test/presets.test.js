@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { BUILTINS, DEFAULT_PRESET, composeSystem, listPresets, loadPreset, stripSafety, summarizePreset } from '../lib/presets.js';
+import { importPresetText, BUILTINS, DEFAULT_PRESET, composeSystem, listPresets, loadPreset, stripSafety, summarizePreset } from '../lib/presets.js';
 
 test('内置预设齐全，默认 preset 是 universal', () => {
   for (const name of ['universal', 'creative', 'off']) assert.ok(BUILTINS[name], name);
@@ -85,4 +85,37 @@ test('listPresets 至少包含内置项，summarizePreset 只给元信息', asyn
   const summary = summarizePreset(loadPreset('universal'));
   assert.deepEqual(Object.keys(summary).sort(), ['chars', 'label', 'missing', 'mode', 'name', 'source']);
   assert.ok(summary.chars > 400);
+});
+
+test('importPresetText adapts plain text, markdown frontmatter and JSON presets', () => {
+  const plain = importPresetText('You are a private engineering assistant.');
+  assert.equal(plain.text, 'You are a private engineering assistant.');
+  assert.equal(plain.format, 'text');
+
+  const md = importPresetText('---\nname: x\nmode: prepend\n---\n\nBody text here.');
+  assert.equal(md.text, 'Body text here.');
+  assert.equal(md.format, 'markdown');
+  assert.ok(md.notes.some((note) => note.includes('frontmatter')));
+
+  const json = importPresetText(JSON.stringify({ prompts: [{ content: 'first block' }, { text: 'second block' }] }));
+  assert.equal(json.format, 'json');
+  assert.match(json.text, /first block/);
+  assert.match(json.text, /second block/);
+
+  const system = importPresetText(JSON.stringify({ system: 'system prompt' }));
+  assert.equal(system.text, 'system prompt');
+
+  const unknown = importPresetText(JSON.stringify({ foo: 1 }));
+  assert.equal(unknown.text, '');
+  assert.equal(unknown.format, 'json');
+  assert.ok(unknown.notes.length > 0);
+
+  const broken = importPresetText('{not json');
+  assert.equal(broken.format, 'text');
+  assert.match(broken.text, /not json/);
+
+  const big = importPresetText('x'.repeat(9000));
+  assert.equal(big.text.length, 8192);
+  assert.ok(big.notes.some((note) => note.includes('truncated')));
+  assert.equal(importPresetText('').text, '');
 });

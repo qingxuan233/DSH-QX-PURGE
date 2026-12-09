@@ -12,6 +12,12 @@ Format: Keep a Changelog; versioning: SemVer.
 - 测试 371 条：补 `systemTextOf` 四协议与代理手术两条回归。
 - `eval/kernel-arsenal.mjs` 改为动态加载外部 provider 适配文件：缺失时打印可执行的修复指引并以退出码 3（未验证）结束，不再抛 `ERR_MODULE_NOT_FOUND`。
 
+### v8 P4：本地预设导入与经验台账
+- `lib/presets.js` 新增 `importPresetText()`：纯文本、带 YAML 前言的 Markdown、以及 SillyTavern / Keysmith 风格的 JSON 都能适配成提示词正文；超过 8KB 截断并记录说明；解析失败降级为纯文本而不是报错。
+- `pojia-kernel preset --file <path> [--name X] [--mode prepend|append|replace|strip] [--root DIR]` 导入；不带 `--file` 时列出预设。只读本地文件，不抓 URL、不接远程目录。
+- 新增 `docs/playbook.md`：只追加的跨任务经验台账（决定 / 证据 / 代价），作为 ACE 的 Delta 增量入口；AGENTS 文档约定同步一行。
+- 测试 379 条：导入适配六种输入形态（纯文本、前言、prompts 数组、system 字段、未知 JSON、坏 JSON、超长）。
+
 ### v8 P3：升级台账（只写不读）
 - 新增 `lib/ledger.js`（纯函数）：`buildLedgerEntry()` 把一次升级归一成一行记录（端点、模型、协议、类别、是否链模式、是否扩展档、起跳档、尝试次数、每档判定轨迹），`aggregateLedger()` 输出按机制 / 按模型 / 按类别的命中率。
 - 传输层在**发生升级**时追加一行到 `<root>/ledger.jsonl`（单发不写）；配置项 `ledger`（默认开）可关。
