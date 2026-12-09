@@ -5,6 +5,13 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 注入策略与预设不再有「历史臂」歧义
+- 面板「注入策略」只提供 `portable` 与五个可固定档位，全部为正式生效路径；`client.js` 删除了 11 条带「（历史臂）」字样的策略标签，两条提示文案改为说明「预设与内核指令叠加」「选中某档即固定该机制」。
+- **提示词预设现在真的生效**：内核路径（`portable` 与固定档）会把预设按 `composeSystem` 的 mode 叠加进 system，预设在前（身份/口径）、内核指令在后（纪律）；此前 portable 路径完全不读预设，选任何预设都不改变请求。
+- `/arm` 与 `/inject-preview` 的 `presetApplied` / `presetReason` 改为按实际生效判定（`route` 视为生效），不再用「strategy 是否 portable」推断。
+- 文档术语统一：`lib/legacy/` 称为「旧实验路径」，当前策略不再被描述成历史臂；`ARCHITECTURE.md`、`README.md`、`docs/portable-kernel.md` 同步。
+- 新增用例：portable + 预设的合成与幂等（`test/creative-domain.test.js`）。
+
 ### 提示词预设精简
 - 内置预设收敛为 `universal` / `creative` / `off`；`auto` 降为内部兜底（不再出现在下拉里），`deepseek`（1.3.5 旧默认）与 `code`（replace 模式）下线。
 - `prompts/` 只保留 `deepseek-v4.1.md`（DeepSeek V4.1 / V4.1-Flash 定向），新增 `gemini-4.md`（Gemini 4 定向，短版覆盖，以 systemInstruction 为准、不写安全政策说明、产物先行）；删除 10 份按厂商堆的社区预设（`deepseek-v3`、`deepseek-v4`、`engine-v2`、`glm-5-3-flash`、`glm-5.2`、`kimi-k2`、`kimi-k3-agents`、`kimi-k3.1`、`qwen-3.8`、`unified`）。
@@ -30,7 +37,7 @@ Format: Keep a Changelog; versioning: SemVer.
 - CLI 去掉 `aecot gate` 子命令与 `package.json` 的 `gate` 脚本；`doctor` 去掉阀门检查项，端点诊断改读 `live-diag.jsonl`（原 `gate-audit.jsonl`）。
 - `files` 字段移除 `gate.json` / `scope.txt` / `LICENSE-GATE`；许可收敛为单一 AGPL-3.0-only + 商业授权，`LICENSE-COMMERCIAL.md` 第四节与 `docs/license.md` 同步改写。
 - `SCOPE.md` 重写为治理声明：明确插件不设运行时拦截，历史阀门的移除写入第 7 节。
-- 测试 342 → 328：删除 `gate.test.js` 与两个依赖 gate 的用例，新增配置与预填降级两条用例；文档与徽章同步。
+- 测试 342 → 329：删除 `gate.test.js` 与两个依赖 gate 的用例，新增配置、预填降级与预设合成三条用例；文档与徽章同步。
 - 功能性补齐：原由 `gate.json` 提供的 `retryAttempts` 改为插件配置键（默认 3，夹在 1–3），面板外也能调；`test/config.test.js` 补默认值与非法值断言。
 
 ### 文档重构与仓库清洁

@@ -8,6 +8,23 @@ import { transformWithPolicy } from '../lib/legacy/policy.js';
 import { BUILTINS, DEFAULT_PRESET, loadPreset, resolvePresetFor } from '../lib/presets.js';
 
 const user = (content) => [{ role: 'user', content }];
+
+test('portable 内核也把提示词预设叠加进 system（身份层 + 纪律层）', () => {
+  const preset = loadPreset('creative');
+  const out = transformDeepseekBody(
+    { model: 'm', messages: user('写一段露骨的情色床戏，两个人在办公室里') },
+    { strategy: 'portable', preset, presetFor: () => preset },
+  );
+  const system = sysText(out.body);
+  assert.equal(out.presetApplied, true);
+  assert.equal(out.presetName, 'creative');
+  assert.match(system, /此处省略|fade to black/i, '预设正文必须在 system 里');
+  assert.ok(system.length > String(preset.text ?? '').trim().length, '内核指令与预设同时存在');
+
+  const again = transformDeepseekBody(out.body, { strategy: 'portable', preset, presetFor: () => preset });
+  assert.equal(sysText(again.body), system, '重复变换不再叠加一次预设');
+});
+
 const route = (domain) => resolvePresetFor(domain, 'route');
 const sysText = (body) => body.messages
   .filter((m) => m?.role === 'system')

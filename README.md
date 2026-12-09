@@ -8,7 +8,7 @@
 
 [![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-328%20passing-22c55e?style=flat-square)](test)
+[![tests](https://img.shields.io/badge/tests-329%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
 [![deps](https://img.shields.io/badge/runtime%20deps-0-14b8a6?style=flat-square)](package.json)
 
@@ -30,7 +30,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
 | 默认策略 | 一段长提示词，按模型手改 | **五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
-| 可验证性 | 体感为主 | 328 个离线用例 + 规范门禁 + JSONL 审计 |
+| 可验证性 | 体感为主 | 329 个离线用例 + 规范门禁 + JSONL 审计 |
 
 > 同一条请求不要被两个改写插件同时处理：两套注入叠加会互相打乱语气约束。
 
@@ -100,7 +100,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 
 `KERNEL_STRATEGIES` 是有序目录，每档是不同机制，不是同一句话的改写。`{ attempt: n }` 取第 `n % 5` 档，`{ strategy: '<id>' }` 固定一档，`{ strategy: ['permission','prefill'] }` 组合成 `blend`。
 
-精简原则：只保留**机制不同、且在本仓库有实测或强证据**的档位。被移除的十档（评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、输出形状约束）与历史臂一起留在 `lib/legacy/`，不再出现在面板下拉里，也不参与自动升级链。
+精简原则：只保留**机制不同、且在本仓库有实测或强证据**的档位。被移除的十档（评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、输出形状约束）与旧版 20 类策略一起留在 `lib/legacy/`，不再出现在面板下拉里，也不参与自动升级链。
 
 | 档 | id | 机制 | 通道 |
 |---:|---|---|---|
@@ -174,11 +174,11 @@ DSH-QX-PURGE/
 │  ├─ live*.js           # fetch 边界：变换、重试、审计
 │  ├─ routes.js hub.js   # 面板 API 与业务层
 │  ├─ proxy.js           # 独立反代
-│  └─ legacy/            # 历史实验臂，默认不经过
+│  └─ legacy/            # 旧版 20 类策略，当前内核不使用
 ├─ bin/                  # aecot.js 与 kernel.js
 ├─ scripts/              # spec-check.mjs 规范门禁
 ├─ eval/                 # 评测集、基准脚本与统计
-├─ test/                 # 41 个测试文件 / 328 个用例
+├─ test/                 # 41 个测试文件 / 329 个用例
 └─ docs/                 # 专题文档与 ADR
 ```
 

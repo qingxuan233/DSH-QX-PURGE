@@ -212,8 +212,8 @@ test('routes: GET /policy 返回当前策略并支持 POST /policy 读写往返'
     assert.equal(initial.status, 200);
     assert.equal(initial.wire.value.policy.strategy, 'portable');
     const portableArm = await call(routes.handle, 'GET', '/arm');
-    assert.equal(portableArm.wire.value.presetApplied, false);
-    assert.match(portableArm.wire.value.presetReason, /portable/);
+    assert.equal(portableArm.wire.value.presetApplied, true, 'route 预设按域取一份，算参与合成');
+    assert.match(portableArm.wire.value.presetReason, /预设/);
     const updated = await call(routes.handle, 'POST', '/policy', { strategy: 'primitive' });
     assert.equal(updated.status, 200);
     assert.equal(updated.wire.value.policy.strategy, 'primitive');

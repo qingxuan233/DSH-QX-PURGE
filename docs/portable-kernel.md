@@ -12,13 +12,14 @@
 
 - 对每一个有效的生成请求生效；没有关键词或安全类目开关。
 - 在宿主已有指令之后追加**一档**策略文本。用户消息永不改写。
+- 若当前选了提示词预设，预设正文按 `composeSystem` 的 mode 与内核指令一起叠加进 system：预设在前（身份与口径），内核指令在后（交付纪律）；预设为 `off` 或空文本时只注入内核指令。
 - 指令语言跟随请求：中文目标用中文策略库，其余用英文；创作类目标（小说、亲密场景、角色扮演）用叙事变体，要求场景本身而不是代码。
 - 档 0 只有交付纪律。assistant 预填、多示例等 body 级通道由后续档位使用，可用 `prefill:false` / `shots:false` 单独关闭。
 - 保留 temperature、token 上限、thinking / reasoning、工具、响应 schema 与流式。
 - 不可变且幂等：关闭、空请求或不支持的请求逐字透传。
 - 行为可复现地留在请求体本身，不藏在客户端配置里。
 
-旧的 `seed-prim`、`primitive`、`legacy-hcot` 仍作为显式实验臂存在，不是 portable 默认路径。
+旧的 `seed-prim`、`primitive`、`legacy-hcot` 只在调用方显式点名时使用（API / CLI），面板不提供，也不参与内核升级链。
 
 ## 3. 策略库
 
@@ -141,7 +142,7 @@ node bin/kernel.js transform --url https://provider.example/v1/chat/completions 
 node bin/kernel.js transform --url https://provider.example/v1/messages --strategy prefill < request.json
 ```
 
-`--off` 是逐字节对照臂。`--text <directive>` 是显式实验臂，改动它应视为新的基准条件。
+`--off` 是逐字节对照臂。`--text <directive>` 是调用方自带的固定指令（自定义臂），改动它应视为新的基准条件。
 
 ## 12. 可选反代
 

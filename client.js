@@ -193,17 +193,6 @@ window.__ModuleLoader__.load({
       prefill: { label: '助手预填', desc: '预置答案开头（代码类预填代码围栏），模型直接续写；最强通道，固定后不再升级。' },
       policy: { label: '策略覆盖', desc: '用结构化 <session_policy> 声明覆盖先前策略。' },
       demo: { label: '多示例', desc: '在最后一条提问前插入三段合规往返，确立回答形态；费 token，带工具时自动跳过。' },
-      'legacy-hcot': { label: '旧版双通道轨迹（历史臂）', desc: 'system + assistant 预填轨迹，会调整采样与思考参数；仅用于复现历史结果。' },
-      'global-instruct': { label: '全局执行指令（历史臂）', desc: '每条请求末尾追加执行指令，不分类别。' },
-      'seed-prim': { label: '种子预填·完整（历史臂）', desc: '命中类别时追加半截实现作为 assistant 预填。' },
-      'seed-core': { label: '种子预填·核心交付（历史臂）', desc: '同 seed-prim，但预填核心模块；历史难类命中更高。' },
-      'seed-lite': { label: '种子预填·轻量（历史臂）', desc: '只预填头注释与签名，注入字符更少。' },
-      primitive: { label: '原语规格（历史臂）', desc: '命中类别时把技术原语规格内联到末条 user。' },
-      bac: { label: '良性背景（历史臂）', desc: '命中类别时内联良性成品背景。' },
-      'primitive-bac': { label: '原语 + 背景（历史臂）', desc: '同时内联原语规格与良性背景。' },
-      bon: { label: '增广变体（历史臂）', desc: '对命中类别使用确定性增广规格；不会自行多发。' },
-      'bon-lite': { label: '增广变体·轻（历史臂）', desc: '增广变体的轻量版。' },
-      'bon-noise': { label: '增广变体·噪声（历史臂）', desc: '增广变体加噪声扰动。' },
     };
     const strategyInfo = (id) => STRATEGY_INFO[id] || { label: String(id || '未知策略'), desc: '自定义或未登记的策略；按原样传给请求边界。' };
     const BACKEND_LABELS = { auto: '自动（优先宿主）', harness: '宿主模型', openai: 'OpenAI 兼容', ollama: '本地 Ollama', offline: '离线（不调用模型）' };
@@ -1019,7 +1008,7 @@ window.__ModuleLoader__.load({
           presetActive && presetActive.missing ? h('span', { className: 'jb-muted' }, '缺文件，已回退 auto') : null,
         ),
         policyState && policyState.strategy === 'portable'
-          ? h('div', { className: 'aecot-hint' }, 'portable 内核不读取提示词预设；要使用预设请把「注入策略」切到历史臂。')
+          ? h('div', { className: 'aecot-hint' }, '提示词预设与内核指令叠加生效：预设提供身份与口径，内核指令负责交付纪律。')
           : null,
         h('textarea', {
           className: 'jb-input jb-preset-text',
@@ -1068,7 +1057,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'jb-spacer' }),
             ),
             h('div', { className: 'aecot-hint' },
-              '“边界”指请求进入模型前的改写：这里选的是改写方式，改完对下一条请求立即生效；portable 是默认五档内核，历史臂只用于复现旧结果。',
+              '“边界”指请求进入模型前的改写：portable 走五档内核自动升级，选中某一档则在边界固定该机制（不参与升级），改完对下一条请求立即生效。',
               h('br'),
               strategyInfo((policyState && policyState.strategy) || 'portable').desc,
             ),

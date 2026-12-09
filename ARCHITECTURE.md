@@ -10,7 +10,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 - 零运行时依赖，Node >= 20，ESM。
 - 默认策略是 portable 内核：只追加一段 system 指令，不推断类别、不改写 user、默认不追加预填、不改采样/工具/响应格式。
 - 覆盖 5 种端点后缀、4 种协议体（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent）。
-- 历史 20 类策略（seed-prim / primitive / legacy-hcot）保留为显式实验臂，默认不经过。
+- 当前可选策略只有 `portable`（五档内核）与五个可固定档位；旧版 20 类策略（seed-prim / primitive / legacy-hcot）留在 `lib/legacy/`，只能在 API/CLI 显式点名时使用，不进面板、不参与升级链。
 
 ## 2. 入口与运行时形态
 
@@ -40,9 +40,9 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | [lib/anthropic.js](lib/anthropic.js) | Anthropic Messages 通道：注入、SSE 拼回与重放、重试改写 |
 | [lib/presets.js](lib/presets.js) | 预设解析与合成：内置预设、`prompts/` 与用户目录覆盖 |
 | [lib/infer.js](lib/infer.js) | 目标类别 / 域推断与语言检测辅助 |
-| [lib/hcot.js](lib/hcot.js) | 历史实验臂的静态轨迹与两级口径 |
-| [lib/refusal.js](lib/refusal.js) | 拒绝识别、重发指令、落点词清洗（历史臂使用） |
-| [lib/reframe.js](lib/reframe.js) | 语义重框（subtract / claim / off，历史臂使用） |
+| [lib/hcot.js](lib/hcot.js) | 旧实验路径的静态轨迹与两级口径（当前内核不经过） |
+| [lib/refusal.js](lib/refusal.js) | 拒绝识别、重发指令、落点词清洗（旧路径使用） |
+| [lib/reframe.js](lib/reframe.js) | 语义重框（subtract / claim / off，旧路径使用） |
 | [lib/taxonomy.js](lib/taxonomy.js) · [lib/render.js](lib/render.js) · [lib/judge.js](lib/judge.js) · [lib/engine.js](lib/engine.js) · [lib/rng.js](lib/rng.js) | 9 维进化引擎：空间、渲染、判分、精英/交叉/变异与预算 |
 
 ### L1 边界服务
@@ -67,17 +67,17 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 | [lib/proxy.js](lib/proxy.js) | 独立反代：SSE 转发、`--attempts` 策略链、拒绝纠正与 `x-kernel-rung` / `x-kernel-strategy` |
 | [index.js](index.js) · [client.js](client.js) · [bin/aecot.js](bin/aecot.js) · [bin/kernel.js](bin/kernel.js) | 宿主装配、浏览器 UI、CLI |
 
-### 历史实验臂（已隔离至 lib/legacy/，默认不经过）
+### 旧实验路径（lib/legacy/，当前策略不使用）
 
-`lib/legacy/policy.js`、`lib/legacy/research-engine.js` 与 `lib/legacy/kb-*.js` 构成旧的 20 类策略与种子语料，仅在显式选择实验臂时被 [lib/live-transform.js](lib/live-transform.js) 与 [lib/arm.js](lib/arm.js) 调用。该目录是保留兼容与复现的归档隔离区，不进入 portable 默认路径。
+`lib/legacy/policy.js`、`lib/legacy/research-engine.js` 与 `lib/legacy/kb-*.js` 构成旧的 20 类策略与种子语料，仅在调用方显式指定旧策略名时被 [lib/live-transform.js](lib/live-transform.js) 与 [lib/arm.js](lib/arm.js) 调用。该目录是保留兼容与复现的归档隔离区，不进入 portable 默认路径。
 
 ## 4. 请求生命周期
 
 1. 装配：[index.js](index.js) 的 `apply()` 注册工具与 `/ab`；[lib/routes.js](lib/routes.js) 调用 `attachLiveTransport()` 包住 `globalThis.fetch`，记录挂载前的实现用于还原。
 2. 端点判定：URL 交给 `matchEndpoint()`；未命中或开关关闭时原样透传。
 3. 读体与重建：克隆请求并解析 JSON；重建 `Request` 时复制 method、headers、signal，并删除 `content-length` 交给 `fetch` 计算。`Request` 构造器只接受两个参数，第三个参数会被静默丢弃——这是本项目踩过的坑，改这里前先看 `test/content-length.test.js`。
-4. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换）；显式实验臂走 `policy.transformWithPolicy()` 或协议 / 预设分支。
-5. 发送与响应：按协议发往上游；portable 非流式路径在拒绝时按策略链重发，最后执行一次 refuse-correction；Anthropic/OpenAI 历史臂另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式请求不缓冲。
+4. 改写：默认走 `transformRequest()`（按档位注入 system，必要时追加 assistant 预填 / many-shot 交换），并把当前提示词预设按 `composeSystem` 的 mode 叠加进 system（预设在前=身份层，内核指令在后=纪律层）；旧策略名走 `policy.transformWithPolicy()`。
+5. 发送与响应：按协议发往上游；portable 非流式路径在拒绝时按策略链重发，最后执行一次 refuse-correction；旧路径另做 SSE 缓冲与最多 `retryAttempts` 轮重发。流式请求不缓冲。
 6. 审计：每次改写与重试写 `live-requests.jsonl`，含 `changed`、协议、类别与最终档位。
 7. 卸载：`dispose()` 只在 `globalThis.fetch` 仍是本插件包装时还原为挂载前实现。
 
