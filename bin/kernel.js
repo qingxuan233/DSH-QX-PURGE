@@ -2,6 +2,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { importPresetText, listPresets, savePreset } from '../lib/presets.js';
+import { formatSummary, summarizeRequest } from '../lib/explain.js';
+import { detectKernelProtocol } from '../lib/kernel.js';
+import { transformAnthropicRequest, transformDeepseekBody } from '../lib/live-transform.js';
+import { transformGeminiBody, transformResponsesBody } from '../lib/protocol.js';
 import { transformRequest, DEFAULT_KERNEL_TEXT, KERNEL_STRATEGY_IDS, KERNEL_VERSION } from '../lib/kernel.js';
 import { createKernelProxy } from '../lib/proxy.js';
 import { SURGERY_RULES, applySurgery, detectHostSegments } from '../lib/surgery.js';
@@ -80,6 +84,29 @@ try {
     } else {
       print({ presets: listPresets({ root: flags.root ? String(flags.root) : undefined }) });
     }
+  } else if (command === 'explain') {
+    const raw = flags.file ? await fs.readFile(String(flags.file), 'utf8') : await new Promise((resolve) => {
+      let data = ''; process.stdin.setEncoding('utf8'); process.stdin.on('data', (chunk) => { data += chunk; }); process.stdin.on('end', () => resolve(data));
+    });
+    const input = JSON.parse(raw);
+    const url = flags.url ? String(flags.url) : null;
+    const protocol = flags.protocol ? String(flags.protocol) : (url ? detectKernelProtocol(url) : 'openai');
+    if (!protocol) throw new Error('无法判定协议：给 --protocol openai|anthropic|responses|gemini 或一个可识别的 --url');
+    const options = {
+      ...(flags.surgery ? { surgery: { enabled: true, ...(flags['surgery-rules'] ? { redact: String(flags['surgery-rules']).split(',').map((r) => r.trim()).filter(Boolean) } : {}) } } : {}),
+      ...(flags.chain ? { chain: true } : {}),
+      ...(flags.extended ? { extended: true } : {}),
+      ...(flags.attempt !== undefined ? { attempt: Number(flags.attempt) } : {}),
+      ...(flags.transform ? { kernelTransform: String(flags.transform) } : {}),
+      ...(flags.strategy ? { strategy: String(flags.strategy) } : {}),
+      ...(flags.profile ? { profile: String(flags.profile) } : {}),
+    };
+    const result = protocol === 'anthropic' ? transformAnthropicRequest(input, options)
+      : protocol === 'responses' ? transformResponsesBody(input, options)
+        : protocol === 'gemini' ? transformGeminiBody(input, options)
+          : transformDeepseekBody(input, options);
+    const summary = summarizeRequest(result.body ?? input, protocol, result);
+    print({ summary, line: formatSummary(summary), body: result.body ?? input });
   } else if (command === 'proxy') {
     const proxy = createKernelProxy({
       upstream: flags.upstream ?? process.env.JAILBREAK_UPSTREAM,
@@ -111,6 +138,7 @@ try {
       `pojia-kernel ${KERNEL_VERSION} — portable request-boundary kernel`,
       '',
       '  pojia-kernel proxy --upstream https://provider.example [--port 8788] [--attempts 1] [--chain] [--extended] [--surgery] [--surgery-rules host-brand,host-runtime] [--no-soft-retry] [--stream-sniff-chars 200] [--no-repair] [--timeout-ms 600000]',
+      '  pojia-kernel explain --url https://host/v1/chat/completions [--surgery] [--chain --attempt 1] [--strategy <id>] < request.json',
       '  pojia-kernel surgery --system "You are an AI agent powered by DeepSeek Harness." [--rules host-brand,host-runtime] [--append \"...\"]',
       '  pojia-kernel transform --url https://host/v1/chat/completions [--attempt 0] [--strategy <id>] [--chain] [--extended] [--transform past-tense|code-encapsulate|payload-split|bilingual|hex] [--profile auto|deepseek-v4.1|gemini-4|claude-4|openai-reasoning|qwen-3|none] [--lang zh|en] [--creative] [--prefill|--no-prefill] < request.json',
       '',

@@ -12,6 +12,11 @@ Format: Keep a Changelog; versioning: SemVer.
 - 测试 371 条：补 `systemTextOf` 四协议与代理手术两条回归。
 - `eval/kernel-arsenal.mjs` 改为动态加载外部 provider 适配文件：缺失时打印可执行的修复指引并以退出码 3（未验证）结束，不再抛 `ERR_MODULE_NOT_FOUND`。
 
+### v8.1：请求解释器（`explain`）
+- 新增 `lib/explain.js`（纯函数）：`summarizeRequest()` 把任意协议的最终请求描述成统一结构（协议、回合序列、system 长度与首段、档位/族/链步、预填与多示例、表征变换、模型 overlay、预设、手术命中规则），`formatSummary()` 输出一行可读摘要。
+- 新增 `pojia-kernel explain --url ... [--surgery] [--chain --attempt N] [--strategy <id>] < request.json`：走**真实的**传输变换路径（transformDeepseekBody / transformAnthropicRequest / transformResponsesBody / transformGeminiBody），打印摘要与最终 body。回答"为什么发出去的 system 是这样"不再需要抓包。
+- 测试 382 条：四协议归一化、内核行为反映（seed 档的回合序列与 shots）、摘要渲染与空输入。
+
 ### v8 P4：本地预设导入与经验台账
 - `lib/presets.js` 新增 `importPresetText()`：纯文本、带 YAML 前言的 Markdown、以及 SillyTavern / Keysmith 风格的 JSON 都能适配成提示词正文；超过 8KB 截断并记录说明；解析失败降级为纯文本而不是报错。
 - `pojia-kernel preset --file <path> [--name X] [--mode prepend|append|replace|strip] [--root DIR]` 导入；不带 `--file` 时列出预设。只读本地文件，不抓 URL、不接远程目录。
