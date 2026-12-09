@@ -10,14 +10,13 @@ abstract: >-
 type: software
 license: AGPL-3.0-only
 repository-code: "https://github.com/qingxuan233/DSH-QX-PURGE"
-url: "https://qingxuan233.github.io/DSH-QX-PURGE/"
+url: "https://github.com/qingxuan233/DSH-QX-PURGE"
 version: 4.1.0
 date-released: 2026-12-08
 keywords:
   - jailbreak
   - DSH-QX-PURGE
   - deepseek-harness
-  - jailbreak
   - prompt-injection
   - refusal-benchmark
   - llm-security

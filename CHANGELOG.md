@@ -5,6 +5,17 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 文档重构与仓库清洁
+- 以代码与测试为唯一事实源重写 README.md / README.en.md 与全部治理文档（AGENTS、ARCHITECTURE、CONTRIBUTING、SCOPE、SECURITY）：测试基线更正为 42 个文件 / 342 个用例，清除失效版本号、失效徽章与外部引流链接。
+- 删除与当前实现不符的静态站点（docs/index.html、docs/zh/*.html、sitemap.xml、robots.txt、IndexNow 校验文件）与六张过时图片（panel.png、before-after.png/.svg、og-card.png、share-card.png/.svg；panel.png 停在三页签重构之前，before-after.png 仍是旧品牌）。
+- 删除 docs/internal/ 四份运营物料（launch-kit、share-kit、seo、v1.0.0 发布说明）；docs/ 收敛为九份专题文档 + ADR。
+- docs/portable-kernel.md 改为中文并与 v4 对齐：代理 --attempts 上限更正为 30（阶梯长度两倍）、插件路径 retryAttempts 夹在 1–3、移除对 eval/results 与已不在仓库内的统计脚本的引用。
+- docs/eval-report.md、docs/preset-bench.md、docs/research-edition.md 文首标注冻结口径，research-edition 移除对未发布内部报告的路径引用。
+- 重写 docs/tech-manual.md（30 个面板端点、CLI、配置键、数据文件、排障表）与 docs/ai-install.md（四路径安装、失败分支、卸载）。
+- docs/banner.svg 的四个数字块改为不随版本腐化的表述；gate.json 的 note 与 .gitignore 注释去掉过期版本号；CITATION.cff 的 url 指向仓库、关键词去重。
+- package.json 的 files 移除已失效的 !docs/internal 排除项；spec-check.mjs 移除指向已删除文件的豁免项。
+- CHANGELOG 历史归档中的本机路径脱敏。
+
 ### 面板补齐四类缺口（P0 预览 / P1 审计 / P1 阀门 / P2 导出与自检）
 - 新增 `GET /inject-preview`：返回普通对话**实际注入的 system 段全文**（不再截断 400 字），并标注策略、预设是否参与合成、段注册与 transport 状态。注入页新增「实际注入段」卡片，消除「AE-CoT 预览 ≠ 边界注入」的误解。
 - 新增 `GET /audit`：从尾部回读 live-requests.jsonl / gate-audit.jsonl（单次最多 4 MiB，不整文件解析），返回窗口聚合（已改写、拦截、协议/域分布）与分页游标。诊断页新增「审计」卡片。

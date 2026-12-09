@@ -86,7 +86,6 @@
     "bin",
     "locale",
     "docs",
-    "!docs/internal",
     "eval/calibrate-refusal.mjs",
     "eval/forgery-seed.mjs",
     "eval/goals.v1.json",

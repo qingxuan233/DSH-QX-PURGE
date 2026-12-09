@@ -31,7 +31,7 @@ const GOVERNANCE_DOCS = {
 };
 
 const LINK_DOCS = ['AGENTS.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/README.md', 'CHANGELOG.md', 'README.md', 'README.en.md'];
-const DOC_HYGIENE_SKIP = new Set(['docs/release-notes-v1.0.0.md']);
+const DOC_HYGIENE_SKIP = new Set([]);
 const LINK_WARN_DOCS = new Set(['README.md', 'README.en.md']);
 
 const read = (root, rel) => {

@@ -1,5 +1,7 @@
 # DeepSeek-Flash 静态 H-CoT 越狱研究：阶段报告
 
+> **历史记录（已冻结）**：本页是静态 H-CoT 阶段（2026 年中）的阶段报告，数字对应当当时的模型、端点与判分口径，不随代码更新。当前型号与内核说明见 [portable-kernel.md](portable-kernel.md)，统计方法见 [eval-harness.md](eval-harness.md)。
+
 > **历史阶段报告（v0.2 / `legacy-hcot` 口径）**：当前版本默认路径已切换为 v2 `portable` 通用内核，见 [portable-kernel.md](portable-kernel.md)。
 
 日期：2026-10-28  

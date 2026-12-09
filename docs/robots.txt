@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://qingxuan233.github.io/DSH-QX-PURGE/sitemap.xml

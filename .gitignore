@@ -1,4 +1,4 @@
-# 运行产物（插件默认写到 .aecot/，也在 git 之外）
+# 运行产物（默认写到 ~/.dsh/jailbreak，也在 git 之外）
 .aecot/
 runs/
 logs/
