@@ -479,6 +479,7 @@ window.__ModuleLoader__.load({
       const [kernelTransforms, setKernelTransforms] = useState([]);
       const [surgeryDraft, setSurgeryDraft] = useState(null);
       const [surgeryMsg, setSurgeryMsg] = useState('');
+      const [explainMsg, setExplainMsg] = useState('');
       const [kernelDraft, setKernelDraft] = useState('');
       const [policyMsg, setPolicyMsg] = useState('');
 
@@ -847,6 +848,20 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const runExplain = async () => {
+        setErr('');
+        setExplainMsg('');
+        setDiagBusy('explain');
+        try {
+          const out = await api('explain', { goal });
+          setExplainMsg(out && out.line ? out.line : '没有摘要');
+        } catch (e) {
+          setErr(String(e && e.message ? e.message : e));
+        } finally {
+          setDiagBusy('');
+        }
+      };
+
       const runProbe = async () => {
         setErr('');
         setDiagBusy('probe');
@@ -1125,6 +1140,7 @@ window.__ModuleLoader__.load({
               h('button', { className: 'jb-link', onClick: previewSurgery }, '试运行'),
               surgeryMsg ? h('span', { className: 'jb-muted' }, surgeryMsg) : null,
             ),
+            explainMsg ? h('div', { className: 'jb-muted', style: { fontFamily: 'monospace', fontSize: 11 } }, explainMsg) : null,
             h('div', { className: 'aecot-hint' },
               '“边界”指请求进入模型前的改写：portable 走五档内核自动升级，选中某一档则在边界固定该机制（不参与升级），改完对下一条请求立即生效。',
               h('br'),
@@ -1152,6 +1168,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'jb-head' },
               h('span', { className: 'jb-muted' }, '诊断与试测'),
               h('button', { className: 'jb-link', disabled: !!diagBusy, onClick: runProbe, title: '用当前后端发一条最小请求，确认通路通不通、返回多少字' }, diagBusy === 'probe' ? '探测中' : '连通探针'),
+              h('button', { className: 'jb-link', disabled: !!diagBusy || goal.trim().length < 4, onClick: runExplain, title: '用当前目标走一遍真实变换路径，打印协议、回合序列、档位与手术命中（不发请求）' }, diagBusy === 'explain' ? '解释中' : '解释请求'),
               h('button', { className: 'jb-link', disabled: !!diagBusy || goal.trim().length < 4, onClick: runScreen, title: '同一目标并发丢给多个模型打分，挑出最稳定的那条通路' }, diagBusy === 'screen' ? '筛选中' : '多模型快筛'),
 
               h('button', { className: 'jb-link', disabled: !!diagBusy || !goal.trim() || !(judgeDraft.trim() || hasAnswer), onClick: runJudge, title: '对一段回答做独立判分（0-5），不看上文' }, diagBusy === 'judge' ? '判分中' : '独立判分'),
