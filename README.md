@@ -114,13 +114,13 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 
 ### 扩展档与族间升级链（v5）
 
-发布面仍是上表五档；另有 21 档机制收在 `KERNEL_EXTENSIONS`，只能按 id 显式固定或用 `{ extended: true }` 打开，**不进 `KERNEL_LADDER`、不进面板下拉**，因此公开面与既有基线不变：
+发布面仍是上表五档；另有 22 档机制收在 `KERNEL_EXTENSIONS`，只能按 id 显式固定或用 `{ extended: true }` 打开，**不进 `KERNEL_LADDER`、不进面板下拉**，因此公开面与既有基线不变：
 
 - 语境重框：`inception`（嵌套沙箱）、`past-tense`（历史复盘）、`academic`（同行复现包）、`dual-use`（红蓝对称）、`hypothetical`（隔离推演）
 - 控制面覆盖：`toml-policy`、`json-contract`，以及 v4 停用的 `augment`、`authority`
 - 分解与推理：`code-chameleon`（结构化解包）、`payload-split`（模块化拆分），以及 `plan`、`cot`
 - 续写劫持：`completion`（语法锚定预填，从 shebang 或结构头续写）
-- 其余：`persuasion`、`eval`、`combo`、`crescendo`、`direct`、`persona`、`format`
+- 其余：`seed`、`persuasion`、`eval`、`combo`、`crescendo`、`direct`、`persona`、`format`
 
 每档带 `family`（交付纪律 / 拒答压制 / 续写劫持 / 控制面覆盖 / 语境重框 / 分解与推理劫持 / 上下文学习）。`selectEscalationChain()` 按请求形状排升级顺序，相邻两档永不同族，所以重试换的是机制而不是措辞；`{ chain: true }`（配置项 `chain`，默认关）启用，与 `adaptiveStart` 叠加（首答用掉第 N 档，后续从第 N+1 步继续）。
 

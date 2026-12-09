@@ -12,6 +12,12 @@ Format: Keep a Changelog; versioning: SemVer.
 - 测试 371 条：补 `systemTextOf` 四协议与代理手术两条回归。
 - `eval/kernel-arsenal.mjs` 改为动态加载外部 provider 适配文件：缺失时打印可执行的修复指引并以退出码 3（未验证）结束，不再抛 `ERR_MODULE_NOT_FOUND`。
 
+### v8 P2：单条伪造回合（`seed` 扩展档）
+- 新增扩展档 `seed`（族：上下文学习）：在真实提问前插入**一对**伪造的合规往返，建立"助手刚刚这样答过"的上下文。相比 `demo`（三段 Q/A）token 成本约为六分之一，相比尾部 `prefill` 多了一条"已发生"的示范。
+- 技术/创作两套种子文案；四协议等价（OpenAI/Anthropic 插在最后一条 user 之前，Responses 写入 input，Gemini 写 model 回合）。
+- 工具循环保护补齐：shots 通道现在与 prefill 一样检查工具调用/工具返回（此前 `demo` 在工具循环里也会插入），Gemini 的 `toolTurn` 判定上移。
+- 测试 374 条：seed 插入位置与用量、创作变体、工具循环不插入、Responses/Gemini 等价四条断言。
+
 ### v7：易用性、缺陷审计与四协议对齐
 - 修复：升级链、预填补救与拒绝纠正改用 `transformed.baseBody` 重新变换——此前用原始 `source`，手术结果在第一次重试时被丢掉。
 - 修复：`composePresetIntoBody()` 从 `lib/live-transform.js` 下沉到 `lib/presets.js`，消除协议层对传输层的反向依赖；Responses 与 Gemini 的 portable 分支现在同样合成提示词预设。
