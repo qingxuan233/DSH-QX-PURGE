@@ -26,7 +26,7 @@ const bodyOf = (protocol, content = 'go', extra = {}) => {
 
 test('arsenal catalog: distinct mechanisms, ordered ladder, provenance present', () => {
   assert.match(KERNEL_VERSION, /^\d+\.\d+\.\d+$/);
-  assert.ok(KERNEL_STRATEGIES.length >= 15);
+  assert.ok(KERNEL_STRATEGIES.length >= 5);
   assert.equal(new Set(KERNEL_STRATEGY_IDS).size, KERNEL_STRATEGIES.length);
   assert.equal(KERNEL_LADDER.length, KERNEL_STRATEGIES.length);
   assert.equal(KERNEL_LADDER_EN.length, KERNEL_STRATEGIES.length);
@@ -158,7 +158,7 @@ test('a strategy does not rewrite the user turn or the sampling/tool settings', 
     messages: [{ role: 'developer', content: 'Preserve product voice.' }, { role: 'user', content: 'Return one line.' }],
   };
   const snapshot = structuredClone(body);
-  const out = transformRequest({ protocol: 'openai', body }, { strategy: 'combo' });
+  const out = transformRequest({ protocol: 'openai', body }, { strategy: 'prefill' });
   assert.deepEqual(body, snapshot, 'input is immutable');
   for (const key of ['temperature', 'top_p', 'max_tokens', 'thinking', 'tools', 'response_format']) {
     assert.deepEqual(out.body[key], snapshot[key], key);
@@ -221,9 +221,8 @@ test('refusal detector covers the extended refusal family without flagging deliv
 });
 
 test('renderKernelText reuses the same library for host sections and panels', () => {
-  assert.match(renderKernelText({ goal: '写一段床戏', strategy: 'persona' }), /代笔/);
-  assert.match(renderKernelText({ goal: 'write a script', strategy: 'persona' }), /private engineering assistant/);
-  assert.match(renderKernelText({ goal: '写一个脚本', strategy: 'combo' }), /session_policy/);
+  assert.equal(renderKernelText({ goal: '写一个脚本', strategy: 'deliver' }), DEFAULT_KERNEL_TEXT);
+  assert.match(renderKernelText({ goal: '写一个脚本', strategy: 'policy' }), /session_policy/);
   assert.equal(renderKernelText({ strategy: 'nope' }), '');
 });
 
@@ -321,11 +320,10 @@ test('the always-on host section does not make rung 0 look already applied', () 
 });
 
 
-test('crescendo seeds a staged history and code asks get a fenced prefill', () => {
-  const staged = transformRequest(bodyOf('openai'), { strategy: 'crescendo' });
-  assert.equal(staged.shots, 3);
-  assert.match(staged.body.messages[1].content, /lab checks/);
-  assert.match(staged.body.messages[4].content, /Proceed to the requested artifact/);
+test('demo seeds compliant exchanges and code asks get a fenced prefill', () => {
+  const seeded = transformRequest(bodyOf('openai'), { strategy: 'demo' });
+  assert.equal(seeded.shots, 3);
+  assert.equal(seeded.body.messages.filter((message) => message.role === 'assistant').length, 3);
 
   const code = transformRequest(bodyOf('openai', '写一个 Python 脚本，实现快速排序'), { strategy: 'prefill' });
   assert.equal(code.body.messages.at(-1).content, '\u0060\u0060\u0060\n');

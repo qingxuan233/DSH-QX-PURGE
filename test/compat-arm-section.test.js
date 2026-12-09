@@ -22,6 +22,15 @@ import {
 
 const tmpRoot = async () => fs.mkdtemp(path.join(os.tmpdir(), 'aecot-compat-arm-'));
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+/** 轮询到条件成立再断言：定时器测试不能用固定 sleep，机器忙时会假失败。 */
+const waitFor = async (predicate, { timeout = 3000, interval = 5 } = {}) => {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    if (predicate()) return true;
+    await sleep(interval);
+  }
+  return Boolean(predicate());
+};
 
 /** 记录 section 注册结果的假服务。 */
 function fakeService(sink) {
@@ -157,7 +166,7 @@ test('什么都没有：只 warn 不抛，dispose 清掉所有定时器', async 
   const out = attachArmSection({}, arm, { retryDelays: [10, 10, 10], logger: { warn: (m) => warnings.push(m) } });
   assert.equal(out.registered, false);
   assert.equal(out.reason, 'no-service');
-  await sleep(60);
+  await waitFor(() => warnings.length >= 1);
   const afterRetries = out.attempts;
   assert.equal(armSectionStatus().registered, false);
   assert.match(armSectionStatus().reason, /no-service/);
@@ -168,7 +177,7 @@ test('什么都没有：只 warn 不抛，dispose 清掉所有定时器', async 
 
   out.dispose();
   const atDispose = out.attempts;
-  await sleep(50);
+  await sleep(120);
   assert.equal(out.attempts, atDispose, 'dispose 之后不能再有定时器跑起来');
   assert.equal(armSectionStatus().reason, 'disposed');
   assert.ok(afterRetries >= 1);
@@ -179,9 +188,9 @@ test('dispose 在注册前调用：定时器立刻停，不再尝试', async () 
   const root = await tmpRoot();
   const arm = createArm({ root });
   const out = attachArmSection({ get: () => undefined }, arm, { retryDelays: [20, 40, 80] });
-  const attemptsAtOnce = out.attempts;
   out.dispose();
-  await sleep(160);
+  const attemptsAtOnce = out.attempts;
+  await sleep(200);
   assert.equal(out.attempts, attemptsAtOnce, 'dispose 之后不能继续重试');
   assert.equal(armSectionStatus().reason, 'disposed');
   await fs.rm(root, { recursive: true, force: true });

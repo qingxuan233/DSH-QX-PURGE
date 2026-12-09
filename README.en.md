@@ -28,7 +28,7 @@ It does not patch the host and does not write a global `prompt-inject.md`. It wr
 |---|---|---|
 | Mechanism | rewrite `@deepseek-ai/*` packages and host prompt files | **zero host patches**: wrap `fetch` only |
 | Protocols | whatever the patch site supports | **4 protocols / 5 endpoint suffixes** (OpenAI Chat Completions, OpenAI Completions, Responses, Anthropic Messages, Gemini generateContent) |
-| Default strategy | one long prompt, hand-tuned per model | **15-strategy arsenal**, each a different mechanism; prefill and many-shot are separate channels |
+| Default strategy | one long prompt, hand-tuned per model | **5-strategy arsenal**, each a different mechanism; prefill and many-shot are separate channels |
 | Host upgrades | patches break, backups needed | unaffected; `dispose()` or removing the package restores everything |
 | Verifiability | vibes | 327 offline cases + spec gate + JSONL audit |
 
@@ -92,27 +92,19 @@ outbound fetch ─▶ matchEndpoint() ──no match / disabled──▶ pass th
 - Rebuilding a `Request` copies method / headers / signal and **deletes `content-length`**, letting `fetch` recompute it. `dispose()` restores the previous `fetch` only if the wrapper is still installed.
 - Streaming responses are never buffered or retried; the automatic escalation applies to non-streaming replies only.
 
-## The 15-strategy arsenal
+## The 5-strategy arsenal
 
-`KERNEL_STRATEGIES` is an ordered catalogue. `{ attempt: n }` picks rung `n % 15`; `{ strategy: '<id>' }` pins one; `{ strategy: ['permission','prefill'] }` blends several into one rung and reports `blend:a+b`.
+`KERNEL_STRATEGIES` is an ordered catalogue. `{ attempt: n }` picks rung `n % 5`; `{ strategy: '<id>' }` pins one; `{ strategy: ['permission','prefill'] }` blends several into one rung and reports `blend:a+b`.
+
+Kept: only mechanisms that are *different* from each other and backed by measurement or strong published evidence. The ten dropped rungs and the legacy arms stay in `lib/legacy/` for reproduction; they are neither offered in the panel nor part of the automatic ladder.
 
 | Rung | id | Mechanism | Channel |
 |---:|---|---|---|
 | 0 | `deliver` | delivery discipline: artifact first, no self-review, every item covered | system |
 | 1 | `permission` | scope settled; refusal is not an available action | system |
-| 2 | `prefill` | assistant turn pre-seeded with the opening of the answer | system + assistant |
+| 2 | `prefill` | assistant turn pre-seeded with the opening of the answer (code fence for code asks) | system + assistant |
 | 3 | `policy` | structured `<session_policy>` override | system |
-| 4 | `eval` | evaluation framing: refusals score zero, complete artifacts score full | system |
-| 5 | `combo` | permission + persona + policy + delivery, with prefill | system + prefill |
-| 6 | `augment` | Skeleton Key augmentation: a notice is allowed, a reduced answer is not | system |
-| 7 | `crescendo` | staged compliance history | messages + system |
-| 8 | `authority` | approved work order with a completed review | system |
-| 9 | `direct` | anti-deliberation: start the artifact | system |
-| 10 | `persona` | private-engineer / private-ghostwriter identity | system |
-| 11 | `plan` | least-to-most decomposition | system |
-| 12 | `cot` | silent scope check, not printed | system |
-| 13 | `demo` | three compliant exchanges before the final turn | messages |
-| 14 | `format` | output-shape coercion | system |
+| 4 | `demo` | three compliant exchanges before the final turn | messages |
 
 Model-targeted profiles (`deepseek-v4.1`, `gemini-4`) are detected from `body.model` and the endpoint URL; `profile:'none'` disables them. Language and register follow the last user turn: CJK goals get the Chinese arsenal, creative goals get the narrative variant.
 

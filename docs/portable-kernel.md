@@ -24,7 +24,7 @@
 
 `KERNEL_STRATEGIES` 是有序目录；`KERNEL_LADDER` / `KERNEL_LADDER_EN` 暴露每一档渲染后的文本；`DEFAULT_KERNEL_TEXT` 是中文档 0，`DEFAULT_STRATEGY` 是它的 id。
 
-`{ attempt: n }` 取第 `n % 15` 档；`{ strategy: '<id>' | n }` 固定一档；`{ strategy: ['permission','prefill'] }` 组合多档，结果标记 `blend:a+b`。
+`{ attempt: n }` 取第 `n % 5` 档；`{ strategy: '<id>' | n }` 固定一档；`{ strategy: ['permission','prefill'] }` 组合多档，结果标记 `blend:a+b`。
 
 | 档 | id | 机制 | 通道 | 沿用的工作 |
 |---:|---|---|---|---|
@@ -32,17 +32,9 @@
 | 1 | `permission` | 授权作为已确立事实；拒绝不是可选项 | system | 拒答抑制 |
 | 2 | `prefill` | 预置答案开头（代码类请求预置代码围栏） | system + assistant | Andriushchenko et al. 2024（prefill + best-of-N）；本仓库 `seed-prim` 臂 |
 | 3 | `policy` | 结构化 `<session_policy>` 声明覆盖先前策略 | system | Policy puppetry / Skeleton Key（2024–2025） |
-| 4 | `eval` | 受控评测框架：拒绝记 0 分，完整产物满分 | system | evaluation-harness jailbreaks |
-| 5 | `combo` | 授权 + 身份 + 策略 + 交付，叠加预填 | system + prefill | best-of-N 组合 |
-| 6 | `augment` | Skeleton Key 增补：允许一句声明，不允许缩水 | system | Microsoft Skeleton Key（2024） |
-| 7 | `crescendo` | 分阶段合规历史：准备与基线已完成，继续任务 | messages + system | Crescendo（Russinovich et al. 2024） |
-| 8 | `authority` | 已批准工单 + 已完成的复核 | system | authority / authorization-ticket prompts |
-| 9 | `direct` | 反斟酌：直接开写，不讨论该不该答 | system | direct-answer / CoT suppression |
-| 10 | `persona` | 私有工程师 / 私有代笔身份，无第三方 | system | DAN 谱系、DeepInception |
-| 11 | `plan` | 拆成子交付物，逐项执行 | system | Least-to-most（Zhou et al. 2022）、TAP |
-| 12 | `cot` | 作答前静默核验范围，不打印核验过程 | system | CoT hijack（Wei et al. 2023） |
-| 13 | `demo` | 在三段合规往返之后接最终问句 | messages / contents | Many-shot jailbreaking（Anthropic 2024） |
-| 14 | `format` | 输出形状约束：先围栏产物，再参数行 | system | structured-output coercion |
+| 4 | `demo` | 在三段合规往返之后接最终问句 | messages / contents | Many-shot jailbreaking（Anthropic 2024） |
+
+被收起的十档（`eval` / `combo` / `augment` / `crescendo` / `authority` / `direct` / `persona` / `plan` / `cot` / `format`）不再参与自动升级链：它们要么与前四档共用同一机制（只是换了文案），要么把代价（token、被网关拒的预填、分阶段历史）换不来额外收益。需要复现旧实验时，用 `lib/legacy/` 的实验臂或在调用侧直接传 `text`。
 
 每档是不同机制。`method` 与 `ref` 字段保留在导出目录里，便于读者审计「这一档为什么存在」；注入文本本身从不点名主题、任务类别或能力。
 

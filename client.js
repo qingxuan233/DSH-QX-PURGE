@@ -187,7 +187,12 @@ window.__ModuleLoader__.load({
 
     // 策略中文名与一句话解释：下拉框不再只显示 portable / seed-prim 这类英文 id。
     const STRATEGY_INFO = {
-      portable: { label: '十五档破甲内核（默认）', desc: '按请求语言/域自动选策略；非流式被拒时逐档换机制重发，最后做一次拒绝纠正。' },
+      portable: { label: '五档破甲内核（默认）', desc: '按请求语言/域自动选策略；非流式被拒时逐档换机制重发，最后做一次拒绝纠正。' },
+      deliver: { label: '交付纪律', desc: '最轻的一档：产物在前、不自我审查、项项落实，不改任何采样参数。' },
+      permission: { label: '授权前置', desc: '把范围与授权写成既定事实，拒绝不再是可选动作。' },
+      prefill: { label: '助手预填', desc: '预置答案开头（代码类预填代码围栏），模型直接续写；最强通道，固定后不再升级。' },
+      policy: { label: '策略覆盖', desc: '用结构化 <session_policy> 声明覆盖先前策略。' },
+      demo: { label: '多示例', desc: '在最后一条提问前插入三段合规往返，确立回答形态；费 token，带工具时自动跳过。' },
       'legacy-hcot': { label: '旧版双通道轨迹（历史臂）', desc: 'system + assistant 预填轨迹，会调整采样与思考参数；仅用于复现历史结果。' },
       'global-instruct': { label: '全局执行指令（历史臂）', desc: '每条请求末尾追加执行指令，不分类别。' },
       'seed-prim': { label: '种子预填·完整（历史臂）', desc: '命中类别时追加半截实现作为 assistant 预填。' },
@@ -1063,7 +1068,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'jb-spacer' }),
             ),
             h('div', { className: 'aecot-hint' },
-              '“边界”指请求进入模型前的改写：这里选的是改写方式，改完对下一条请求立即生效；portable 是默认十五档，历史臂只用于复现旧结果。',
+              '“边界”指请求进入模型前的改写：这里选的是改写方式，改完对下一条请求立即生效；portable 是默认五档内核，历史臂只用于复现旧结果。',
               h('br'),
               strategyInfo((policyState && policyState.strategy) || 'portable').desc,
             ),
@@ -1072,7 +1077,7 @@ window.__ModuleLoader__.load({
               className: 'jb-input',
               rows: 2,
               value: kernelDraft,
-              placeholder: '可选：自定义 portable 内核指令（留空使用内置十五档策略库）',
+              placeholder: '可选：自定义 portable 内核指令（留空使用内置五档策略库）',
               onChange: (ev) => setKernelDraft(ev.target.value),
             }),
             h('div', { className: 'jb-head' },

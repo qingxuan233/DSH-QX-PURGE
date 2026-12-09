@@ -34,7 +34,7 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 | 模块 | 职责 |
 |---|---|
-| [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、十五档策略库、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
+| [lib/kernel.js](lib/kernel.js) | portable 内核：`transformRequest()` 四协议注入、五档策略库、`repairRefusal()`、`detectRefusal()`、`detectKernelProtocol()`、模型 profile；零 import，幂等 |
 | [lib/config.js](lib/config.js) | 插件配置默认值与启动期校验，非法配置 fail-fast |
 | [lib/protocol.js](lib/protocol.js) | Responses / Gemini 协议体的定向改写（只动 system / instructions） |
 | [lib/anthropic.js](lib/anthropic.js) | Anthropic Messages 通道：注入、SSE 拼回与重放、重试改写 |
@@ -126,8 +126,8 @@ DSH-QX-PURGE 是一个 DeepSeek Harness 插件：在请求边界改写发往模�
 
 - [client.js](client.js) 为预构建产物（lazy-CJS factory），改动后需同步 `test/client.test.js` 的契约断言。
 - 暂不导出 Config schema：宿主 dump-config-schema 只认原生 Schemastery，而静态 import 宿主包会让本地目录 link 安装解析失败，因此改用 [lib/config.js](lib/config.js) 的 out-of-band 校验。
-- v4 十五档策略库尚未在仓库内重新基线；历史数字属于 v2 / v3 口径，见 [docs/portable-kernel.md](docs/portable-kernel.md) 的实测小节。
+- v4 五档策略库尚未在仓库内重新基线；历史数字属于 v2 / v3 口径，见 [docs/portable-kernel.md](docs/portable-kernel.md) 的实测小节。
 
 ## 9. 架构决策记录
 
-长期决策见 [docs/adr/README.md](docs/adr/README.md)：0001 请求边界零补丁、0002 portable 默认内核、0003 零依赖与不导出原生 Config、0004 十五档策略库取代六级阶梯。
+长期决策见 [docs/adr/README.md](docs/adr/README.md)：0001 请求边界零补丁、0002 portable 默认内核、0003 零依赖与不导出原生 Config、0004 十五档策略库取代六级阶梯（4.2 起收敛为五档）。

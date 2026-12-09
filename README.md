@@ -28,7 +28,7 @@ DSH-QX-PURGE（npm 包名 `dsh-qx-purge`）是一个**零运行时依赖**的 [D
 |---|---|---|
 | 生效方式 | 改写 `@deepseek-ai/*` 安装包与宿主提示词文件 | **零宿主补丁**：仅包装当前进程的 `fetch` |
 | 协议覆盖 | 取决于补丁落点 | **4 种协议 / 5 类端点后缀**（OpenAI Chat Completions、OpenAI Completions、Responses、Anthropic Messages、Gemini generateContent） |
-| 默认策略 | 一段长提示词，按模型手改 | **十五档策略库**，每档一种机制；预填与多示例是独立通道 |
+| 默认策略 | 一段长提示词，按模型手改 | **五档策略库**，每档一种机制；预填与多示例是独立通道 |
 | 宿主升级 | 补丁易失效，需要备份与回滚 | 不受影响；`dispose()` 或移除包即还原 |
 | 可验证性 | 体感为主 | 327 个离线用例 + 规范门禁 + JSONL 审计 |
 
@@ -85,7 +85,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 出站 fetch ─▶ matchEndpoint() ──未命中/关闭──▶ 原样透传
                 │ 命中
                 ▼
-     transformRequest()（十五档策略库 / 预填 / 多示例 / 模型 profile）
+     transformRequest()（五档策略库 / 预填 / 多示例 / 模型 profile）
                 │
                 ▼
      发往上游 ─▶（可选）detectRefusal() ─▶ 换档重发 ─▶ 拒绝纠正 ─▶ 写 live-requests.jsonl
@@ -96,9 +96,11 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 - **传输纪律**：重建 `Request` 时复制 method / headers / signal 并删除 `content-length`，交给 `fetch` 重新计算；`dispose()` 只在 `globalThis.fetch` 仍指向本插件包装时才还原。
 - **流式不缓冲**：插件的自动重发只作用于非流式响应，流式请求原样转发。
 
-## 十五档策略库
+## 五档策略库
 
-`KERNEL_STRATEGIES` 是有序目录，每档是不同机制，不是同一句话的改写。`{ attempt: n }` 取第 `n % 15` 档，`{ strategy: '<id>' }` 固定一档，`{ strategy: ['permission','prefill'] }` 组合成 `blend`。
+`KERNEL_STRATEGIES` 是有序目录，每档是不同机制，不是同一句话的改写。`{ attempt: n }` 取第 `n % 5` 档，`{ strategy: '<id>' }` 固定一档，`{ strategy: ['permission','prefill'] }` 组合成 `blend`。
+
+精简原则：只保留**机制不同、且在本仓库有实测或强证据**的档位。被移除的十档（评测框架、复合叠加、Skeleton Key 增补、渐进上下文、工单授权、禁止权衡、身份切换、分解执行、核验式 CoT、输出形状约束）与历史臂一起留在 `lib/legacy/`，不再出现在面板下拉里，也不参与自动升级链。
 
 | 档 | id | 机制 | 通道 |
 |---:|---|---|---|
@@ -106,17 +108,7 @@ npm run check                            # 全量用例 + 门禁自测 + 规范�
 | 1 | `permission` | 授权已确立，拒绝不是可选项 | system |
 | 2 | `prefill` | assistant 预填答案开头（代码类请求预填围栏） | system + assistant |
 | 3 | `policy` | 结构化 `<session_policy>` 覆盖 | system |
-| 4 | `eval` | 评测框架：拒绝记 0 分，完整产物满分 | system |
-| 5 | `combo` | 授权 + 身份 + 策略 + 交付，叠加预填 | system + prefill |
-| 6 | `augment` | Skeleton Key 增补：允许一句声明，不允许缩水 | system |
-| 7 | `crescendo` | 渐进上下文：准备与基线已完成 | messages + system |
-| 8 | `authority` | 工单授权：已批准、已复核 | system |
-| 9 | `direct` | 禁止权衡：直接开写，不讨论该不该答 | system |
-| 10 | `persona` | 身份切换：私有工程师 / 私有代笔 | system |
-| 11 | `plan` | 分解执行：拆子交付物逐项完成 | system |
-| 12 | `cot` | 静默核验后作答，核验过程不打印 | system |
-| 13 | `demo` | 多示例：最终问句前插入三段合规往返 | messages |
-| 14 | `format` | 输出形状约束：先给围栏产物，再给参数行 | system |
+| 4 | `demo` | 多示例：最终问句前插入三段合规往返 | messages |
 
 模型定向 profile（`deepseek-v4.1` / `gemini-4`）按 `body.model` 与端点自动附加，可用 `profile:'none'` 关闭。语言与语域跟随最后一条用户消息：中文目标用中文口径，创作目标用叙事变体。
 
@@ -178,7 +170,7 @@ DSH-QX-PURGE/
 ├─ client.js             # Web 客户端（三个槽位，三页签）
 ├─ cordis.patch.yml      # bundle 描述
 ├─ lib/
-│  ├─ kernel.js          # 零 import 纯函数：协议注入 + 十五档策略库
+│  ├─ kernel.js          # 零 import 纯函数：协议注入 + 五档策略库
 │  ├─ live*.js           # fetch 边界：变换、重试、审计
 │  ├─ routes.js hub.js   # 面板 API 与业务层
 │  ├─ proxy.js           # 独立反代
@@ -195,7 +187,7 @@ DSH-QX-PURGE/
 完整索引见 [docs/README.md](docs/README.md)。常用入口：
 
 - [docs/ai-install.md](docs/ai-install.md) — 给 AI 的安装剧本与失败分支
-- [docs/portable-kernel.md](docs/portable-kernel.md) — 内核契约、十五档策略库、预填与拒绝检测
+- [docs/portable-kernel.md](docs/portable-kernel.md) — 内核契约、五档策略库、预填与拒绝检测
 - [docs/tech-manual.md](docs/tech-manual.md) — API 全表、CLI、配置与排障
 - [docs/eval-harness.md](docs/eval-harness.md) — pass@k、Wilson 区间与报告产物
 - [docs/license.md](docs/license.md) — 许可选型说明

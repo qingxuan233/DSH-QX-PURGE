@@ -5,6 +5,13 @@ Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
 
+### 注入策略精简：十五档收敛为五档
+- `KERNEL_STRATEGIES` 只保留 `deliver` / `permission` / `prefill` / `policy` / `demo`：机制互不重叠、且在本仓库有实测或强证据。其余十档（`eval` / `combo` / `augment` / `crescendo` / `authority` / `direct` / `persona` / `plan` / `cot` / `format`）退出自动升级链，历史臂与相关语料留在 `lib/legacy/` 供复现。
+- 面板「注入策略」下拉收敛为六项：`portable`（默认内核）+ 五个可固定档位；历史臂（`seed-prim` / `seed-core` / `seed-lite` / `primitive` / `legacy-hcot` 等）不再列出，仍可通过 `POST /policy` 或 CLI 选择。
+- 选中某一档时在边界固定该机制并关闭自动升级，便于 A/B；`/policy` 返回的 `strategies` 走独立白名单 `SELECTABLE_STRATEGIES`。
+- 升级链阶数随之变为 5，反代 `--attempts` 上限变为 10（阶数两倍）。
+- 文档、面板文案、ADR 与测试同步：`kernel-arsenal` 断言改为五档，`combo`/`persona`/`crescendo` 用例改用 `prefill`/`policy`/`demo`。
+
 ### 移除 MIT 阀门，插件回归纯改写
 - 删除 `lib/gate.js`、`gate.json`、`scope.txt`、`LICENSE-GATE` 与 `test/gate.test.js`：请求边界不再做目标范围判定，不再解析授权文件，也不再返回 403。
 - 传输层（`lib/live.js`、`lib/live-transform.js`、`lib/live-retry.js`）去掉 gate 分支；拒绝重试轮数改为常量 `RETRY_ATTEMPTS = 3`（与原出厂配置一致）。

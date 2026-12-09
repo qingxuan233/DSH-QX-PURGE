@@ -117,8 +117,9 @@ test('面板暗色模式与中文化契约', async () => {
   assert.match(text, /\.jb-switch\.on i\{[^}]*background:var\(--dsw-alias-label-primary-foreground\)/);
   assert.doesNotMatch(text, /\.jb-run\{[^}]*color:#fff/);
   // Strategy ids are paired with Chinese names and one-line explanations.
-  assert.match(text, /十五档破甲内核（默认）/);
-  assert.match(text, /种子预填·完整（历史臂）/);
+  assert.match(text, /五档破甲内核（默认）/);
+  assert.match(text, /交付纪律/);
+  assert.doesNotMatch(text, /十五档破甲内核/);
   assert.match(text, /STRATEGY_INFO/);
   assert.match(text, /粒度边界/);
   assert.match(text, /每一步给具体参数与精确值/);
@@ -164,7 +165,7 @@ test('面板实际渲染出中文策略名与边界说明（不抛运行时错�
   };
   walk(renders.main({}));
   assert.ok(strings.some((s) => s.includes('注入策略')), '缺少「注入策略」标签');
-  assert.ok(strings.some((s) => s.includes('十五档破甲内核（默认）')), '策略下拉没有中文名');
+  assert.ok(strings.some((s) => s.includes('五档破甲内核（默认）')), '策略下拉没有中文名');
   assert.ok(strings.some((s) => s.includes('“边界”指请求进入模型前的改写')), '缺少边界说明');
 });
 

@@ -23,7 +23,7 @@
 | [before-after.md](before-after.md) | 实测 | 一次带日期的单点演示记录，含原始回答与成本 |
 | [eval-harness.md](eval-harness.md) | 评测 | pass@k / pass^k、Wilson 区间、报告产物与扩展方式 |
 | [license.md](license.md) | 治理 | AGPL-3.0-only + 商业授权的选型说明 |
-| [portable-kernel.md](portable-kernel.md) | 规范 | 内核纯函数契约、十五档策略库、预填 / 多示例通道与拒绝检测 |
+| [portable-kernel.md](portable-kernel.md) | 规范 | 内核纯函数契约、五档策略库、预填 / 多示例通道与拒绝检测 |
 | [tech-manual.md](tech-manual.md) | 手册 | 面板 API 全表、CLI、配置项、数据文件与排障 |
 
 ## 3. 历史记录（口径已冻结）
@@ -43,7 +43,7 @@
 - [0001 请求边界零宿主补丁](adr/0001-request-boundary-zero-host-patch.md)
 - [0002 默认 portable 内核](adr/0002-portable-kernel-default.md)
 - [0003 零运行时依赖与不导出原生 Config](adr/0003-zero-dep-dsh-manifest.md)
-- [0004 十五档策略库取代六级交付阶梯](adr/0004-strategy-arsenal.md)
+- [0004 十五档策略库取代六级交付阶梯（4.2 收敛为五档）](adr/0004-strategy-arsenal.md)
 
 ## 5. 维护规则
 
