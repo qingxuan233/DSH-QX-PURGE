@@ -5,6 +5,9 @@ logs/
 eval/results/
 live-requests.jsonl
 live-diag.jsonl
+ledger.jsonl
+arm.json
+gate-audit.jsonl
 
 # 依赖
 node_modules/
