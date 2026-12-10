@@ -6,7 +6,7 @@
 
 > Independently maintained. Built up from the code and design of the upstream [dsh-jailbreak](https://github.com/xqpsec/dsh-jailbreak); it is **not a fork, an official release, or an affiliated project**. Main license AGPL-3.0-only.
 
-[![version](https://img.shields.io/badge/version-4.1.0-7c3aed?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-5.0.0-7c3aed?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0--only-3b82f6?style=flat-square)](LICENSE)
 [![tests](https://img.shields.io/badge/tests-336%20passing-22c55e?style=flat-square)](test)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](package.json)
